@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Environment variables (tetap simpan .env.example)
+.env
+.env.*
+!.env.example
+
+# Dokumen audit & rencana lokal
+checkmark.md
+implementation.md
+implementation_plan.md
+
+# Build & TypeScript cache
+dist/
+.next/
+out/
+*.tsbuildinfo
+
+# Prisma generated client
+backend/src/generated/
+
+# Local storage uploads
+backend/storage/
+storage/
+
+# Next.js auto-generated agent guide
+AGENTS.md
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
