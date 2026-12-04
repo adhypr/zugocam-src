@@ -1,0 +1,83 @@
+"use client";
+
+import Link from "next/link";
+
+import { Heart, ShoppingBag, UserRound } from "lucide-react";
+
+import { hitungJumlahItem } from "@/features/keranjang/keranjang.utils";
+import { useAksiBelanja } from "@/features/keranjang/use-aksi-belanja";
+
+/**
+ * Tombol akun, wishlist (guest & login), dan keranjang (login-only badge) di header toko.
+ */
+export function AksiAkunToko() {
+  const { user, isAuthenticated, wishlistItems, keranjangItems } =
+    useAksiBelanja();
+
+  const jumlahWishlist = wishlistItems.length;
+  const jumlahKeranjang = isAuthenticated
+    ? hitungJumlahItem(keranjangItems)
+    : 0;
+  const namaDepan = user?.name?.trim().split(/\s+/)[0] || "Akun Saya";
+
+  return (
+    <div className="flex items-center justify-end gap-4 sm:gap-5">
+      <Link
+        href={isAuthenticated ? "/akun" : "/masuk"}
+        className="group flex items-center gap-2"
+        aria-label={isAuthenticated ? "Halaman akun" : "Masuk ke akun"}
+      >
+        <span className="flex size-9 items-center justify-center rounded-full bg-[#F4F5F7] text-[#171717] transition-colors group-hover:bg-[#FFF5B8]">
+          <UserRound size={18} />
+        </span>
+
+        <span className="hidden flex-col text-[11px] leading-tight sm:flex">
+          <span className="text-[#737987]">Akun</span>
+          <span className="max-w-22 truncate font-bold text-[#171717]">
+            {isAuthenticated ? namaDepan : "Masuk"}
+          </span>
+        </span>
+      </Link>
+
+      <Link
+        href="/wishlist"
+        className="group flex items-center gap-2"
+        aria-label="Wishlist"
+      >
+        <span className="relative flex size-9 items-center justify-center rounded-full bg-[#F4F5F7] text-[#171717] transition-colors group-hover:bg-[#FFF5B8]">
+          <Heart size={18} />
+          {jumlahWishlist > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FFD400] px-1 text-[10px] font-black text-[#171717]">
+              {jumlahWishlist > 99 ? "99+" : jumlahWishlist}
+            </span>
+          )}
+        </span>
+
+        <span className="hidden flex-col text-[11px] leading-tight sm:flex">
+          <span className="text-[#737987]">Favorit</span>
+          <span className="font-bold text-[#171717]">Wishlist</span>
+        </span>
+      </Link>
+
+      <Link
+        href="/keranjang"
+        className="group flex items-center gap-2"
+        aria-label="Keranjang belanja"
+      >
+        <span className="relative flex size-9 items-center justify-center rounded-full bg-[#F4F5F7] text-[#171717] transition-colors group-hover:bg-[#FFF5B8]">
+          <ShoppingBag size={18} />
+          {jumlahKeranjang > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#171717] px-1 text-[10px] font-black text-[#FFD400]">
+              {jumlahKeranjang > 99 ? "99+" : jumlahKeranjang}
+            </span>
+          )}
+        </span>
+
+        <span className="hidden flex-col text-[11px] leading-tight sm:flex">
+          <span className="text-[#737987]">Belanja</span>
+          <span className="font-bold text-[#171717]">Keranjang</span>
+        </span>
+      </Link>
+    </div>
+  );
+}

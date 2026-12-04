@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+:root {
+  --zugocam-yellow: #ffd400;
+  --zugocam-yellow-dark: #e9bd00;
+  --zugocam-black: #171717;
+  --zugocam-dark: #101114;
+  --zugocam-white: #ffffff;
+  --zugocam-gray: #f4f5f7;
+  --zugocam-border: #e5e7eb;
+  --zugocam-text: #171717;
+  --zugocam-muted: #737987;
+
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-brand-yellow: var(--zugocam-yellow);
+  --color-brand-black: var(--zugocam-black);
+  --color-brand-dark: var(--zugocam-dark);
+  --color-brand-gray: var(--zugocam-gray);
+  --color-brand-border: var(--zugocam-border);
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--zugocam-white);
+    color: var(--zugocam-text);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  ::selection {
+    background: var(--zugocam-yellow);
+    color: var(--zugocam-black);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--zugocam-yellow-dark);
+    outline-offset: 3px;
+  }
+}
+
+.container-zugocam {
+  width: min(100% - 48px, 1576px);
+  margin-inline: auto;
+}
+
+.section-spacing {
+  padding-block: 64px;
+}
+
+.promo-marquee {
+  display: flex;
+  width: max-content;
+  animation: promo-marquee 32s linear infinite;
+}
+
+.promo-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes promo-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.scrollbar-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .container-zugocam {
+    width: min(100% - 28px, 1576px);
+  }
+
+  .section-spacing {
+    padding-block: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
