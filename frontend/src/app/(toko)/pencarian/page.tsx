@@ -1,16 +1,10 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 
-import {
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
-import {
-  Search,
-  Sparkles,
-} from "lucide-react";
+import { Search, Sparkles } from "lucide-react";
 
 import { FormulirPencarian } from "@/components/pencarian/formulir-pencarian";
 
@@ -25,15 +19,17 @@ function KontenPencarian() {
 
   const query = searchParams.get("q")?.trim() ?? "";
 
+  useEffect(() => {
+    document.title = query
+      ? `Cari "${query}" | ZUGOCAM`
+      : "Pencarian Produk | ZUGOCAM";
+  }, [query]);
+
   // Memastikan nomor halaman selalu valid.
-  const pageParameter = Number(
-    searchParams.get("page") ?? "1",
-  );
+  const pageParameter = Number(searchParams.get("page") ?? "1");
 
   const page =
-    Number.isInteger(pageParameter) && pageParameter > 0
-      ? pageParameter
-      : 1;
+    Number.isInteger(pageParameter) && pageParameter > 0 ? pageParameter : 1;
 
   // Mengambil hasil pencarian dari backend.
   const hasilPencarian = usePencarian({
@@ -45,22 +41,16 @@ function KontenPencarian() {
 
   // Mengubah halaman tanpa menghilangkan kata kunci.
   function ubahHalaman(halaman: number) {
-    const parameter = new URLSearchParams(
-      searchParams.toString(),
-    );
+    const parameter = new URLSearchParams(searchParams.toString());
 
     parameter.set("page", String(halaman));
 
-    router.push(
-      `/pencarian?${parameter.toString()}`,
-      {
-        scroll: true,
-      },
-    );
+    router.push(`/pencarian?${parameter.toString()}`, {
+      scroll: true,
+    });
   }
 
-  const totalProduk =
-    hasilPencarian.data?.meta.totalItems ?? 0;
+  const totalProduk = hasilPencarian.data?.meta.totalItems ?? 0;
 
   return (
     <main className="min-h-screen bg-neutral-50">
@@ -81,18 +71,14 @@ function KontenPencarian() {
             </div>
 
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-neutral-950 sm:text-4xl">
-              <span className="block">
-                Temukan perlengkapan
-              </span>
+              <span className="block">Temukan perlengkapan</span>
 
-              <span className="block text-yellow-600">
-                kamera pilihanmu.
-              </span>
+              <span className="block text-yellow-600">kamera pilihanmu.</span>
             </h1>
 
             <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-neutral-500 sm:text-base">
-              Cari kamera, lensa, aksesori, dan berbagai
-              perlengkapan fotografi dari koleksi Zugocam.
+              Cari kamera, lensa, aksesori, dan berbagai perlengkapan fotografi
+              dari koleksi Zugocam.
             </p>
           </div>
 
@@ -111,18 +97,15 @@ function KontenPencarian() {
             </p>
 
             <h2 className="mt-1 text-xl font-bold text-neutral-950">
-              {query
-                ? "Produk yang kamu cari"
-                : "Jelajahi produk"}
+              {query ? "Produk yang kamu cari" : "Jelajahi produk"}
             </h2>
           </div>
 
-          {query.length > 0 &&
-            hasilPencarian.data && (
-              <span className="rounded-full bg-yellow-100 px-3 py-1.5 text-xs font-bold text-yellow-800">
-                {totalProduk} produk ditemukan
-              </span>
-            )}
+          {query.length > 0 && hasilPencarian.data && (
+            <span className="rounded-full bg-yellow-100 px-3 py-1.5 text-xs font-bold text-yellow-800">
+              {totalProduk} produk ditemukan
+            </span>
+          )}
         </div>
 
         <HasilPencarian

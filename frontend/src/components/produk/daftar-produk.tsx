@@ -25,6 +25,7 @@ import { useDaftarKategori } from "@/features/kategori/kategori.hooks";
 import { useDaftarProduk } from "@/features/produk/produk.hooks";
 import type { UrutanProduk } from "@/features/produk/produk.types";
 import { formatRupiah } from "@/lib/format-rupiah";
+import { formatJudulDariSlug } from "@/lib/seo-server";
 
 import { GridProduk } from "./grid-produk";
 import { SidebarFilterProduk, type FilterStok } from "./sidebar-filter-produk";
@@ -122,6 +123,27 @@ export function DaftarProduk() {
   });
 
   const kategoriList = kategoriQuery.data?.data ?? [];
+
+  useEffect(() => {
+    const namaKategori = kategoriUrl
+      ? (kategoriList.find((item) => item.slug === kategoriUrl)?.name ??
+        formatJudulDariSlug(kategoriUrl))
+      : "";
+
+    let judul = "Katalog Produk";
+
+    if (queryUrl.trim()) {
+      judul = `Cari "${queryUrl.trim()}"`;
+    } else if (namaKategori && brandUrl.trim()) {
+      judul = `${namaKategori} ${brandUrl.trim()}`;
+    } else if (namaKategori) {
+      judul = `Kategori ${namaKategori}`;
+    } else if (brandUrl.trim()) {
+      judul = `Produk ${brandUrl.trim()}`;
+    }
+
+    document.title = `${judul} | ZUGOCAM`;
+  }, [queryUrl, kategoriUrl, brandUrl, kategoriList]);
   const produkMentah = produkQuery.data?.data ?? [];
   const meta = produkQuery.data?.meta;
 

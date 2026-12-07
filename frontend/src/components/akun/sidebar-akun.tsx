@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import {
   Bell,
   CheckCircle2,
@@ -104,6 +105,11 @@ export function SidebarAkun({
   onLogout,
 }: SidebarAkunProps) {
   const pathname = usePathname();
+
+  useEffect(() => {
+    const label = getLabelHalamanAkun(pathname);
+    document.title = `${label} — Akun Saya | ZUGOCAM`;
+  }, [pathname]);
 
   return (
     <aside className="rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717]">

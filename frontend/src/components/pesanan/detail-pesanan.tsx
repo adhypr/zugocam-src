@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   ArrowLeft,
@@ -62,6 +62,14 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
   const mutation = useBatalkanPesanan();
 
   const [menungguKonfirmasi, setMenungguKonfirmasi] = useState(false);
+
+  const nomorPesanan = data?.data?.orderNumber;
+
+  useEffect(() => {
+    if (nomorPesanan) {
+      document.title = `Pesanan ${nomorPesanan} | ZUGOCAM`;
+    }
+  }, [nomorPesanan]);
 
   if (isLoading) {
     return (
