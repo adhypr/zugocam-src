@@ -2,79 +2,103 @@
 
 import { useState, type FormEvent } from "react";
 
-import { ArrowRight, Mail } from "lucide-react";
+import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
+import { langgananNewsletter } from "@/features/newsletter/newsletter.api";
+import { ApiError } from "@/lib/api-client";
 
 export function BagianNewsletter() {
   const [email, setEmail] = useState("");
+  const [sedangKirim, setSedangKirim] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    toast.info(
-      "Newsletter ZUGOCAM akan diaktifkan setelah modul newsletter terhubung.",
-    );
+    const trimmed = email.trim();
+    if (!trimmed) return;
+
+    setSedangKirim(true);
+
+    try {
+      const respons = await langgananNewsletter({
+        email: trimmed,
+        consent: true,
+        source: "storefront-footer",
+      });
+      toast.success(
+        respons.message || "Terima kasih! Kamu telah berlangganan newsletter.",
+      );
+      setEmail("");
+    } catch (error) {
+      const pesan =
+        error instanceof ApiError
+          ? error.message
+          : "Gagal mendaftarkan email ke newsletter.";
+      toast.error(pesan);
+    } finally {
+      setSedangKirim(false);
+    }
   }
 
   return (
     <section
       aria-labelledby="newsletter-title"
-      className="container-zugocam my-16"
+      className="mt-12 border-t border-[#E5E7EB] bg-[#FFD400] py-7"
     >
-      <div className="relative overflow-hidden rounded-[28px] bg-[#FFD400] px-6 py-10 md:px-12 md:py-14 lg:px-16">
-        <div className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full border-[35px] border-black/[0.04]" />
+      <div className="container-zugocam flex flex-col justify-between gap-5 lg:flex-row lg:items-center lg:gap-8">
+        <div className="flex items-start gap-3.5 sm:items-center">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-none border-2 border-[#171717] bg-[#FFE44D] text-[#171717]">
+            <Mail size={21} strokeWidth={2.2} />
+          </span>
 
-        <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_1fr]">
-          <div className="max-w-2xl">
-            <p className="mb-2 text-xs font-black uppercase tracking-[0.2em] text-[#171717]/60">
-              ZUGOCAM Community
-            </p>
-
+          <div>
             <h2
               id="newsletter-title"
-              className="text-3xl font-black tracking-tight text-[#171717] md:text-5xl"
+              className="text-base font-black tracking-tight text-[#171717] sm:text-lg"
             >
-              Bergabung bersama ZUGOCAM
+              Dapatkan Update Kamera &amp; Promo Spesial!
             </h2>
 
-            <p className="mt-4 max-w-xl text-sm leading-7 text-[#171717]/75 md:text-base">
-              Dapatkan informasi kamera terbaru, tips fotografi, panduan produk,
-              dan kabar menarik dari ZUGOCAM.
+            <p className="mt-0.5 text-xs text-[#171717]/80">
+              Berlangganan newsletter ZUGOCAM untuk info kamera terbaru, promo
+              eksklusif, dan tips fotografi.
             </p>
           </div>
-
-          <form
-            onSubmit={handleSubmit}
-            className="flex flex-col gap-3 rounded-full bg-white p-2 shadow-sm sm:flex-row"
-          >
-            <label className="flex min-w-0 flex-1 items-center gap-3 px-4">
-              <Mail size={20} className="shrink-0 text-[#858B96]" />
-
-              <span className="sr-only">Alamat email</span>
-
-              <input
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-                placeholder="Masukkan alamat email"
-                className="h-12 w-full min-w-0 bg-transparent text-sm text-[#171717] outline-none placeholder:text-[#858B96]"
-              />
-            </label>
-
-            <Button
-              type="submit"
-              size="lg"
-              variant="dark"
-              className="shrink-0 rounded-full"
-            >
-              Berlangganan
-              <ArrowRight size={18} />
-            </Button>
-          </form>
         </div>
+
+        <form
+          onSubmit={(event) => void handleSubmit(event)}
+          className="flex w-full max-w-xl flex-col gap-2 sm:flex-row"
+        >
+          <label htmlFor="newsletter-email" className="sr-only">
+            Masukkan email Anda
+          </label>
+          <input
+            id="newsletter-email"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+            placeholder="Masukkan email Anda..."
+            className="h-11 flex-1 rounded-none border border-[#171717]/15 bg-white px-4 text-xs text-[#171717] placeholder:text-[#858B96] focus:border-[#171717] focus:outline-none"
+          />
+
+          <button
+            type="submit"
+            disabled={sedangKirim}
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-none bg-[#171717] px-6 text-xs font-black uppercase tracking-wider text-white transition-colors hover:bg-[#2c2c2c] disabled:cursor-not-allowed disabled:opacity-65"
+          >
+            {sedangKirim ? (
+              <>
+                <Loader2 size={14} className="animate-spin" />
+                <span>Mengirim...</span>
+              </>
+            ) : (
+              <span>Berlangganan</span>
+            )}
+          </button>
+        </form>
       </div>
     </section>
   );

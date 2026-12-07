@@ -3,16 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import {
-  Package,
-  Trash2,
-} from "lucide-react";
+import { Package, Trash2 } from "lucide-react";
 
 import { formatRupiah } from "@/lib/format-rupiah";
 
-import type {
-  ItemKeranjang,
-} from "@/features/keranjang/keranjang.types";
+import type { ItemKeranjang } from "@/features/keranjang/keranjang.types";
 
 import { PengubahKuantitas } from "./pengubah-kuantitas";
 
@@ -32,11 +27,11 @@ export function KartuKeranjang({
   const subtotal = item.price * item.quantity;
 
   return (
-    <article className="flex gap-4 rounded-2xl border border-neutral-200 bg-white p-4 sm:gap-5">
+    <article className="flex gap-4 rounded-none border border-neutral-200 bg-white p-4 sm:gap-5">
       {/* Gambar produk. */}
       <Link
         href={`/produk/${item.slug}`}
-        className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-neutral-50 sm:size-32"
+        className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-none bg-neutral-50 sm:size-32"
       >
         {item.imageUrl ? (
           <Image
@@ -68,16 +63,14 @@ export function KartuKeranjang({
                 {item.name}
               </Link>
 
-              <p className="mt-1 text-xs text-neutral-400">
-                SKU: {item.sku}
-              </p>
+              <p className="mt-1 text-xs text-neutral-400">SKU: {item.sku}</p>
             </div>
 
             <button
               type="button"
               onClick={onRemove}
               aria-label={`Hapus ${item.name}`}
-              className="flex size-9 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition hover:bg-red-50 hover:text-red-600"
+              className="flex size-9 shrink-0 items-center justify-center rounded-none text-neutral-400 transition hover:bg-red-50 hover:text-red-600"
             >
               <Trash2 className="size-4" />
             </button>
@@ -103,9 +96,7 @@ export function KartuKeranjang({
           </div>
 
           <div className="text-right">
-            <p className="text-[10px] text-neutral-400">
-              Subtotal
-            </p>
+            <p className="text-[10px] text-neutral-400">Subtotal</p>
 
             <p className="mt-1 text-sm font-extrabold tabular-nums text-neutral-950">
               {formatRupiah(subtotal)}

@@ -37,7 +37,7 @@ export function DaftarKeranjang() {
         {Array.from({ length: 2 }, (_, index) => (
           <div
             key={index}
-            className="h-36 animate-pulse rounded-2xl bg-neutral-100"
+            className="h-36 animate-pulse rounded-none bg-neutral-100"
           />
         ))}
       </div>
@@ -46,8 +46,8 @@ export function DaftarKeranjang() {
 
   if (!user) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-neutral-300 bg-white px-6 py-16 text-center">
-        <div className="flex size-16 items-center justify-center rounded-2xl bg-[#FFD400] text-[#171717]">
+      <div className="flex flex-col items-center justify-center rounded-none border border-dashed border-neutral-300 bg-white px-6 py-16 text-center">
+        <div className="flex size-16 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
           <LockKeyhole className="size-8" />
         </div>
 
@@ -64,7 +64,7 @@ export function DaftarKeranjang() {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/masuk?next=%2Fkeranjang"
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#FFD400] px-5 text-sm font-bold text-[#171717] transition hover:bg-[#E9BD00]"
+            className="inline-flex h-11 items-center gap-2 rounded-none bg-[#FFD400] px-5 text-sm font-bold text-[#171717] transition hover:bg-[#E9BD00]"
           >
             Masuk ke Akun
             <ArrowRight className="size-4" />
@@ -72,7 +72,7 @@ export function DaftarKeranjang() {
 
           <Link
             href="/wishlist"
-            className="inline-flex h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 text-sm font-bold text-neutral-800 transition hover:border-[#FFD400]"
+            className="inline-flex h-11 items-center gap-2 rounded-none border border-neutral-200 bg-white px-5 text-sm font-bold text-neutral-800 transition hover:border-[#FFD400]"
           >
             <Heart className="size-4" />
             Lihat Wishlist
@@ -88,7 +88,7 @@ export function DaftarKeranjang() {
         {Array.from({ length: 2 }, (_, index) => (
           <div
             key={index}
-            className="h-36 animate-pulse rounded-2xl bg-neutral-100"
+            className="h-36 animate-pulse rounded-none bg-neutral-100"
           />
         ))}
       </div>
@@ -97,8 +97,8 @@ export function DaftarKeranjang() {
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-neutral-300 bg-white px-6 py-16 text-center">
-        <div className="flex size-16 items-center justify-center rounded-2xl bg-yellow-100 text-yellow-700">
+      <div className="flex flex-col items-center justify-center rounded-none border border-dashed border-neutral-300 bg-white px-6 py-16 text-center">
+        <div className="flex size-16 items-center justify-center rounded-none bg-yellow-100 text-yellow-700">
           <ShoppingBag className="size-8" />
         </div>
 
@@ -113,7 +113,7 @@ export function DaftarKeranjang() {
 
         <Link
           href="/produk"
-          className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-yellow-400 px-5 text-sm font-bold text-neutral-950 transition hover:bg-yellow-300"
+          className="mt-6 inline-flex h-11 items-center gap-2 rounded-none bg-yellow-400 px-5 text-sm font-bold text-neutral-950 transition hover:bg-yellow-300"
         >
           Mulai belanja
           <ArrowRight className="size-4" />

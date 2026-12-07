@@ -45,7 +45,7 @@ export function RingkasanKeranjang() {
   const total = subtotal + ongkir;
 
   return (
-    <aside className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+    <aside className="rounded-none border border-neutral-200 bg-white p-5 shadow-2xs">
       <h2 className="text-lg font-extrabold text-neutral-950">
         Ringkasan belanja
       </h2>
@@ -89,7 +89,7 @@ export function RingkasanKeranjang() {
       <Link
         href="/checkout"
         aria-disabled={!isHydrated || items.length === 0}
-        className={`mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold transition ${
+        className={`mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-none text-sm font-bold transition ${
           isHydrated && items.length > 0
             ? "bg-yellow-400 text-neutral-950 hover:bg-yellow-300"
             : "pointer-events-none bg-neutral-200 text-neutral-400"
@@ -99,7 +99,7 @@ export function RingkasanKeranjang() {
         <ArrowRight className="size-4" />
       </Link>
 
-      <div className="mt-5 flex items-start gap-2 rounded-xl bg-neutral-50 p-3">
+      <div className="mt-5 flex items-start gap-2 rounded-none bg-neutral-50 p-3">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-green-600" />
 
         <p className="text-[11px] leading-5 text-neutral-500">

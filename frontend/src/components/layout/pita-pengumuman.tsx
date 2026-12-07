@@ -1,51 +1,69 @@
 import Link from "next/link";
-import { Headphones, MapPin, PackageSearch } from "lucide-react";
+
+import {
+  Award,
+  Headphones,
+  Percent,
+  ShieldCheck,
+  Sparkles,
+  Truck,
+} from "lucide-react";
+
+const keunggulanAtas = [
+  {
+    label: "Gratis Ongkir Pembelian Tertentu",
+    href: "/promo",
+    icon: Truck,
+  },
+  {
+    label: "Produk Original & Garansi Resmi",
+    href: "/tentang-kami",
+    icon: ShieldCheck,
+  },
+  {
+    label: "Layanan Pelanggan Responsif",
+    href: "/kontak",
+    icon: Headphones,
+  },
+  {
+    label: "Promo Khusus & Diskon Menarik",
+    href: "/promo",
+    icon: Percent,
+  },
+  {
+    label: "Kamera & Lensa Pilihan Terbaru",
+    href: "/produk",
+    icon: Sparkles,
+  },
+] as const;
 
 export function PitaPengumuman() {
   return (
-    <div className="overflow-hidden bg-[#171717] text-white">
-      <div className="container-zugocam flex min-h-11 items-center justify-between gap-8">
-        <div className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-24px),transparent)]">
-          <div className="promo-marquee gap-12 whitespace-nowrap text-sm font-semibold">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <span
-                key={index}
-                className="flex items-center gap-3 text-[#FFD400]"
-                aria-hidden={index > 1}
+    <div className="border-b border-white/10 bg-[#171717] text-white">
+      <div className="container-zugocam flex min-h-10 items-center justify-between gap-4 py-1.5 text-[11px] font-semibold">
+        <div className="flex w-full items-center justify-between gap-4 overflow-x-auto scrollbar-hidden">
+          {keunggulanAtas.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="flex shrink-0 items-center gap-2 text-gray-200 transition-colors hover:text-[#FFD400]"
               >
-                <span className="text-lg">✳</span>
-                Temukan kamera dan perlengkapan fotografi pilihan bersama
-                ZUGOCAM.
-              </span>
-            ))}
-          </div>
+                <Icon size={14} className="shrink-0 text-[#FFD400]" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
         </div>
 
-        <div className="ml-auto hidden shrink-0 items-center justify-end gap-6 text-xs text-gray-200 lg:flex">
-          <Link
-            href="/lacak-pesanan"
-            className="flex items-center gap-2 transition-colors hover:text-[#FFD400]"
-          >
-            <PackageSearch size={16} />
-            Lacak Pesanan
-          </Link>
-
-          <Link
-            href="/lokasi-toko"
-            className="flex items-center gap-2 transition-colors hover:text-[#FFD400]"
-          >
-            <MapPin size={16} />
-            Lokasi Toko
-          </Link>
-
-          <Link
-            href="/kontak"
-            className="flex items-center gap-2 transition-colors hover:text-[#FFD400]"
-          >
-            <Headphones size={16} />
-            Hubungi Kami
-          </Link>
-        </div>
+        <Link
+          href="/lacak-pesanan"
+          className="hidden shrink-0 items-center gap-1.5 rounded-none border border-white/15 px-3 py-1 text-[10px] font-bold text-[#FFD400] transition-colors hover:border-[#FFD400] xl:inline-flex"
+        >
+          <Award size={12} />
+          <span>Lacak Pesanan</span>
+        </Link>
       </div>
     </div>
   );

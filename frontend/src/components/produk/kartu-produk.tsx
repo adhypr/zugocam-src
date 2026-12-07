@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-import { Camera, Heart, ShoppingBag } from "lucide-react";
+import { Camera, Heart, ShieldCheck, ShoppingCart, Zap } from "lucide-react";
 
 import { toProdukKeranjang } from "@/features/keranjang/keranjang.utils";
 import { useAksiBelanja } from "@/features/keranjang/use-aksi-belanja";
+import { usePerbandinganStore } from "@/features/perbandingan/perbandingan.store";
 import type { Produk } from "@/features/produk/produk.types";
 import { formatRupiah } from "@/lib/format-rupiah";
 
@@ -16,43 +18,69 @@ interface KartuProdukProps {
 
 interface StatusStok {
   readonly label: string;
-  readonly className: string;
+  readonly dotClass: string;
+  readonly textClass: string;
 }
 
-// Menentukan tampilan ketersediaan stok.
 function getStatusStok(stock: number): StatusStok {
   if (stock > 5) {
     return {
       label: "Tersedia",
-      className: "bg-green-50 text-green-700",
+      dotClass: "bg-emerald-500",
+      textClass: "text-emerald-700",
     };
   }
 
   if (stock > 0) {
     return {
-      label: "Tersedia",
-      className: "bg-orange-50 text-orange-700",
+      label: `Stok Terbatas (${stock})`,
+      dotClass: "bg-orange-500",
+      textClass: "text-orange-700",
     };
   }
 
   return {
-    label: "Habis",
-    className: "bg-red-50 text-red-700",
+    label: "Stok Habis",
+    dotClass: "bg-red-500",
+    textClass: "text-red-600",
   };
 }
 
+function isProdukBaru(createdAt: string): boolean {
+  const waktu = new Date(createdAt).getTime();
+  if (Number.isNaN(waktu)) return false;
+
+  const selisihHari = (Date.now() - waktu) / (1000 * 60 * 60 * 24);
+  return selisihHari <= 30;
+}
+
 export function KartuProduk({ produk }: KartuProdukProps) {
+  const router = useRouter();
   const { isInWishlist, toggleWishlist, tambahKeKeranjang } = useAksiBelanja();
+  const bandingkanItems = usePerbandinganStore((state) => state.items);
+  const toggleBandingkan = usePerbandinganStore((state) => state.toggleProduk);
 
   const statusStok = getStatusStok(produk.stock);
   const produkPayload = toProdukKeranjang(produk);
   const disukai = isInWishlist(produk.id);
+  const dipilihBandingkan = bandingkanItems.some(
+    (item) => item.id === produk.id,
+  );
   const hrefProduk = `/produk/${encodeURIComponent(produk.slug)}`;
+  const baru = isProdukBaru(produk.createdAt);
+
+  function handleBeliSekarang() {
+    const berhasil = tambahKeKeranjang(produkPayload, 1);
+    if (berhasil) {
+      router.push("/checkout");
+    }
+  }
 
   return (
-    <article className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#FFD400] hover:shadow-xl hover:shadow-black/5">
+    <article className="group flex flex-col justify-between overflow-hidden rounded-none border border-[#E5E7EB] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FFD400] hover:shadow-lg hover:shadow-black/5">
       <div>
-        <div className="relative aspect-4/3 overflow-hidden bg-[#F4F5F7]">
+        {/* Area Gambar */}
+        <div className="relative aspect-4/3 overflow-hidden bg-[#F7F8FA]">
           <Link
             href={hrefProduk}
             aria-label={`Lihat ${produk.name}`}
@@ -63,9 +91,9 @@ export function KartuProduk({ produk }: KartuProdukProps) {
                 src={produk.imageUrl}
                 alt={produk.name}
                 fill
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                 unoptimized
-                className="object-contain p-5 transition-transform duration-500 group-hover:scale-105"
+                className="object-contain p-4 transition-transform duration-300 group-hover:scale-105"
               />
             ) : (
               <div
@@ -73,17 +101,27 @@ export function KartuProduk({ produk }: KartuProdukProps) {
                 aria-label="Gambar produk belum tersedia"
                 role="img"
               >
-                <Camera size={76} strokeWidth={1} className="text-[#C6CAD2]" />
+                <Camera
+                  size={60}
+                  strokeWidth={1.1}
+                  className="text-[#C6CAD2]"
+                />
               </div>
             )}
           </Link>
 
-          {produk.isFeatured && (
-            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#FFD400] px-3 py-1 text-[10px] font-black uppercase tracking-wide text-[#171717]">
-              Pilihan
+          {/* Badge Kiri Atas (Tanpa Pre-Order) */}
+          {produk.isFeatured ? (
+            <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-none bg-[#171717] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#FFD400]">
+              UNGGULAN
             </span>
-          )}
+          ) : baru ? (
+            <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-none bg-[#FFD400] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#171717]">
+              NEW
+            </span>
+          ) : null}
 
+          {/* Tombol Wishlist */}
           <button
             type="button"
             onClick={() => toggleWishlist(produkPayload, produk.category.name)}
@@ -93,68 +131,96 @@ export function KartuProduk({ produk }: KartuProdukProps) {
                 : `Simpan ${produk.name} ke wishlist`
             }
             aria-pressed={disukai}
-            className={`absolute right-3 top-3 flex size-9 items-center justify-center rounded-full shadow-sm transition-all ${
+            className={`absolute right-2.5 top-2.5 flex size-8 items-center justify-center rounded-none border shadow-2xs transition-all ${
               disukai
-                ? "bg-[#FFD400] text-[#171717]"
-                : "bg-white/95 text-[#171717] hover:bg-[#FFD400]"
+                ? "border-[#FFD400] bg-[#FFD400] text-[#171717]"
+                : "border-[#E5E7EB] bg-white/95 text-[#171717] hover:border-[#FFD400] hover:bg-[#FFF5B8]"
             }`}
           >
             <Heart
-              size={16}
+              size={15}
               className={disukai ? "fill-[#171717]" : undefined}
             />
           </button>
         </div>
 
-        <Link href={hrefProduk} className="block p-5 pb-3">
+        {/* Info Produk */}
+        <Link href={hrefProduk} className="block px-3.5 pb-2 pt-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-[11px] font-bold uppercase tracking-wider text-[#A48600]">
+            <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-[#858B96]">
               {produk.category.name}
             </span>
 
             {produk.brand && (
-              <span className="truncate text-xs text-[#858B96]">
+              <span className="truncate text-[10px] font-bold text-[#737987]">
                 {produk.brand}
               </span>
             )}
           </div>
 
-          <h3 className="mt-3 line-clamp-2 min-h-12 text-base font-bold leading-6 text-[#171717] transition-colors group-hover:text-[#927500]">
+          <h3 className="mt-1 line-clamp-2 min-h-10 text-xs font-extrabold leading-5 text-[#171717] transition-colors group-hover:text-[#927500] sm:text-[13px]">
             {produk.name}
           </h3>
 
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E5E7EB] pt-4">
-            <div className="min-w-0">
-              <p className="text-xs text-[#858B96]">Harga produk</p>
+          <div className="mt-1.5 flex items-center gap-1 text-[11px] text-[#737987]">
+            <ShieldCheck size={13} className="shrink-0 text-[#D6AC00]" />
+            <span className="truncate">Original &amp; Garansi Resmi</span>
+          </div>
 
-              <p className="mt-1 truncate text-lg font-black tracking-tight text-[#171717]">
-                {formatRupiah(produk.price)}
-              </p>
-            </div>
+          <p className="mt-2 truncate text-base font-black tracking-tight text-[#171717]">
+            {formatRupiah(produk.price)}
+          </p>
 
+          <div className="mt-1 flex items-center gap-1.5">
             <span
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${statusStok.className}`}
-            >
+              className={`size-2 shrink-0 rounded-none ${statusStok.dotClass}`}
+            />
+            <span className={`text-[11px] font-bold ${statusStok.textClass}`}>
               {statusStok.label}
             </span>
           </div>
         </Link>
       </div>
 
-      <div className="px-5 pb-5 pt-1">
+      {/* Tombol Aksi & Bandingkan */}
+      <div className="space-y-1.5 px-3.5 pb-3 pt-1">
+        <button
+          type="button"
+          disabled={produk.stock < 1}
+          onClick={handleBeliSekarang}
+          className={`flex h-9 w-full items-center justify-center gap-1.5 rounded-none text-[11px] font-black uppercase tracking-wide transition-colors ${
+            produk.stock > 0
+              ? "bg-[#FFD400] text-[#171717] hover:bg-[#E9BD00]"
+              : "cursor-not-allowed bg-gray-100 text-gray-400"
+          }`}
+        >
+          <Zap size={13} />
+          <span>{produk.stock > 0 ? "Beli Sekarang" : "Stok Habis"}</span>
+        </button>
+
         <button
           type="button"
           disabled={produk.stock < 1}
           onClick={() => tambahKeKeranjang(produkPayload, 1)}
-          className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition-colors ${
+          className={`flex h-8 w-full items-center justify-center gap-1.5 rounded-none border text-[11px] font-bold uppercase tracking-wide transition-colors ${
             produk.stock > 0
-              ? "bg-[#171717] text-white hover:bg-[#FFD400] hover:text-[#171717]"
-              : "cursor-not-allowed bg-gray-100 text-gray-400"
+              ? "border-[#D1D5DB] bg-white text-[#171717] hover:border-[#171717] hover:bg-[#171717] hover:text-white"
+              : "cursor-not-allowed border-gray-200 bg-gray-50 text-gray-400"
           }`}
         >
-          <ShoppingBag size={14} />
-          <span>{produk.stock > 0 ? "Tambah ke Keranjang" : "Stok Habis"}</span>
+          <ShoppingCart size={13} />
+          <span>Tambah ke Keranjang</span>
         </button>
+
+        <label className="flex cursor-pointer items-center justify-center gap-1.5 border-t border-[#F1F3F5] pt-2 text-[11px] font-semibold text-[#525866] select-none hover:text-[#171717]">
+          <input
+            type="checkbox"
+            checked={dipilihBandingkan}
+            onChange={() => toggleBandingkan(produk)}
+            className="size-3.5 cursor-pointer accent-[#171717]"
+          />
+          <span>Bandingkan</span>
+        </label>
       </div>
     </article>
   );

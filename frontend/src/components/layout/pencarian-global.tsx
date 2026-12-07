@@ -53,14 +53,14 @@ export function PencarianGlobal() {
       <form
         onSubmit={handleSubmit}
         role="search"
-        className={`flex items-center rounded-full p-1 transition-all ${
+        className={`flex items-center rounded-none p-1 transition-all ${
           isEzaOpen
-            ? "border-2 border-[#FFD400] bg-white shadow-sm ring-4 ring-[#FFD400]/20"
-            : "border border-[#E5E7EB] bg-[#F4F5F7] focus-within:border-[#FFD400] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#FFD400]/25"
+            ? "border-2 border-[#FFD400] bg-white shadow-sm ring-2 ring-[#FFD400]/20"
+            : "border border-[#D1D5DB] bg-white focus-within:border-[#171717]"
         }`}
       >
         {/* Dropdown Kategori */}
-        <div className="relative hidden shrink-0 items-center border-r border-[#E5E7EB] pl-3 pr-2 sm:flex">
+        <div className="relative hidden shrink-0 items-center border-r border-[#E5E7EB] pl-2.5 pr-2 sm:flex">
           <label htmlFor="pencarian-kategori" className="sr-only">
             Kategori pencarian
           </label>
@@ -92,8 +92,8 @@ export function PencarianGlobal() {
           type="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Cari Mirrorless, DSLR, lensa, drone..."
-          className="min-w-0 flex-1 bg-transparent px-3.5 py-1.5 text-xs text-[#171717] placeholder:text-[#858B96] focus:outline-none"
+          placeholder="Cari produk, brand, atau kategori kamera..."
+          className="min-w-0 flex-1 bg-transparent px-3 py-1.5 text-xs text-[#171717] placeholder:text-[#858B96] focus:outline-none"
         />
 
         {/* Tombol Clear */}
@@ -115,22 +115,23 @@ export function PencarianGlobal() {
             onClick={() => setIsEzaOpen((prev) => !prev)}
             aria-expanded={isEzaOpen}
             title="Tanya asisten AI Eza untuk rekomendasi & pencarian kamera"
-            className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-extrabold transition-all ${
+            className={`flex shrink-0 items-center gap-1.5 rounded-none border px-2.5 py-1.5 text-[11px] font-extrabold transition-all ${
               isEzaOpen
                 ? "border-[#FFD400] bg-[#FFF5B8] text-[#171717]"
-                : "border-[#E5E7EB] bg-white text-[#171717] hover:border-[#FFD400] hover:bg-[#FFFBDB]"
+                : "border-[#E5E7EB] bg-[#FAFAFB] text-[#171717] hover:border-[#FFD400] hover:bg-[#FFFBDB]"
             }`}
           >
-            <Bot size={15} className="text-[#D6AC00]" />
+            <Bot size={14} className="text-[#D6AC00]" />
             <span>Tanya Eza</span>
           </button>
 
           <button
             type="submit"
-            className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#FFD400] px-4 py-2 text-xs font-bold text-[#171717] transition-colors hover:bg-[#E9BD00] sm:px-5"
+            aria-label="Cari produk"
+            className="flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-none bg-[#FFD400] px-3 text-xs font-bold text-[#171717] transition-colors hover:bg-[#E9BD00]"
           >
-            <Search size={14} strokeWidth={2.5} />
-            <span className="hidden sm:inline">Search</span>
+            <Search size={15} strokeWidth={2.5} />
+            <span className="hidden xl:inline">Cari</span>
           </button>
         </div>
       </form>

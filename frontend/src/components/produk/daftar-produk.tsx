@@ -4,10 +4,7 @@ import { useEffect, useState } from "react";
 
 import Link from "next/link";
 
-import {
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import {
   Search,
@@ -24,9 +21,7 @@ import { useDaftarProduk } from "@/features/produk/produk.hooks";
 
 import { useDaftarKategori } from "@/features/kategori/kategori.hooks";
 
-import type {
-  UrutanProduk,
-} from "@/features/produk/produk.types";
+import type { UrutanProduk } from "@/features/produk/produk.types";
 
 export function DaftarProduk() {
   const router = useRouter();
@@ -34,14 +29,12 @@ export function DaftarProduk() {
 
   const queryUrl = searchParams.get("q") ?? "";
   const kategoriUrl = searchParams.get("kategori") ?? "";
+  const brandUrl = searchParams.get("brand") ?? "";
 
   const [keyword, setKeyword] = useState(queryUrl);
   const [sort, setSort] = useState<UrutanProduk>("newest");
 
-  const page = Math.max(
-    1,
-    Number(searchParams.get("page") ?? 1) || 1,
-  );
+  const page = Math.max(1, Number(searchParams.get("page") ?? 1) || 1);
 
   useEffect(() => {
     setKeyword(queryUrl);
@@ -55,6 +48,7 @@ export function DaftarProduk() {
   const produkQuery = useDaftarProduk({
     ...(queryUrl ? { q: queryUrl } : {}),
     ...(kategoriUrl ? { kategori: kategoriUrl } : {}),
+    ...(brandUrl ? { brand: brandUrl } : {}),
     page,
     limit: 12,
     sort,
@@ -63,10 +57,7 @@ export function DaftarProduk() {
   const produk = produkQuery.data?.data ?? [];
   const meta = produkQuery.data?.meta;
 
-  function terapkanFilter(
-    nextPage = 1,
-    nextSort = sort,
-  ) {
+  function terapkanFilter(nextPage = 1, nextSort = sort) {
     const params = new URLSearchParams();
 
     if (keyword.trim()) {
@@ -75,6 +66,10 @@ export function DaftarProduk() {
 
     if (kategoriUrl) {
       params.set("kategori", kategoriUrl);
+    }
+
+    if (brandUrl) {
+      params.set("brand", brandUrl);
     }
 
     params.set("page", String(nextPage));
@@ -109,14 +104,9 @@ export function DaftarProduk() {
     if (produkQuery.isError) {
       return (
         <div className="rounded-2xl border border-red-100 bg-red-50 p-12 text-center">
-          <PackageSearch
-            size={42}
-            className="mx-auto text-red-500"
-          />
+          <PackageSearch size={42} className="mx-auto text-red-500" />
 
-          <h3 className="mt-4 font-bold text-[#171717]">
-            Produk gagal dimuat
-          </h3>
+          <h3 className="mt-4 font-bold text-[#171717]">Produk gagal dimuat</h3>
 
           <button
             type="button"
@@ -132,10 +122,7 @@ export function DaftarProduk() {
     if (produk.length === 0) {
       return (
         <div className="rounded-2xl border border-[#E5E7EB] bg-white px-6 py-16 text-center">
-          <PackageSearch
-            size={48}
-            className="mx-auto text-[#B5BAC4]"
-          />
+          <PackageSearch size={48} className="mx-auto text-[#B5BAC4]" />
 
           <h3 className="mt-4 text-xl font-bold text-[#171717]">
             Produk tidak ditemukan
@@ -215,32 +202,23 @@ export function DaftarProduk() {
           className="flex min-h-12 min-w-0 items-center gap-3 rounded-xl border border-[#E5E7EB] px-4 focus-within:border-[#D6AC00]"
           role="search"
         >
-          <Search
-            size={19}
-            className="shrink-0 text-[#858B96]"
-          />
+          <Search size={19} className="shrink-0 text-[#858B96]" />
 
           <input
             value={keyword}
-            onChange={(event) =>
-              setKeyword(event.target.value)
-            }
+            onChange={(event) => setKeyword(event.target.value)}
             placeholder="Cari kamera, lensa, merek..."
             className="w-full min-w-0 bg-transparent text-sm outline-none"
           />
         </form>
 
         <label className="flex min-h-12 items-center gap-2 rounded-xl border border-[#E5E7EB] px-3">
-          <span className="sr-only">
-            Filter kategori
-          </span>
+          <span className="sr-only">Filter kategori</span>
 
           <select
             value={kategoriUrl}
             onChange={(event) => {
-              const params = new URLSearchParams(
-                searchParams.toString(),
-              );
+              const params = new URLSearchParams(searchParams.toString());
 
               if (event.target.value) {
                 params.set("kategori", event.target.value);
@@ -256,28 +234,18 @@ export function DaftarProduk() {
           >
             <option value="">Semua Kategori</option>
 
-            {(kategoriQuery.data?.data ?? []).map(
-              (item) => (
-                <option
-                  key={item.id}
-                  value={item.slug}
-                >
-                  {item.name}
-                </option>
-              ),
-            )}
+            {(kategoriQuery.data?.data ?? []).map((item) => (
+              <option key={item.id} value={item.slug}>
+                {item.name}
+              </option>
+            ))}
           </select>
         </label>
 
         <label className="flex min-h-12 items-center gap-2 rounded-xl border border-[#E5E7EB] px-3">
-          <SlidersHorizontal
-            size={17}
-            className="shrink-0 text-[#858B96]"
-          />
+          <SlidersHorizontal size={17} className="shrink-0 text-[#858B96]" />
 
-          <span className="sr-only">
-            Urutkan produk
-          </span>
+          <span className="sr-only">Urutkan produk</span>
 
           <select
             value={sort}

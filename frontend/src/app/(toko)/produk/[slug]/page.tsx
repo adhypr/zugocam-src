@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { toProdukKeranjang } from "@/features/keranjang/keranjang.utils";
 import { useAksiBelanja } from "@/features/keranjang/use-aksi-belanja";
 import { useDetailProduk } from "@/features/produk/produk.hooks";
+import { useTerakhirDilihatStore } from "@/features/produk/terakhir-dilihat.store";
 
 import { formatRupiah } from "@/lib/format-rupiah";
 
@@ -33,6 +34,18 @@ export default function DetailProdukPage() {
 
   const { data, isLoading, isError, refetch } = useDetailProduk(params.slug);
   const { isInWishlist, toggleWishlist, tambahKeKeranjang } = useAksiBelanja();
+
+  const produkDetail = data?.data.product;
+
+  useEffect(() => {
+    if (!produkDetail) return;
+
+    void Promise.resolve(useTerakhirDilihatStore.persist.rehydrate()).then(
+      () => {
+        useTerakhirDilihatStore.getState().catatProduk(produkDetail);
+      },
+    );
+  }, [produkDetail]);
 
   if (isLoading) {
     return (

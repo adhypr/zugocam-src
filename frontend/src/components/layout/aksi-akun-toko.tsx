@@ -27,7 +27,7 @@ export function AksiAkunToko() {
         className="group flex items-center gap-2"
         aria-label={isAuthenticated ? "Halaman akun" : "Masuk ke akun"}
       >
-        <span className="flex size-9 items-center justify-center rounded-full bg-[#F4F5F7] text-[#171717] transition-colors group-hover:bg-[#FFF5B8]">
+        <span className="flex size-9 items-center justify-center rounded-none border border-[#E5E7EB] bg-[#F7F8FA] text-[#171717] transition-colors group-hover:border-[#FFD400] group-hover:bg-[#FFF5B8]">
           <UserRound size={18} />
         </span>
 
@@ -44,10 +44,10 @@ export function AksiAkunToko() {
         className="group flex items-center gap-2"
         aria-label="Wishlist"
       >
-        <span className="relative flex size-9 items-center justify-center rounded-full bg-[#F4F5F7] text-[#171717] transition-colors group-hover:bg-[#FFF5B8]">
+        <span className="relative flex size-9 items-center justify-center rounded-none border border-[#E5E7EB] bg-[#F7F8FA] text-[#171717] transition-colors group-hover:border-[#FFD400] group-hover:bg-[#FFF5B8]">
           <Heart size={18} />
           {jumlahWishlist > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FFD400] px-1 text-[10px] font-black text-[#171717]">
+            <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-none bg-[#FFD400] px-1 text-[10px] font-black text-[#171717]">
               {jumlahWishlist > 99 ? "99+" : jumlahWishlist}
             </span>
           )}
@@ -64,10 +64,10 @@ export function AksiAkunToko() {
         className="group flex items-center gap-2"
         aria-label="Keranjang belanja"
       >
-        <span className="relative flex size-9 items-center justify-center rounded-full bg-[#F4F5F7] text-[#171717] transition-colors group-hover:bg-[#FFF5B8]">
+        <span className="relative flex size-9 items-center justify-center rounded-none border border-[#E5E7EB] bg-[#F7F8FA] text-[#171717] transition-colors group-hover:border-[#FFD400] group-hover:bg-[#FFF5B8]">
           <ShoppingBag size={18} />
           {jumlahKeranjang > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#171717] px-1 text-[10px] font-black text-[#FFD400]">
+            <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-none bg-[#171717] px-1 text-[10px] font-black text-[#FFD400]">
               {jumlahKeranjang > 99 ? "99+" : jumlahKeranjang}
             </span>
           )}

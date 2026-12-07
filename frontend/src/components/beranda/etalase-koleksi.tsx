@@ -1,0 +1,392 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+
+import {
+  ArrowRight,
+  ChevronDown,
+  PackageSearch,
+  RotateCw,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
+
+import { KartuProduk } from "@/components/produk/kartu-produk";
+import { useDaftarKategori } from "@/features/kategori/kategori.hooks";
+import { useDaftarProduk } from "@/features/produk/produk.hooks";
+import type { UrutanProduk } from "@/features/produk/produk.types";
+
+type TabEtalase = "terbaru" | "unggulan" | "hemat" | "terbatas";
+
+interface TabItem {
+  readonly key: TabEtalase;
+  readonly label: string;
+}
+
+const daftarTab: readonly TabItem[] = [
+  { key: "terbaru", label: "Terbaru" },
+  { key: "unggulan", label: "Pilihan Unggulan" },
+  { key: "hemat", label: "Harga Hemat" },
+  { key: "terbatas", label: "Stok Terbatas" },
+];
+
+const daftarBrandPilihan = [
+  "Sony",
+  "Canon",
+  "Fujifilm",
+  "Nikon",
+  "DJI",
+  "Sigma",
+] as const;
+
+const pilihanRentangHarga = [
+  { key: "semua", label: "Semua Harga", min: undefined, max: undefined },
+  { key: "dibawah_5jt", label: "< Rp5 Juta", min: undefined, max: 5_000_000 },
+  {
+    key: "5jt_15jt",
+    label: "Rp5 Juta – Rp15 Juta",
+    min: 5_000_000,
+    max: 15_000_000,
+  },
+  { key: "diatas_15jt", label: "> Rp15 Juta", min: 15_000_000, max: undefined },
+] as const;
+
+type RentangHargaKey = (typeof pilihanRentangHarga)[number]["key"];
+
+export function EtalaseKoleksi() {
+  const [tabAktif, setTabAktif] = useState<TabEtalase>("terbaru");
+  const [kategoriSlug, setKategoriSlug] = useState("");
+  const [brandAktif, setBrandAktif] = useState("");
+  const [rentangHargaKey, setRentangHargaKey] =
+    useState<RentangHargaKey>("semua");
+  const [sortManual, setSortManual] = useState<UrutanProduk | "auto">("auto");
+
+  const kategoriQuery = useDaftarKategori({
+    limit: 50,
+    sort: "name_asc",
+  });
+
+  const rentangTerpilih =
+    pilihanRentangHarga.find((item) => item.key === rentangHargaKey) ??
+    pilihanRentangHarga[0];
+
+  const sortEfektif: UrutanProduk =
+    sortManual !== "auto"
+      ? sortManual
+      : tabAktif === "hemat"
+        ? "price_asc"
+        : "newest";
+
+  const produkQuery = useDaftarProduk({
+    ...(kategoriSlug ? { kategori: kategoriSlug } : {}),
+    ...(brandAktif ? { brand: brandAktif } : {}),
+    ...(rentangTerpilih.min !== undefined
+      ? { minPrice: rentangTerpilih.min }
+      : {}),
+    ...(rentangTerpilih.max !== undefined
+      ? { maxPrice: rentangTerpilih.max }
+      : {}),
+    limit: 15,
+    page: 1,
+    sort: sortEfektif,
+  });
+
+  const daftarKategori = kategoriQuery.data?.data ?? [];
+  const produkMentah = produkQuery.data?.data ?? [];
+
+  const produkTersaring = (() => {
+    if (tabAktif === "unggulan") {
+      const unggulan = produkMentah.filter((item) => item.isFeatured);
+      return (unggulan.length > 0 ? unggulan : produkMentah).slice(0, 10);
+    }
+
+    if (tabAktif === "terbatas") {
+      const terbatas = produkMentah.filter(
+        (item) => item.stock > 0 && item.stock <= 5,
+      );
+      return (terbatas.length > 0 ? terbatas : produkMentah).slice(0, 10);
+    }
+
+    return produkMentah.slice(0, 10);
+  })();
+
+  const jumlahFilterAktif =
+    (kategoriSlug ? 1 : 0) +
+    (brandAktif ? 1 : 0) +
+    (rentangHargaKey !== "semua" ? 1 : 0);
+
+  const labelKategoriAktif =
+    daftarKategori.find((item) => item.slug === kategoriSlug)?.name ??
+    kategoriSlug;
+
+  function hapusSemuaFilter() {
+    setKategoriSlug("");
+    setBrandAktif("");
+    setRentangHargaKey("semua");
+    setSortManual("auto");
+  }
+
+  return (
+    <section className="container-zugocam mt-9">
+      {/* Header + Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-2.5">
+            <span className="h-5 w-1.5 rounded-none bg-[#FFD400]" />
+            <h2 className="text-base font-black uppercase tracking-wide text-[#171717] sm:text-lg">
+              Koleksi Terbaru
+            </h2>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Filter tab koleksi"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {daftarTab.map((tab) => {
+              const aktif = tabAktif === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  role="tab"
+                  type="button"
+                  aria-selected={aktif}
+                  onClick={() => setTabAktif(tab.key)}
+                  className={`rounded-none px-3 py-1.5 text-xs font-extrabold transition-colors ${
+                    aktif
+                      ? "bg-[#FFD400] text-[#171717]"
+                      : "border border-[#E5E7EB] bg-white text-[#525866] hover:border-[#FFD400] hover:text-[#171717]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <Link
+          href="/produk"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] transition-colors hover:text-[#9A7D00]"
+        >
+          <span>Lihat Semua Produk</span>
+          <ArrowRight size={14} />
+        </Link>
+      </div>
+
+      {/* Bar Filter & Urutan Langsung (Kategori, Brand, Harga) */}
+      <div className="mt-4 space-y-2.5 rounded-none border border-[#E5E7EB] bg-white px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-none bg-[#171717] px-3 text-[11px] font-black uppercase tracking-wide text-white">
+              <SlidersHorizontal size={13} className="text-[#FFD400]" />
+              <span>
+                Filter Produk
+                {jumlahFilterAktif > 0 ? ` (${jumlahFilterAktif})` : ""}
+              </span>
+            </span>
+
+            {/* Urutkan */}
+            <div className="relative flex items-center">
+              <label htmlFor="beranda-sort" className="sr-only">
+                Urutkan produk
+              </label>
+              <select
+                id="beranda-sort"
+                value={sortEfektif}
+                onChange={(event) =>
+                  setSortManual(event.target.value as UrutanProduk)
+                }
+                className="h-8 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
+              >
+                <option value="newest">Urutkan: Terbaru</option>
+                <option value="price_asc">Harga Terendah</option>
+                <option value="price_desc">Harga Tertinggi</option>
+                <option value="name_asc">Nama A – Z</option>
+              </select>
+              <ChevronDown
+                size={13}
+                className="pointer-events-none absolute right-2 text-[#737987]"
+              />
+            </div>
+
+            {/* Filter Kategori */}
+            <div className="relative flex items-center">
+              <label htmlFor="filter-kategori-beranda" className="sr-only">
+                Filter kategori
+              </label>
+              <select
+                id="filter-kategori-beranda"
+                value={kategoriSlug}
+                onChange={(event) => setKategoriSlug(event.target.value)}
+                className="h-8 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
+              >
+                <option value="">Kategori: Semua</option>
+                {daftarKategori.map((kat) => (
+                  <option key={kat.id} value={kat.slug}>
+                    {kat.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={13}
+                className="pointer-events-none absolute right-2 text-[#737987]"
+              />
+            </div>
+
+            {/* Filter Brand */}
+            <div className="relative flex items-center">
+              <label htmlFor="filter-brand-beranda" className="sr-only">
+                Filter brand
+              </label>
+              <select
+                id="filter-brand-beranda"
+                value={brandAktif}
+                onChange={(event) => setBrandAktif(event.target.value)}
+                className="h-8 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
+              >
+                <option value="">Brand: Semua</option>
+                {daftarBrandPilihan.map((brand) => (
+                  <option key={brand} value={brand}>
+                    {brand}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={13}
+                className="pointer-events-none absolute right-2 text-[#737987]"
+              />
+            </div>
+
+            {/* Filter Harga */}
+            <div className="relative flex items-center">
+              <label htmlFor="filter-harga-beranda" className="sr-only">
+                Filter rentang harga
+              </label>
+              <select
+                id="filter-harga-beranda"
+                value={rentangHargaKey}
+                onChange={(event) =>
+                  setRentangHargaKey(event.target.value as RentangHargaKey)
+                }
+                className="h-8 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
+              >
+                {pilihanRentangHarga.map((item) => (
+                  <option key={item.key} value={item.key}>
+                    {item.key === "semua" ? "Harga: Semua" : item.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={13}
+                className="pointer-events-none absolute right-2 text-[#737987]"
+              />
+            </div>
+          </div>
+
+          {(jumlahFilterAktif > 0 || sortManual !== "auto") && (
+            <button
+              type="button"
+              onClick={hapusSemuaFilter}
+              className="text-[11px] font-bold text-[#737987] underline-offset-2 hover:text-[#171717] hover:underline"
+            >
+              Hapus Semua
+            </button>
+          )}
+        </div>
+
+        {/* Chip Filter Aktif */}
+        {jumlahFilterAktif > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-[#F1F3F5] pt-2">
+            {kategoriSlug && (
+              <button
+                type="button"
+                onClick={() => setKategoriSlug("")}
+                className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
+              >
+                <span>Kategori: {labelKategoriAktif}</span>
+                <X size={11} />
+              </button>
+            )}
+
+            {brandAktif && (
+              <button
+                type="button"
+                onClick={() => setBrandAktif("")}
+                className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
+              >
+                <span>Brand: {brandAktif}</span>
+                <X size={11} />
+              </button>
+            )}
+
+            {rentangHargaKey !== "semua" && (
+              <button
+                type="button"
+                onClick={() => setRentangHargaKey("semua")}
+                className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
+              >
+                <span>Harga: {rentangTerpilih.label}</span>
+                <X size={11} />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Grid Produk 5 Kolom */}
+      <div className="mt-4">
+        {produkQuery.isLoading ? (
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-80 animate-pulse rounded-none border border-[#E5E7EB] bg-[#F4F5F7]"
+              />
+            ))}
+          </div>
+        ) : produkQuery.isError ? (
+          <div className="rounded-none border border-red-200 bg-red-50 p-8 text-center">
+            <p className="text-sm font-bold text-[#171717]">
+              Gagal memuat koleksi produk dari server.
+            </p>
+            <button
+              type="button"
+              onClick={() => void produkQuery.refetch()}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-none bg-[#171717] px-4 py-2 text-xs font-bold text-white"
+            >
+              <RotateCw size={14} />
+              <span>Coba Lagi</span>
+            </button>
+          </div>
+        ) : produkTersaring.length === 0 ? (
+          <div className="rounded-none border border-[#E5E7EB] bg-white p-10 text-center">
+            <PackageSearch size={36} className="mx-auto text-[#9CA3AF]" />
+            <p className="mt-3 text-sm font-bold text-[#171717]">
+              Belum ada produk yang sesuai filter
+            </p>
+            <p className="mt-1 text-xs text-[#737987]">
+              Coba ubah tab atau reset filter untuk melihat produk lain.
+            </p>
+            {jumlahFilterAktif > 0 && (
+              <button
+                type="button"
+                onClick={hapusSemuaFilter}
+                className="mt-4 rounded-none bg-[#FFD400] px-4 py-2 text-xs font-black text-[#171717]"
+              >
+                Reset Filter
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {produkTersaring.map((produk) => (
+              <KartuProduk key={produk.id} produk={produk} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

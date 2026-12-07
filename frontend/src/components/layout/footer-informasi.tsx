@@ -2,65 +2,108 @@ import Link from "next/link";
 
 import {
   Camera,
-  ArrowUpRight,
+  Globe,
   Mail,
   MapPin,
   MessageCircle,
+  Phone,
+  Share2,
+  Video,
 } from "lucide-react";
 
-import { MetodePembayaran } from "./metode-pembayaran";
-
-const tautanToko = [
-  { label: "Semua Produk", href: "/produk" },
+const navigasiTautan = [
+  { label: "Beranda", href: "/" },
+  { label: "Produk", href: "/produk" },
   { label: "Kategori", href: "/kategori" },
-  { label: "Kamera", href: "/kategori?slug=kamera" },
-  { label: "Lensa", href: "/kategori?slug=lensa" },
-  { label: "Drone", href: "/kategori?slug=drone" },
-  { label: "Flash Sale", href: "/flash-sale" },
-];
+  { label: "Promo", href: "/promo" },
+  { label: "Artikel", href: "/artikel" },
+] as const;
 
-const tautanInformasi = [
-  { label: "Tentang ZUGOCAM", href: "/tentang-kami" },
-  { label: "Artikel & Panduan", href: "/artikel" },
-  { label: "Hubungi Kami", href: "/kontak" },
+const kategoriTautan = [
+  { label: "Kamera Mirrorless", slug: "kamera-mirrorless" },
+  { label: "Kamera DSLR", slug: "kamera-dslr" },
+  { label: "Lensa Kamera", slug: "lensa" },
+  { label: "Drone & Aerial", slug: "drone" },
+  { label: "Action Camera", slug: "action-camera" },
+  { label: "Aksesori Studio", slug: "aksesori" },
+] as const;
+
+const bantuanTautan = [
+  { label: "Pusat Bantuan", href: "/kontak" },
   { label: "FAQ", href: "/faq" },
+  { label: "Tentang ZUGOCAM", href: "/tentang-kami" },
   { label: "Lacak Pesanan", href: "/lacak-pesanan" },
-];
+  { label: "Wishlist & Keranjang", href: "/wishlist" },
+] as const;
+
+const kebijakanTautan = [
+  { label: "Syarat & Ketentuan", href: "/faq" },
+  { label: "Kebijakan Privasi", href: "/tentang-kami" },
+  { label: "Info Pengiriman", href: "/lacak-pesanan" },
+  { label: "Hubungi Support", href: "/kontak" },
+] as const;
+
+const metodePembayaranBadges = [
+  "BCA",
+  "Mandiri",
+  "BNI",
+  "BRI",
+  "QRIS",
+  "COD",
+] as const;
+
+const jasaPengirimanBadges = ["JNE", "J&T", "SiCepat", "GoSend"] as const;
 
 export function FooterInformasi() {
   return (
-    <footer className="bg-[#171717] text-white">
-      <div className="container-zugocam grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.9fr_1fr] lg:gap-10 lg:py-20">
+    <footer className="border-t border-[#E5E7EB] bg-[#F7F8FA] text-[#171717]">
+      <div className="container-zugocam grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.95fr_0.95fr_0.95fr_1.15fr_1.1fr]">
+        {/* Brand */}
         <div>
-          <Link href="/" className="mb-6 flex w-fit items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-xl bg-[#FFD400] text-[#171717]">
-              <Camera size={26} strokeWidth={2.5} />
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <span className="flex size-9 items-center justify-center rounded-none bg-[#171717] text-[#FFD400]">
+              <Camera size={20} strokeWidth={2.3} />
             </span>
 
-            <span className="text-2xl font-black italic tracking-tight">
-              ZUGO<span className="text-[#FFD400]">CAM</span>
+            <span className="text-lg font-black italic tracking-tight text-[#171717]">
+              ZUGO<span className="text-[#D6AC00]">CAM</span>
+              <sup className="ml-0.5 text-[9px] font-bold not-italic">®</sup>
             </span>
           </Link>
 
-          <p className="max-w-sm text-sm leading-7 text-gray-400">
-            ZUGOCAM hadir untuk membantu kamu menemukan kamera, lensa, drone,
-            dan perlengkapan fotografi yang sesuai dengan kebutuhan kreatifmu.
+          <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#525866]">
+            Toko kamera dan perlengkapan fotografi terpercaya. Menyediakan
+            mirrorless, DSLR, lensa, drone, dan aksesori studio bergaransi
+            resmi.
           </p>
 
-          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-[#FFD400]">
-            Capture your moments with ZUGOCAM.
-          </p>
+          <div className="mt-4 flex items-center gap-2">
+            {[Camera, Video, Globe, MessageCircle, Share2].map(
+              (Icon, index) => (
+                <Link
+                  key={index}
+                  href="/kontak"
+                  aria-label="Media sosial ZUGOCAM"
+                  className="flex size-8 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#525866] transition-colors hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
+                >
+                  <Icon size={14} />
+                </Link>
+              ),
+            )}
+          </div>
         </div>
 
+        {/* Navigasi */}
         <div>
-          <h3 className="mb-6 text-base font-bold">Toko</h3>
-
-          <ul className="space-y-4">
-            {tautanToko.map((item) => (
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
+            Navigasi
+          </h3>
+          <ul className="mt-3 space-y-2 text-xs text-[#525866]">
+            {navigasiTautan.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-sm text-gray-400 transition-colors hover:text-[#FFD400]"
+                  className="transition-colors hover:text-[#171717]"
                 >
                   {item.label}
                 </Link>
@@ -69,63 +112,145 @@ export function FooterInformasi() {
           </ul>
         </div>
 
+        {/* Kategori Produk */}
         <div>
-          <h3 className="mb-6 text-base font-bold">Informasi</h3>
-
-          <ul className="space-y-4">
-            {tautanInformasi.map((item) => (
-              <li key={item.href}>
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
+            Kategori Produk
+          </h3>
+          <ul className="mt-3 space-y-2 text-xs text-[#525866]">
+            {kategoriTautan.map((item) => (
+              <li key={item.slug}>
                 <Link
-                  href={item.href}
-                  className="inline-flex items-center gap-1 text-sm text-gray-400 transition-colors hover:text-[#FFD400]"
+                  href={`/produk?kategori=${encodeURIComponent(item.slug)}`}
+                  className="transition-colors hover:text-[#171717]"
                 >
                   {item.label}
-                  <ArrowUpRight size={13} />
                 </Link>
               </li>
             ))}
           </ul>
         </div>
 
+        {/* Bantuan & Informasi */}
         <div>
-          <h3 className="mb-6 text-base font-bold">Hubungi Kami</h3>
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
+            Bantuan &amp; Informasi
+          </h3>
+          <ul className="mt-3 space-y-2 text-xs text-[#525866]">
+            {bantuanTautan.map((item) => (
+              <li key={item.label}>
+                <Link
+                  href={item.href}
+                  className="transition-colors hover:text-[#171717]"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-          <div className="space-y-5">
-            <div className="flex items-start gap-3">
-              <MapPin size={19} className="mt-0.5 shrink-0 text-[#FFD400]" />
+        {/* Kebijakan */}
+        <div>
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
+            Kebijakan
+          </h3>
+          <ul className="mt-3 space-y-2 text-xs text-[#525866]">
+            {kebijakanTautan.map((item) => (
+              <li key={item.label}>
+                <Link
+                  href={item.href}
+                  className="transition-colors hover:text-[#171717]"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-              <p className="text-sm leading-6 text-gray-400">
-                Informasi lokasi toko akan ditampilkan di halaman lokasi
-                ZUGOCAM.
-              </p>
+        {/* Kontak Kami */}
+        <div>
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
+            Kontak Kami
+          </h3>
+          <ul className="mt-3 space-y-2.5 text-xs text-[#525866]">
+            <li className="flex items-center gap-2">
+              <Mail size={14} className="shrink-0 text-[#9A7D00]" />
+              <Link
+                href="/kontak"
+                className="truncate transition-colors hover:text-[#171717]"
+              >
+                halo@zugocam.id
+              </Link>
+            </li>
+            <li className="flex items-center gap-2">
+              <Phone size={14} className="shrink-0 text-[#9A7D00]" />
+              <span>+62 812-3456-7890</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <MapPin size={14} className="shrink-0 text-[#9A7D00]" />
+              <span>Indonesia</span>
+            </li>
+          </ul>
+        </div>
+
+        {/* Metode Pembayaran & Pengiriman */}
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
+              Metode Pembayaran
+            </h3>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {metodePembayaranBadges.map((item) => (
+                <span
+                  key={item}
+                  className="rounded-none border border-[#E5E7EB] bg-white px-2 py-1 text-[10px] font-extrabold text-[#171717]"
+                >
+                  {item}
+                </span>
+              ))}
             </div>
+          </div>
 
-            <Link
-              href="/kontak"
-              className="flex items-center gap-3 text-sm text-gray-400 transition-colors hover:text-[#FFD400]"
-            >
-              <Mail size={19} className="shrink-0 text-[#FFD400]" />
-              Hubungi melalui halaman kontak
-            </Link>
-
-            <Link
-              href="/kontak"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#FFD400] px-5 text-sm font-bold text-[#171717] transition-all hover:bg-[#E9BD00]"
-            >
-              <MessageCircle size={19} />
-              Hubungi ZUGOCAM
-            </Link>
+          <div>
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
+              Jasa Pengiriman
+            </h3>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {jasaPengirimanBadges.map((item) => (
+                <span
+                  key={item}
+                  className="rounded-none border border-[#E5E7EB] bg-white px-2 py-1 text-[10px] font-extrabold text-[#171717]"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
-      <MetodePembayaran />
+      {/* Bottom Copyright */}
+      <div className="border-t border-[#E5E7EB] bg-white">
+        <div className="container-zugocam flex flex-col gap-2 py-4 text-[11px] text-[#737987] sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} ZUGOCAM Store. All Rights Reserved.
+          </p>
 
-      <div className="border-t border-white/10">
-        <div className="container-zugocam flex flex-col gap-3 py-6 text-xs text-gray-400 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} ZUGOCAM. All rights reserved.</p>
-
-          <p>Built for photography enthusiasts.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/faq" className="hover:text-[#171717]">
+              Syarat &amp; Ketentuan
+            </Link>
+            <span>|</span>
+            <Link href="/tentang-kami" className="hover:text-[#171717]">
+              Kebijakan Privasi
+            </Link>
+            <span>|</span>
+            <Link href="/kontak" className="hover:text-[#171717]">
+              Hubungi Kami
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

@@ -20,7 +20,7 @@ export function KontenKeranjang() {
   if (isAuthLoading) {
     return (
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="h-64 animate-pulse rounded-3xl bg-neutral-100" />
+        <div className="h-64 animate-pulse rounded-none bg-neutral-100" />
       </section>
     );
   }
@@ -28,8 +28,8 @@ export function KontenKeranjang() {
   if (!user) {
     return (
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-2xl flex-col items-center justify-center rounded-3xl border border-dashed border-neutral-300 bg-white px-6 py-16 text-center">
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-[#FFD400] text-[#171717]">
+        <div className="mx-auto flex max-w-2xl flex-col items-center justify-center rounded-none border border-dashed border-neutral-300 bg-white px-6 py-16 text-center">
+          <div className="flex size-16 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
             <LockKeyhole className="size-8" />
           </div>
 
@@ -46,7 +46,7 @@ export function KontenKeranjang() {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/masuk?next=%2Fkeranjang"
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#FFD400] px-5 text-sm font-bold text-[#171717] transition hover:bg-[#E9BD00]"
+              className="inline-flex h-11 items-center gap-2 rounded-none bg-[#FFD400] px-5 text-sm font-bold text-[#171717] transition hover:bg-[#E9BD00]"
             >
               Masuk ke Akun
               <ArrowRight className="size-4" />
@@ -54,7 +54,7 @@ export function KontenKeranjang() {
 
             <Link
               href="/wishlist"
-              className="inline-flex h-11 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 text-sm font-bold text-neutral-800 transition hover:border-[#FFD400]"
+              className="inline-flex h-11 items-center gap-2 rounded-none border border-neutral-200 bg-white px-5 text-sm font-bold text-neutral-800 transition hover:border-[#FFD400]"
             >
               <Heart className="size-4" />
               Lihat Wishlist

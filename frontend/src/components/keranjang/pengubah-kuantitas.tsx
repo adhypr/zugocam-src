@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  Minus,
-  Plus,
-} from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 
 // Properti pengubah jumlah produk.
 interface PengubahKuantitasProps {
@@ -22,7 +19,7 @@ export function PengubahKuantitas({
 }: PengubahKuantitasProps) {
   return (
     <div
-      className="inline-flex h-10 items-center overflow-hidden rounded-xl border border-neutral-200 bg-white"
+      className="inline-flex h-10 items-center overflow-hidden rounded-none border border-neutral-200 bg-white"
       aria-label="Pengubah kuantitas"
     >
       <button

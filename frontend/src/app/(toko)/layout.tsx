@@ -7,6 +7,7 @@ import { BagianNewsletter } from "@/components/layout/bagian-newsletter";
 import { FooterInformasi } from "@/components/layout/footer-informasi";
 import { TombolKeAtas } from "@/components/layout/tombol-ke-atas";
 import { ModalPromptMasuk } from "@/components/keranjang/modal-prompt-masuk";
+import { BarPerbandingan } from "@/components/produk/bar-perbandingan";
 
 interface TokoLayoutProps {
   children: ReactNode;
@@ -30,6 +31,8 @@ export default function TokoLayout({ children }: TokoLayoutProps) {
       <TombolKeAtas />
 
       <ModalPromptMasuk />
+
+      <BarPerbandingan />
     </>
   );
 }
