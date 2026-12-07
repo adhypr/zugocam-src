@@ -1,195 +1,225 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
+import { useMemo, useState } from "react";
+import { ArrowRight, ChevronRight, Home, Layers, Package } from "lucide-react";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  Camera,
-  Grid2X2,
-} from "lucide-react";
-
-import { FilterKategori } from "@/components/kategori/filter-kategori";
+import { AsistenPencarianEza } from "@/components/ai-chat/asisten-pencarian-eza";
+import { KoleksiBrand } from "@/components/beranda/koleksi-brand";
+import { TerakhirDilihat } from "@/components/beranda/terakhir-dilihat";
 import { DaftarKategori } from "@/components/kategori/daftar-kategori";
-
+import { ExplorerProdukKategori } from "@/components/kategori/explorer-produk-kategori";
+import { FilterKategori } from "@/components/kategori/filter-kategori";
 import { useDaftarKategori } from "@/features/kategori/kategori.hooks";
+import { useDaftarProduk } from "@/features/produk/produk.hooks";
 
 export default function KategoriPage() {
   const [kataKunci, setKataKunci] = useState("");
   const [pencarian, setPencarian] = useState("");
+  const [slugAktif, setSlugAktif] = useState("semua");
 
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-  } = useDaftarKategori({
+  const { data, isLoading, isError, refetch } = useDaftarKategori({
     q: pencarian,
     page: 1,
     limit: 100,
     sort: "name_asc",
   });
 
-  const kategori = data?.data ?? [];
-  const totalKategori = data?.meta.totalItems ?? 0;
+  const produkSampelQuery = useDaftarProduk({
+    limit: 50,
+    page: 1,
+    sort: "newest",
+  });
+
+  const kategori = useMemo(() => data?.data ?? [], [data?.data]);
+  const totalKategori = data?.meta.totalItems ?? kategori.length;
+
+  const { previewGambarPerKategori, totalSemuaProduk } = useMemo(() => {
+    const mapGambar: Record<string, string | null> = {};
+    const daftarProduk = produkSampelQuery.data?.data ?? [];
+
+    for (const item of daftarProduk) {
+      const katSlug = item.category.slug;
+      if (!mapGambar[katSlug] && item.imageUrl) {
+        mapGambar[katSlug] = item.imageUrl;
+      }
+    }
+
+    const totalDariKategori = kategori.reduce(
+      (acc, item) => acc + Number(item.productsCount),
+      0,
+    );
+    const totalProdukMeta =
+      produkSampelQuery.data?.meta?.totalItems ?? totalDariKategori;
+
+    return {
+      previewGambarPerKategori: mapGambar,
+      totalSemuaProduk: Math.max(totalDariKategori, totalProdukMeta),
+    };
+  }, [kategori, produkSampelQuery.data]);
+
+  const namaKategoriAktif =
+    kategori.find((item) => item.slug === slugAktif)?.name ?? "Semua Kategori";
 
   function handleSearch() {
     setPencarian(kataKunci.trim());
   }
 
   return (
-    <>
-      {/* HERO HEADER */}
-
-      <section className="border-b border-[#E5E7EB] bg-[#F4F5F7]">
-        <div className="container-zugocam py-14 md:py-16">
-          <div className="flex items-center gap-2 text-sm text-[#858B96]">
+    <div className="bg-[#F7F8FA] pb-14">
+      {/* Header Band Putih */}
+      <div className="border-b border-[#E5E7EB] bg-white py-6">
+        <div className="mx-auto max-w-7xl space-y-5 px-4 sm:px-6 lg:px-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1.5 text-xs text-[#737373]"
+          >
             <Link
               href="/"
-              className="transition-colors hover:text-[#171717]"
+              className="inline-flex items-center gap-1 font-medium hover:text-[#171717]"
             >
-              Beranda
+              <Home className="size-3.5" />
+              <span>Beranda</span>
             </Link>
+            <ChevronRight className="size-3.5 text-[#A3A3A3]" />
+            <span className="font-bold text-[#171717]">Kategori</span>
+          </nav>
 
-            <span>/</span>
-
-            <span className="font-semibold text-[#171717]">
-              Kategori
-            </span>
-          </div>
-
-          <div className="mt-6 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <span className="text-xs font-black uppercase tracking-[0.2em] text-[#B18E00]">
-                Explore Collections
-              </span>
-
-              <h1 className="mt-2 text-5xl font-black tracking-tight text-[#171717] md:text-6xl">
-                Kategori{" "}
-                <span className="text-[#D6AC00]">
-                  Produk.
-                </span>
-              </h1>
-
-              <p className="mt-4 max-w-xl text-sm leading-7 text-[#737987] md:text-base">
-                Temukan kamera, lensa, drone, dan berbagai
-                perlengkapan fotografi berdasarkan kategori
-                pilihan ZUGOCAM.
+              <div className="flex items-center gap-3">
+                <span className="h-8 w-1.5 bg-[#FFD400]" />
+                <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717] sm:text-3xl">
+                  Kategori Produk
+                </h1>
+              </div>
+              <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#525252] sm:text-sm">
+                Pilih kategori untuk melihat produknya secara langsung di
+                halaman ini, atau buka katalog lengkap untuk filter brand,
+                harga, dan spesifikasi.
               </p>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 shadow-sm">
-              <span className="flex size-11 items-center justify-center rounded-xl bg-[#FFD400] text-[#171717]">
-                <Camera size={23} />
-              </span>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex items-center gap-3 rounded-none border border-[#D4D4D4] bg-white px-4 py-3">
+                <span className="flex size-10 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
+                  <Layers className="size-5" />
+                </span>
+                <div>
+                  <p className="text-lg font-black leading-none text-[#171717]">
+                    {isLoading ? "—" : totalKategori}
+                  </p>
+                  <p className="mt-1 text-[11px] font-semibold text-[#737373]">
+                    Total Kategori
+                  </p>
+                </div>
+              </div>
 
-              <div>
-                <p className="text-2xl font-black text-[#171717]">
-                  {isLoading ? "—" : totalKategori}
-                </p>
-
-                <p className="text-xs text-[#737987]">
-                  Total Kategori
-                </p>
+              <div className="flex items-center gap-3 rounded-none border border-[#D4D4D4] bg-white px-4 py-3">
+                <span className="flex size-10 items-center justify-center rounded-none bg-[#171717] text-[#FFD400]">
+                  <Package className="size-5" />
+                </span>
+                <div>
+                  <p className="text-lg font-black leading-none text-[#171717]">
+                    {isLoading ? "—" : totalSemuaProduk}
+                  </p>
+                  <p className="mt-1 text-[11px] font-semibold text-[#737373]">
+                    Total Produk
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* CATEGORY CONTENT */}
-
-      <section className="container-zugocam py-12 md:py-16">
-        <div className="mb-9">
-          <div className="flex items-center gap-3">
-            <span className="h-9 w-1.5 rounded-full bg-[#FFD400]" />
-
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-[#B18E00]">
-                ZUGOCAM Collections
-              </p>
-
-              <h2 className="mt-1 text-2xl font-black text-[#171717] md:text-3xl">
-                Semua Kategori
-              </h2>
-            </div>
-          </div>
-        </div>
-
-        <FilterKategori
-          value={kataKunci}
-          onChange={setKataKunci}
-          onSearch={handleSearch}
-          totalKategori={totalKategori}
-        />
-
-        <div className="mb-6 mt-8 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-[#737987]">
-            <Grid2X2 size={17} />
-
-            <span>
-              {isLoading
-                ? "Memuat kategori..."
-                : `Menampilkan ${kategori.length} dari ${totalKategori} kategori`}
-            </span>
-          </div>
+      {/* Konten Utama: Directory + Live Explorer */}
+      <div className="mx-auto max-w-7xl space-y-8 px-4 pt-6 sm:px-6 lg:px-8">
+        <section className="space-y-4">
+          <FilterKategori
+            value={kataKunci}
+            onChange={setKataKunci}
+            onSearch={handleSearch}
+            totalKategori={totalKategori}
+          />
 
           {pencarian && (
-            <button
-              type="button"
-              onClick={() => {
-                setKataKunci("");
-                setPencarian("");
-              }}
-              className="text-xs font-bold text-[#927500] hover:underline"
-            >
-              Hapus Filter
-            </button>
+            <div className="flex items-center justify-between border border-[#E5E7EB] bg-white px-4 py-2 text-xs">
+              <span className="text-[#525252]">
+                Menampilkan hasil pencarian untuk{" "}
+                <strong className="text-[#171717]">
+                  &ldquo;{pencarian}&rdquo;
+                </strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setKataKunci("");
+                  setPencarian("");
+                }}
+                className="font-bold text-[#171717] underline"
+              >
+                Reset Pencarian
+              </button>
+            </div>
           )}
-        </div>
 
-        <DaftarKategori
-          kategori={kategori}
-          isLoading={isLoading}
-          isError={isError}
-          onRetry={() => void refetch()}
+          <DaftarKategori
+            kategori={kategori}
+            previewGambarPerKategori={previewGambarPerKategori}
+            slugAktif={slugAktif}
+            totalSemuaProduk={totalSemuaProduk}
+            onPilihSlug={(slug) => setSlugAktif(slug)}
+            isLoading={isLoading}
+            isError={isError}
+            onRetry={() => void refetch()}
+          />
+        </section>
+
+        {/* Live Product Explorer (Opsi C + A) */}
+        <ExplorerProdukKategori
+          slugAktif={slugAktif}
+          namaKategoriAktif={namaKategoriAktif}
+          onResetKeSemua={() => setSlugAktif("semua")}
         />
-      </section>
+      </div>
 
-      {/* BOTTOM INFORMATION */}
+      {/* Koleksi Brand Resmi (Reuse Komponen Beranda) */}
+      <KoleksiBrand />
 
-      <section className="container-zugocam pb-16">
-        <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[#E5E7EB] bg-[#F4F5F7] p-6 sm:flex-row sm:items-center md:p-8">
-          <div>
-            <h2 className="text-xl font-black text-[#171717]">
-              Sudah menemukan kategori pilihanmu?
-            </h2>
+      {/* Banner Bantuan Gear & Promo */}
+      <div className="mx-auto mt-8 max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
+        <section className="rounded-none border border-[#171717] bg-[#171717] p-6 text-white">
+          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div className="border-l-4 border-[#FFD400] pl-4">
+              <p className="text-[11px] font-black uppercase tracking-widest text-[#FFD400]">
+                Butuh Rekomendasi Gear?
+              </p>
+              <h2 className="mt-1 text-lg font-black uppercase tracking-wide sm:text-xl">
+                Bingung Memilih Kamera atau Lensa yang Pas?
+              </h2>
+              <p className="mt-1 text-xs text-gray-300">
+                Konsultasikan kebutuhan fotografi atau videografi Anda dengan
+                Asisten AI Eza, atau cek promo terbaru ZUGOCAM.
+              </p>
+            </div>
 
-            <p className="mt-2 text-sm text-[#737987]">
-              Jelajahi koleksi produk fotografi ZUGOCAM.
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <AsistenPencarianEza />
+              <Link
+                href="/promo"
+                className="inline-flex h-10 items-center gap-1.5 rounded-none border border-[#FFD400] bg-transparent px-4 text-xs font-black uppercase tracking-wide text-[#FFD400] transition hover:bg-[#FFD400] hover:text-[#171717]"
+              >
+                <span>Lihat Promo</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
           </div>
+        </section>
 
-          <Link
-            href="/produk"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#171717] px-6 text-sm font-bold text-white transition-colors hover:bg-[#303030]"
-          >
-            Jelajahi Produk
-            <ArrowRight size={18} />
-          </Link>
-        </div>
-
-        <div className="mt-8">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#737987] transition-colors hover:text-[#171717]"
-          >
-            <ArrowLeft size={17} />
-            Kembali ke Beranda
-          </Link>
-        </div>
-      </section>
-    </>
+        {/* Terakhir Dilihat */}
+        <TerakhirDilihat />
+      </div>
+    </div>
   );
 }

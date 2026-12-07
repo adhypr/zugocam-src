@@ -1,15 +1,8 @@
 "use client";
 
-import type {
-  SubmitEvent,
-} from "react";
+import type { FormEvent } from "react";
+import { Search, X } from "lucide-react";
 
-import {
-  Search,
-  X,
-} from "lucide-react";
-
-// Properti filter kategori.
 interface FilterKategoriProps {
   readonly value: string;
   readonly onChange: (value: string) => void;
@@ -23,81 +16,65 @@ export function FilterKategori({
   onSearch,
   totalKategori,
 }: FilterKategoriProps) {
-  // Menangani pencarian kategori.
-  function handleSubmit(
-    event: SubmitEvent<HTMLFormElement>,
-  ) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onSearch();
   }
 
-  // Menghapus kata kunci pencarian.
   function handleReset() {
     onChange("");
     onSearch();
   }
 
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+    <div className="flex flex-col gap-4 rounded-none border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 className="text-lg font-bold text-[#171717]">
-          Jelajahi Kategori
-        </h2>
-
-        <p className="mt-1 text-sm text-[#737987]">
-          Temukan perlengkapan fotografi berdasarkan kategori.
+        <div className="flex items-center gap-2.5">
+          <span className="h-5 w-1.5 bg-[#FFD400]" />
+          <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
+            Pilih Kategori ({totalKategori})
+          </h2>
+        </div>
+        <p className="mt-1 text-xs text-[#737373]">
+          Klik salah satu kartu kategori untuk langsung melihat daftar produknya
+          di bawah, atau cari nama kategori tertentu.
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
         role="search"
-        className="flex w-full gap-2 sm:max-w-md"
+        className="flex w-full gap-2 sm:max-w-sm"
       >
-        <label className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl border border-[#E5E7EB] px-4 transition-colors focus-within:border-[#D6AC00] focus-within:ring-2 focus-within:ring-[#FFD400]/20">
-          <Search
-            size={19}
-            className="shrink-0 text-[#858B96]"
-          />
-
-          <span className="sr-only">
-            Cari kategori
-          </span>
-
+        <label className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-none border border-[#D4D4D4] bg-white px-3 transition-colors focus-within:border-[#171717]">
+          <Search size={16} className="shrink-0 text-[#737373]" />
+          <span className="sr-only">Cari kategori</span>
           <input
             type="search"
             value={value}
-            onChange={(event) =>
-              onChange(event.target.value)
-            }
-            placeholder="Cari kategori..."
-            className="w-full bg-transparent text-sm outline-none placeholder:text-[#A0A5AF]"
+            onChange={(event) => onChange(event.target.value)}
+            placeholder="Cari nama kategori..."
+            className="w-full bg-transparent text-xs text-[#171717] outline-none placeholder:text-[#9CA3AF]"
           />
-
           {value && (
             <button
               type="button"
               onClick={handleReset}
               aria-label="Hapus pencarian"
-              className="shrink-0 text-[#858B96] hover:text-[#171717]"
+              className="shrink-0 text-[#737373] hover:text-[#171717]"
             >
-              <X size={17} />
+              <X size={15} />
             </button>
           )}
         </label>
 
         <button
           type="submit"
-          className="flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-[#FFD400] px-5 text-sm font-bold text-[#171717] transition-colors hover:bg-[#E9BD00]"
+          className="h-10 shrink-0 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#E5BE00]"
         >
-          <Search size={17} />
           Cari
         </button>
       </form>
-
-      <span className="text-xs font-semibold text-[#737987] sm:hidden">
-        {totalKategori} kategori ditemukan
-      </span>
     </div>
   );
 }

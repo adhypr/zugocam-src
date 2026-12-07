@@ -1,88 +1,123 @@
+"use client";
+
+import Image from "next/image";
 import Link from "next/link";
+import { Aperture, ArrowRight, Camera, Package, Plane } from "lucide-react";
 
-import {
-  Aperture,
-  Camera,
-  Drone,
-  Package,
-  ArrowUpRight,
-} from "lucide-react";
+import type { Kategori } from "@/features/kategori/kategori.types";
 
-import type {
-  Kategori,
-} from "@/features/kategori/kategori.types";
-
-// Properti kartu kategori.
 interface KartuKategoriProps {
   readonly kategori: Kategori;
+  readonly previewImageUrl?: string | null;
+  readonly aktif?: boolean;
+  readonly onPilih?: (slug: string) => void;
 }
 
-// Memilih ikon berdasarkan slug kategori.
 function pilihIkon(slug: string) {
   const nama = slug.toLowerCase();
 
   if (nama.includes("drone")) {
-    return Drone;
+    return Plane;
   }
 
-  if (nama.includes("lensa")) {
+  if (nama.includes("lensa") || nama.includes("lens")) {
     return Aperture;
   }
 
-  if (
-    nama.includes("kamera") ||
-    nama.includes("camera")
-  ) {
+  if (nama.includes("kamera") || nama.includes("camera")) {
     return Camera;
   }
 
   return Package;
 }
 
-// Kartu kategori produk.
 export function KartuKategori({
   kategori,
+  previewImageUrl = null,
+  aktif = false,
+  onPilih,
 }: KartuKategoriProps) {
   const Icon = pilihIkon(kategori.slug);
+  const gambarPreview = previewImageUrl ?? kategori.imageUrl;
+  const hrefKatalog = `/produk?kategori=${encodeURIComponent(kategori.slug)}`;
 
   return (
-    <Link
-      href={`/produk?kategori=${encodeURIComponent(kategori.slug)}`}
-      aria-label={`Lihat produk kategori ${kategori.name}`}
-      className="group relative flex min-h-56 flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#FFD400] hover:shadow-xl hover:shadow-black/4"
+    <div
+      role="button"
+      tabIndex={0}
+      aria-pressed={aktif}
+      onClick={() => onPilih?.(kategori.slug)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onPilih?.(kategori.slug);
+        }
+      }}
+      className={`group relative flex cursor-pointer flex-col justify-between rounded-none border bg-white p-4 text-left transition ${
+        aktif
+          ? "border-[#171717] ring-2 ring-[#FFD400]"
+          : "border-[#E5E7EB] hover:border-[#171717]"
+      }`}
     >
-      <div className="absolute -right-12 -top-12 size-36 rounded-full bg-[#FFD400]/10 transition-transform duration-300 group-hover:scale-125" />
-
-      <div className="relative flex items-start justify-between">
-        <span className="flex size-14 items-center justify-center rounded-2xl bg-[#FFD400] text-[#171717] transition-transform duration-300 group-hover:rotate-[-5deg]">
-          <Icon size={29} strokeWidth={1.8} />
+      {/* Indikator aktif di sudut kanan atas */}
+      {aktif && (
+        <span className="absolute right-0 top-0 bg-[#FFD400] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#171717]">
+          Dipilih
         </span>
+      )}
 
-        <span className="flex size-9 items-center justify-center rounded-full border border-[#E5E7EB] text-[#737987] transition-all group-hover:border-[#171717] group-hover:bg-[#171717] group-hover:text-white">
-          <ArrowUpRight size={17} />
-        </span>
-      </div>
+      <div>
+        <div className="flex items-start gap-3.5">
+          {/* Thumbnail Produk Asli atau Ikon Kategori */}
+          <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-none border border-[#E5E7EB] bg-[#F9FAFB]">
+            {gambarPreview ? (
+              <Image
+                src={gambarPreview}
+                alt={kategori.name}
+                fill
+                sizes="64px"
+                unoptimized
+                className="object-contain p-1.5 transition-transform duration-300 group-hover:scale-105"
+              />
+            ) : (
+              <span className="flex size-full items-center justify-center bg-[#FFD400] text-[#171717]">
+                <Icon size={24} strokeWidth={1.8} />
+              </span>
+            )}
+          </div>
 
-      <div className="relative mt-auto pt-8">
-        <h3 className="text-lg font-bold tracking-tight text-[#171717] transition-colors group-hover:text-[#9A7900]">
-          {kategori.name}
-        </h3>
-
-        <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-[#737987]">
-          {kategori.description ??
-            "Jelajahi koleksi produk pilihan ZUGOCAM."}
-        </p>
-
-        <div className="mt-5 flex items-center justify-between border-t border-[#E5E7EB] pt-4">
-          <span className="text-xs font-semibold text-[#737987]">
-            Koleksi Produk
-          </span>
-
-          <span className="rounded-full bg-[#FFF7CC] px-3 py-1 text-xs font-bold text-[#806500]">
-            {kategori.productsCount} Produk
-          </span>
+          <div className="min-w-0 flex-1 pr-6">
+            <h3 className="truncate text-sm font-black uppercase tracking-wide text-[#171717]">
+              {kategori.name}
+            </h3>
+            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#737373]">
+              {kategori.description ??
+                "Jelajahi koleksi gear fotografi pilihan ZUGOCAM."}
+            </p>
+          </div>
         </div>
       </div>
-    </Link>
+
+      <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3">
+        <span
+          className={`rounded-none px-2.5 py-0.5 text-[11px] font-black uppercase ${
+            aktif
+              ? "bg-[#FFD400] text-[#171717]"
+              : "bg-[#F4F5F7] text-[#171717]"
+          }`}
+        >
+          {kategori.productsCount} Produk
+        </span>
+
+        <Link
+          href={hrefKatalog}
+          onClick={(event) => event.stopPropagation()}
+          className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#525252] transition hover:text-[#171717] hover:underline"
+        >
+          <span>Katalog</span>
+          <ArrowRight className="size-3" />
+        </Link>
+      </div>
+    </div>
   );
 }

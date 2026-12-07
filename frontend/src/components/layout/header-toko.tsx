@@ -6,17 +6,10 @@ import { usePathname } from "next/navigation";
 
 import { Camera, ChevronDown } from "lucide-react";
 
+import { useDaftarKategori } from "@/features/kategori/kategori.hooks";
+
 import { AksiAkunToko } from "./aksi-akun-toko";
 import { PencarianGlobal } from "./pencarian-global";
-
-const daftarKategoriMenu = [
-  { label: "Kamera Mirrorless", slug: "kamera-mirrorless" },
-  { label: "Kamera DSLR", slug: "kamera-dslr" },
-  { label: "Lensa Kamera", slug: "lensa" },
-  { label: "Drone & Aerial", slug: "drone" },
-  { label: "Action Camera", slug: "action-camera" },
-  { label: "Aksesori Studio", slug: "aksesori" },
-] as const;
 
 const daftarBrandMenu = [
   "Sony",
@@ -27,6 +20,8 @@ const daftarBrandMenu = [
   "Sigma",
 ] as const;
 
+const MAKSIMAL_KATEGORI_DROPDOWN = 10;
+
 type DropdownAktif = "kategori" | "brand" | null;
 
 export function HeaderToko() {
@@ -34,8 +29,23 @@ export function HeaderToko() {
   const navRef = useRef<HTMLElement | null>(null);
   const [menuTerbuka, setMenuTerbuka] = useState<DropdownAktif>(null);
 
+  const { data: kategoriData, isLoading: kategoriLoading } = useDaftarKategori({
+    page: 1,
+    limit: 100,
+    sort: "name_asc",
+  });
+
+  const daftarKategoriDinamis = kategoriData?.data ?? [];
+  const kategoriDropdown = daftarKategoriDinamis.slice(
+    0,
+    MAKSIMAL_KATEGORI_DROPDOWN,
+  );
+  const adaLebihBanyakKategori =
+    daftarKategoriDinamis.length > MAKSIMAL_KATEGORI_DROPDOWN;
+
   const isBeranda = pathname === "/";
   const isProduk = pathname.startsWith("/produk");
+  const isKategori = pathname.startsWith("/kategori");
   const isPromo = pathname.startsWith("/promo");
 
   useEffect(() => {
@@ -128,9 +138,11 @@ export function HeaderToko() {
                 )
               }
               className={`inline-flex items-center gap-1 rounded-none px-3.5 py-1.5 text-xs font-extrabold transition-colors ${
-                menuTerbuka === "kategori"
-                  ? "bg-[#F4F5F7] text-[#171717]"
-                  : "text-[#171717] hover:bg-[#F4F5F7]"
+                isKategori
+                  ? "bg-[#FFD400] text-[#171717]"
+                  : menuTerbuka === "kategori"
+                    ? "bg-[#F4F5F7] text-[#171717]"
+                    : "text-[#171717] hover:bg-[#F4F5F7]"
               }`}
             >
               <span>Kategori</span>
@@ -143,25 +155,70 @@ export function HeaderToko() {
             </button>
 
             {menuTerbuka === "kategori" && (
-              <div className="absolute left-0 top-full z-50 mt-2 w-56 rounded-none border border-[#E5E7EB] bg-white p-1.5 shadow-xl">
+              <div
+                className={`absolute left-0 top-full z-50 mt-2 rounded-none border border-[#E5E7EB] bg-white p-1.5 shadow-xl ${
+                  kategoriDropdown.length > 6 ? "w-80" : "w-60"
+                }`}
+              >
                 <Link
-                  href="/kategori"
+                  href="/produk"
                   onClick={() => setMenuTerbuka(null)}
-                  className="block rounded-none px-3 py-2 text-xs font-extrabold text-[#171717] hover:bg-[#FFFBEB]"
+                  className="flex items-center justify-between rounded-none px-3 py-2 text-xs font-extrabold text-[#171717] hover:bg-[#FFFBEB]"
                 >
-                  Semua Kategori
+                  <span>Semua Kategori</span>
+                  <span className="text-[10px] font-bold text-[#9A7D00]">
+                    Katalog →
+                  </span>
                 </Link>
                 <div className="my-1 border-t border-[#F1F3F5]" />
-                {daftarKategoriMenu.map((item) => (
-                  <Link
-                    key={item.slug}
-                    href={`/produk?kategori=${encodeURIComponent(item.slug)}`}
-                    onClick={() => setMenuTerbuka(null)}
-                    className="block rounded-none px-3 py-2 text-xs font-semibold text-[#525866] transition-colors hover:bg-[#FFFBDB] hover:text-[#171717]"
+
+                {kategoriLoading ? (
+                  <p className="px-3 py-2 text-xs text-[#858B96]">
+                    Memuat kategori...
+                  </p>
+                ) : kategoriDropdown.length === 0 ? (
+                  <p className="px-3 py-2 text-xs text-[#858B96]">
+                    Belum ada kategori aktif
+                  </p>
+                ) : (
+                  <div
+                    className={
+                      kategoriDropdown.length > 6
+                        ? "grid grid-cols-2 gap-0.5"
+                        : "space-y-0.5"
+                    }
                   >
-                    {item.label}
-                  </Link>
-                ))}
+                    {kategoriDropdown.map((item) => (
+                      <Link
+                        key={item.id}
+                        href={`/produk?kategori=${encodeURIComponent(item.slug)}`}
+                        onClick={() => setMenuTerbuka(null)}
+                        className="flex items-center justify-between gap-2 rounded-none px-3 py-2 text-xs font-semibold text-[#525866] transition-colors hover:bg-[#FFFBDB] hover:text-[#171717]"
+                      >
+                        <span className="truncate">{item.name}</span>
+                        <span className="shrink-0 text-[10px] font-bold text-[#858B96]">
+                          {item.productsCount}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                {adaLebihBanyakKategori && (
+                  <>
+                    <div className="my-1 border-t border-[#F1F3F5]" />
+                    <Link
+                      href="/produk"
+                      onClick={() => setMenuTerbuka(null)}
+                      className="block rounded-none px-3 py-2 text-center text-[11px] font-black uppercase tracking-wide text-[#9A7D00] hover:bg-[#FFFBEB]"
+                    >
+                      +
+                      {daftarKategoriDinamis.length -
+                        MAKSIMAL_KATEGORI_DROPDOWN}{" "}
+                      Kategori Lainnya →
+                    </Link>
+                  </>
+                )}
               </div>
             )}
           </div>

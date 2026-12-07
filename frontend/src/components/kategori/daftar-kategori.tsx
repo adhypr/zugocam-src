@@ -1,18 +1,18 @@
-import Link from "next/link";
+"use client";
 
-import {
-  FolderSearch,
-  RotateCw,
-} from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, FolderSearch, Grid2X2, RotateCw } from "lucide-react";
+
+import type { Kategori } from "@/features/kategori/kategori.types";
 
 import { KartuKategori } from "./kartu-kategori";
 
-import type {
-  Kategori,
-} from "@/features/kategori/kategori.types";
-
 interface DaftarKategoriProps {
   readonly kategori: readonly Kategori[];
+  readonly previewGambarPerKategori: Record<string, string | null>;
+  readonly slugAktif: string;
+  readonly totalSemuaProduk: number;
+  readonly onPilihSlug: (slug: string) => void;
   readonly isLoading?: boolean;
   readonly isError?: boolean;
   readonly onRetry?: () => void;
@@ -20,19 +20,19 @@ interface DaftarKategoriProps {
 
 function LoadingKategori() {
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {Array.from({ length: 8 }).map((_, index) => (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {Array.from({ length: 4 }, (_, index) => (
         <div
           key={index}
-          className="min-h-56 animate-pulse rounded-2xl border border-[#E5E7EB] bg-white p-6"
+          className="h-36 animate-pulse rounded-none border border-[#E5E7EB] bg-white p-4"
         >
-          <div className="size-14 rounded-2xl bg-[#F1F2F4]" />
-
-          <div className="mt-12 h-5 w-2/3 rounded bg-[#F1F2F4]" />
-
-          <div className="mt-3 h-4 w-full rounded bg-[#F1F2F4]" />
-
-          <div className="mt-6 h-8 rounded-lg bg-[#F1F2F4]" />
+          <div className="flex gap-3">
+            <div className="size-16 shrink-0 bg-[#F4F5F7]" />
+            <div className="flex-1 space-y-2">
+              <div className="h-4 w-2/3 bg-[#F4F5F7]" />
+              <div className="h-3 w-full bg-[#F4F5F7]" />
+            </div>
+          </div>
         </div>
       ))}
     </div>
@@ -41,6 +41,10 @@ function LoadingKategori() {
 
 export function DaftarKategori({
   kategori,
+  previewGambarPerKategori,
+  slugAktif,
+  totalSemuaProduk,
+  onPilihSlug,
   isLoading = false,
   isError = false,
   onRetry,
@@ -51,26 +55,20 @@ export function DaftarKategori({
 
   if (isError) {
     return (
-      <div className="rounded-2xl border border-red-100 bg-red-50 px-6 py-14 text-center">
-        <FolderSearch
-          size={42}
-          className="mx-auto text-red-500"
-        />
-
-        <h3 className="mt-4 text-lg font-bold text-[#171717]">
-          Kategori gagal dimuat
+      <div className="rounded-none border border-red-200 bg-red-50 px-6 py-12 text-center">
+        <FolderSearch size={40} className="mx-auto text-red-500" />
+        <h3 className="mt-3 text-base font-black uppercase text-[#171717]">
+          Kategori Gagal Dimuat
         </h3>
-
-        <p className="mt-2 text-sm text-[#737987]">
-          Periksa koneksi backend dan coba kembali.
+        <p className="mt-1.5 text-xs text-[#737373]">
+          Periksa koneksi backend dan coba muat ulang.
         </p>
-
         <button
           type="button"
           onClick={onRetry}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#171717] px-5 py-3 text-sm font-bold text-white hover:bg-[#303030]"
+          className="mt-4 inline-flex items-center gap-2 rounded-none bg-[#171717] px-5 py-2.5 text-xs font-black uppercase text-white transition hover:bg-[#303030]"
         >
-          <RotateCw size={16} />
+          <RotateCw size={14} />
           Coba Lagi
         </button>
       </div>
@@ -79,37 +77,92 @@ export function DaftarKategori({
 
   if (kategori.length === 0) {
     return (
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white px-6 py-16 text-center">
-        <FolderSearch
-          size={48}
-          className="mx-auto text-[#B5BAC4]"
-        />
-
-        <h3 className="mt-4 text-xl font-bold text-[#171717]">
-          Kategori tidak ditemukan
+      <div className="rounded-none border border-dashed border-[#D4D4D4] bg-white px-6 py-12 text-center">
+        <FolderSearch size={40} className="mx-auto text-[#B5BAC4]" />
+        <h3 className="mt-3 text-base font-black uppercase text-[#171717]">
+          Kategori Tidak Ditemukan
         </h3>
-
-        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#737987]">
-          Belum ada kategori yang sesuai dengan pencarianmu.
-          Coba gunakan kata kunci lainnya.
+        <p className="mt-1 text-xs text-[#737373]">
+          Coba kata kunci pencarian lain atau lihat semua produk di katalog.
         </p>
-
-        <Link
-          href="/kategori"
-          className="mt-5 inline-flex rounded-xl bg-[#FFD400] px-5 py-3 text-sm font-bold text-[#171717] transition-colors hover:bg-[#E9BD00]"
-        >
-          Lihat Semua Kategori
-        </Link>
       </div>
     );
   }
 
+  const semuaAktif = slugAktif === "semua";
+
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Kartu Semua Kategori */}
+      <div
+        role="button"
+        tabIndex={0}
+        aria-pressed={semuaAktif}
+        onClick={() => onPilihSlug("semua")}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onPilihSlug("semua");
+          }
+        }}
+        className={`group relative flex cursor-pointer flex-col justify-between rounded-none border bg-white p-4 text-left transition ${
+          semuaAktif
+            ? "border-[#171717] ring-2 ring-[#FFD400]"
+            : "border-[#E5E7EB] hover:border-[#171717]"
+        }`}
+      >
+        {semuaAktif && (
+          <span className="absolute right-0 top-0 bg-[#FFD400] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#171717]">
+            Dipilih
+          </span>
+        )}
+
+        <div className="flex items-start gap-3.5">
+          <span className="flex size-16 shrink-0 items-center justify-center rounded-none bg-[#171717] text-[#FFD400]">
+            <Grid2X2 size={26} />
+          </span>
+
+          <div className="min-w-0 flex-1 pr-6">
+            <h3 className="truncate text-sm font-black uppercase tracking-wide text-[#171717]">
+              Semua Kategori
+            </h3>
+            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#737373]">
+              Tampilkan produk unggulan dari seluruh kategori kamera &amp;
+              fotografi.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3">
+          <span
+            className={`rounded-none px-2.5 py-0.5 text-[11px] font-black uppercase ${
+              semuaAktif
+                ? "bg-[#FFD400] text-[#171717]"
+                : "bg-[#F4F5F7] text-[#171717]"
+            }`}
+          >
+            {totalSemuaProduk} Produk
+          </span>
+
+          <Link
+            href="/produk"
+            onClick={(event) => event.stopPropagation()}
+            className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#525252] transition hover:text-[#171717] hover:underline"
+          >
+            <span>Katalog</span>
+            <ArrowRight className="size-3" />
+          </Link>
+        </div>
+      </div>
+
+      {/* Daftar Kartu Kategori dari Backend */}
       {kategori.map((item) => (
         <KartuKategori
           key={item.id}
           kategori={item}
+          previewImageUrl={previewGambarPerKategori[item.slug] ?? null}
+          aktif={slugAktif === item.slug}
+          onPilih={onPilihSlug}
         />
       ))}
     </div>

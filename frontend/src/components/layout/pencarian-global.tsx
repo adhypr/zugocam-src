@@ -6,18 +6,25 @@ import { useRouter } from "next/navigation";
 import { Bot, ChevronDown, Search, X } from "lucide-react";
 
 import { PanelEza } from "@/components/ai-chat/panel-eza";
-
-const kategoriPencarian = [
-  { value: "semua", label: "All" },
-  { value: "kamera", label: "Kamera" },
-  { value: "lensa", label: "Lensa" },
-  { value: "drone", label: "Drone" },
-  { value: "aksesori", label: "Aksesori" },
-];
+import { useDaftarKategori } from "@/features/kategori/kategori.hooks";
 
 export function PencarianGlobal() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const { data: kategoriData } = useDaftarKategori({
+    page: 1,
+    limit: 100,
+    sort: "name_asc",
+  });
+
+  const kategoriPencarian = [
+    { value: "semua", label: "All" },
+    ...(kategoriData?.data ?? []).map((item) => ({
+      value: item.slug,
+      label: item.name,
+    })),
+  ];
 
   const [query, setQuery] = useState("");
   const [kategori, setKategori] = useState("semua");

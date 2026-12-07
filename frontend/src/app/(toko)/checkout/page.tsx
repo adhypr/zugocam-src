@@ -1,44 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import Link from "next/link";
-
 import { useRouter } from "next/navigation";
-
-import { AlertCircle, ArrowLeft, LockKeyhole } from "lucide-react";
-
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ChevronRight,
+  Home,
+  LockKeyhole,
+} from "lucide-react";
 import { toast } from "sonner";
 
+import { StepperCheckout } from "@/components/checkout/stepper-checkout";
+import { TahapKonfirmasi } from "@/components/checkout/tahap-konfirmasi";
 import {
-  FormulirPenerima,
-  type DataPenerima,
-} from "@/components/checkout/formulir-penerima";
-
-import { FormulirAlamat } from "@/components/checkout/formulir-alamat";
-
-import { MetodePembayaran } from "@/components/checkout/metode-pembayaran";
-
-import { RingkasanCheckout } from "@/components/checkout/ringkasan-checkout";
-
+  TahapPengiriman,
+  type InfoPelangganCheckout,
+} from "@/components/checkout/tahap-pengiriman";
 import { usePenggunaAktif } from "@/features/autentikasi/autentikasi.hooks";
+import {
+  DAFTAR_KURIR_ZUGOCAM,
+  useCheckoutDraftStore,
+} from "@/features/checkout/checkout-draft.store";
 import { useKeranjangStore } from "@/features/keranjang/keranjang.store";
-
+import {
+  useBuatAlamatPengguna,
+  useDaftarAlamatPengguna,
+  useProfilPengguna,
+} from "@/features/pengguna/pengguna.hooks";
+import type { AlamatPengguna } from "@/features/pengguna/pengguna.types";
 import { useBuatPesanan } from "@/features/pesanan/pesanan.hooks";
-
 import type {
   AlamatPesanan,
-  MetodePembayaran as JenisMetodePembayaran,
+  MetodePembayaran,
 } from "@/features/pesanan/pesanan.types";
 
-// Nilai awal informasi penerima.
-const PENERIMA_AWAL: DataPenerima = {
-  name: "",
-  email: "",
-  phone: "",
-};
+type FaseCheckout = "pengiriman" | "konfirmasi";
 
-// Nilai awal alamat pengiriman.
 const ALAMAT_AWAL: AlamatPesanan = {
   recipientName: "",
   phone: "",
@@ -49,162 +48,360 @@ const ALAMAT_AWAL: AlamatPesanan = {
   streetAddress: "",
 };
 
-// Halaman checkout pelanggan.
+function salinAlamatKePesanan(item: AlamatPengguna): AlamatPesanan {
+  return {
+    recipientName: item.recipientName,
+    phone: item.phone,
+    province: item.province,
+    city: item.city,
+    district: item.district?.trim() || item.city,
+    postalCode: item.postalCode,
+    streetAddress: item.addressLine,
+  };
+}
+
 export default function HalamanCheckout() {
   const router = useRouter();
   const { data: user, isLoading: isAuthLoading } = usePenggunaAktif();
+  const profilQuery = useProfilPengguna();
+  const alamatQuery = useDaftarAlamatPengguna();
+  const buatAlamatMutation = useBuatAlamatPengguna();
 
-  const items = useKeranjangStore((state) => state.items);
-
+  const allItems = useKeranjangStore((state) => state.items);
   const isHydrated = useKeranjangStore((state) => state.isHydrated);
+  const hapusItemKeranjang = useKeranjangStore((state) => state.hapusItem);
 
-  const kosongkanKeranjang = useKeranjangStore(
-    (state) => state.kosongkanKeranjang,
+  const selectedIdsStore = useCheckoutDraftStore(
+    (state) => state.selectedProductIds,
   );
+  const voucher = useCheckoutDraftStore((state) => state.voucher);
+  const kurirId = useCheckoutDraftStore((state) => state.kurirId);
+  const setKurirId = useCheckoutDraftStore((state) => state.setKurirId);
+  const bankVa = useCheckoutDraftStore((state) => state.bankVa);
+  const setBankVa = useCheckoutDraftStore((state) => state.setBankVa);
+  const resetDraft = useCheckoutDraftStore((state) => state.resetDraft);
 
-  const mutation = useBuatPesanan();
+  const buatPesananMutation = useBuatPesanan();
 
-  const [penerima, setPenerima] = useState<DataPenerima>(PENERIMA_AWAL);
-
+  const [fase, setFase] = useState<FaseCheckout>("pengiriman");
+  const [pelanggan, setPelanggan] = useState<InfoPelangganCheckout>({
+    name: "",
+    email: "",
+    phone: "",
+  });
+  const [modeAlamat, setModeAlamat] = useState<"tersimpan" | "baru">("baru");
+  const [alamatTersimpanId, setAlamatTersimpanId] = useState<string | null>(
+    null,
+  );
   const [alamat, setAlamat] = useState<AlamatPesanan>(ALAMAT_AWAL);
-
+  const [gunakanInfoPelanggan, setGunakanInfoPelanggan] = useState(false);
+  const [simpanAlamatBaru, setSimpanAlamatBaru] = useState(false);
   const [metodePembayaran, setMetodePembayaran] =
-    useState<JenisMetodePembayaran>("QRIS_MANUAL");
-
+    useState<MetodePembayaran>("TRANSFER_MANUAL");
   const [catatan, setCatatan] = useState("");
-
+  const [setujuSyarat, setSetujuSyarat] = useState(true);
   const [errorForm, setErrorForm] = useState("");
 
-  // Memulihkan keranjang sebelum halaman checkout diproses.
+  const sudahPrefillProfil = useRef(false);
+  const sudahPrefillAlamat = useRef(false);
+  const sedangSelesai = useRef(false);
+
   useEffect(() => {
-    void useKeranjangStore.persist.rehydrate();
+    if (!useKeranjangStore.getState().isHydrated) {
+      void Promise.resolve(useKeranjangStore.persist.rehydrate()).finally(
+        () => {
+          useKeranjangStore.getState().setHydrated(true);
+        },
+      );
+    }
   }, []);
 
-  // Mengalihkan pengguna yang sudah login apabila keranjang memang kosong.
+  // Prefill informasi pelanggan dari profil login
   useEffect(() => {
-    if (!isAuthLoading && user && isHydrated && items.length === 0) {
+    if (sudahPrefillProfil.current) return;
+    const profil = profilQuery.data?.data ?? user;
+    if (!profil) return;
+
+    const phoneProfil =
+      "phone" in profil && typeof profil.phone === "string" ? profil.phone : "";
+
+    setPelanggan({
+      name: profil.name ?? "",
+      email: profil.email ?? "",
+      phone: phoneProfil,
+    });
+    sudahPrefillProfil.current = true;
+  }, [profilQuery.data, user]);
+
+  // Prefill alamat tersimpan jika ada
+  const daftarAlamat = useMemo(
+    () => alamatQuery.data?.data ?? [],
+    [alamatQuery.data?.data],
+  );
+
+  useEffect(() => {
+    if (sudahPrefillAlamat.current || daftarAlamat.length === 0) return;
+    const alamatUtama =
+      daftarAlamat.find((item) => item.isDefault) ?? daftarAlamat[0];
+    if (!alamatUtama) return;
+
+    setModeAlamat("tersimpan");
+    setAlamatTersimpanId(alamatUtama.id);
+    setAlamat(salinAlamatKePesanan(alamatUtama));
+    sudahPrefillAlamat.current = true;
+  }, [daftarAlamat]);
+
+  const itemsCheckout = useMemo(() => {
+    if (selectedIdsStore === null || selectedIdsStore.length === 0) {
+      return allItems;
+    }
+    const cocok = allItems.filter((item) =>
+      selectedIdsStore.includes(item.productId),
+    );
+    return cocok.length > 0 ? cocok : allItems;
+  }, [allItems, selectedIdsStore]);
+
+  useEffect(() => {
+    if (
+      !sedangSelesai.current &&
+      !isAuthLoading &&
+      user &&
+      isHydrated &&
+      itemsCheckout.length === 0
+    ) {
       router.replace("/keranjang");
     }
-  }, [isAuthLoading, user, isHydrated, items.length, router]);
+  }, [isAuthLoading, user, isHydrated, itemsCheckout.length, router]);
 
-  // Memastikan informasi penerima dan alamat lengkap.
-  function validasiForm(): string | null {
+  const totalQty = useMemo(
+    () => itemsCheckout.reduce((acc, item) => acc + item.quantity, 0),
+    [itemsCheckout],
+  );
+
+  const subtotal = useMemo(
+    () =>
+      itemsCheckout.reduce(
+        (acc, item) => acc + Number(item.price) * item.quantity,
+        0,
+      ),
+    [itemsCheckout],
+  );
+
+  function handleUbahPelanggan(next: InfoPelangganCheckout) {
+    setPelanggan(next);
+    if (gunakanInfoPelanggan && modeAlamat === "baru") {
+      setAlamat((prev) => ({
+        ...prev,
+        recipientName: next.name,
+        phone: next.phone,
+      }));
+    }
+  }
+
+  function handleToggleGunakanInfoPelanggan(checked: boolean) {
+    setGunakanInfoPelanggan(checked);
+    if (checked) {
+      setAlamat((prev) => ({
+        ...prev,
+        recipientName: pelanggan.name,
+        phone: pelanggan.phone,
+      }));
+    }
+  }
+
+  function validasiDataPengiriman(): string | null {
+    const regexTelepon = /^[0-9+().\s-]+$/;
+
+    if (pelanggan.name.trim().length < 2) {
+      return "Nama lengkap pelanggan minimal 2 karakter.";
+    }
     if (
-      penerima.name.trim().length < 2 ||
-      penerima.email.trim().length === 0 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(penerima.email) ||
-      penerima.phone.trim().length < 8
+      pelanggan.email.trim().length === 0 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pelanggan.email.trim())
     ) {
-      return "Lengkapi nama, email, dan nomor telepon dengan benar.";
+      return "Format email pelanggan tidak valid.";
+    }
+    if (
+      pelanggan.phone.trim().length < 8 ||
+      !regexTelepon.test(pelanggan.phone.trim())
+    ) {
+      return "Nomor telepon pelanggan minimal 8 digit dan hanya boleh berisi angka.";
     }
 
-    const nilaiAlamat = [
-      alamat.recipientName,
-      alamat.phone,
-      alamat.province,
-      alamat.city,
-      alamat.district,
-      alamat.postalCode,
-      alamat.streetAddress,
-    ];
-
-    if (nilaiAlamat.some((nilai) => nilai.trim().length === 0)) {
-      return "Lengkapi seluruh informasi alamat pengiriman.";
+    if (alamat.recipientName.trim().length < 2) {
+      return "Nama penerima pada alamat pengiriman minimal 2 karakter.";
+    }
+    if (
+      alamat.phone.trim().length < 8 ||
+      !regexTelepon.test(alamat.phone.trim())
+    ) {
+      return "Nomor HP penerima minimal 8 digit dan hanya boleh berisi angka.";
+    }
+    if (alamat.province.trim().length < 2) {
+      return "Provinsi pada alamat pengiriman wajib diisi (minimal 2 karakter).";
+    }
+    if (alamat.city.trim().length < 2) {
+      return "Kota / Kabupaten pada alamat pengiriman wajib diisi (minimal 2 karakter).";
+    }
+    if (alamat.district.trim().length < 2) {
+      return "Kecamatan pada alamat pengiriman wajib diisi (minimal 2 karakter).";
+    }
+    if (alamat.postalCode.trim().length < 3) {
+      return "Kode pos wajib diisi (minimal 3 karakter).";
+    }
+    if (alamat.streetAddress.trim().length < 8) {
+      return "Alamat lengkap (nama jalan / nomor rumah) minimal 8 karakter.";
     }
 
-    if (items.length === 0) {
-      return "Keranjang belanja masih kosong.";
+    if (itemsCheckout.length === 0) {
+      return "Keranjang belanja kosong.";
     }
 
     return null;
   }
 
-  // Membuat pesanan dengan data produk dari keranjang.
-  async function prosesPesanan() {
-    const pesanValidasi = validasiForm();
+  function handleLanjutKonfirmasi() {
+    const error = validasiDataPengiriman();
+    if (error) {
+      setErrorForm(error);
+      toast.error(error);
+      return;
+    }
+    setErrorForm("");
+    setFase("konfirmasi");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-    if (pesanValidasi) {
-      setErrorForm(pesanValidasi);
-      toast.error(pesanValidasi);
+  async function handleBuatPesanan() {
+    if (!setujuSyarat) {
+      toast.error("Setujui Syarat & Ketentuan terlebih dahulu.");
+      return;
+    }
+
+    const error = validasiDataPengiriman();
+    if (error) {
+      setErrorForm(error);
+      toast.error(error);
+      setFase("pengiriman");
       return;
     }
 
     setErrorForm("");
 
     try {
-      const response = await mutation.mutateAsync({
-        items: items.map((item) => ({
+      // Simpan alamat baru secara opsional jika dicentang
+      if (modeAlamat === "baru" && simpanAlamatBaru) {
+        try {
+          await buatAlamatMutation.mutateAsync({
+            label: "Alamat Checkout",
+            recipientName: alamat.recipientName.trim(),
+            phone: alamat.phone.trim(),
+            province: alamat.province.trim(),
+            city: alamat.city.trim(),
+            district: alamat.district.trim(),
+            postalCode: alamat.postalCode.trim(),
+            addressLine: alamat.streetAddress.trim(),
+            isDefault: daftarAlamat.length === 0,
+          });
+        } catch {
+          // Jangan hentikan pembuatan order bila simpan alamat opsional gagal
+        }
+      }
+
+      const kurirAktif =
+        DAFTAR_KURIR_ZUGOCAM.find((item) => item.id === kurirId) ??
+        DAFTAR_KURIR_ZUGOCAM[0]!;
+
+      const potonganCatatan: string[] = [
+        `Kurir: ${kurirAktif.nama}`,
+        ...(metodePembayaran === "TRANSFER_MANUAL"
+          ? [`Bank VA: ${bankVa}`]
+          : []),
+        ...(voucher ? [`Voucher: ${voucher.code}`] : []),
+        ...(catatan.trim() ? [`Catatan: ${catatan.trim()}`] : []),
+      ];
+
+      const response = await buatPesananMutation.mutateAsync({
+        items: itemsCheckout.map((item) => ({
           productId: item.productId,
           quantity: item.quantity,
         })),
-
-        customerName: penerima.name.trim(),
-        customerEmail: penerima.email.trim(),
-        customerPhone: penerima.phone.trim(),
-
-        shippingAddress: alamat,
-
+        customerName: pelanggan.name.trim(),
+        customerEmail: pelanggan.email.trim(),
+        customerPhone: pelanggan.phone.trim(),
+        shippingAddress: {
+          recipientName: alamat.recipientName.trim(),
+          phone: alamat.phone.trim(),
+          province: alamat.province.trim(),
+          city: alamat.city.trim(),
+          district: alamat.district.trim(),
+          postalCode: alamat.postalCode.trim(),
+          streetAddress: alamat.streetAddress.trim(),
+        },
         paymentMethod: metodePembayaran,
-
-        ...(catatan.trim()
-          ? {
-              customerNote: catatan.trim(),
-            }
-          : {}),
+        customerNote: potonganCatatan.join(" | "),
       });
 
-      // Keranjang hanya dikosongkan setelah server berhasil membuat order.
-      kosongkanKeranjang();
+      sedangSelesai.current = true;
+      for (const item of itemsCheckout) {
+        hapusItemKeranjang(item.productId);
+      }
+      resetDraft();
 
-      toast.success("Pesanan berhasil dibuat.");
+      toast.success("Pesanan berhasil dibuat! Lanjutkan pembayaran.");
 
-      router.push(`/pesanan/${encodeURIComponent(response.data.id)}`);
+      const orderNumber = response.data.orderNumber;
+      const qs =
+        metodePembayaran === "TRANSFER_MANUAL"
+          ? `?bank=${encodeURIComponent(bankVa)}`
+          : "";
+      router.push(`/pembayaran/${encodeURIComponent(orderNumber)}${qs}`);
     } catch (error) {
       const pesan =
         error instanceof Error
           ? error.message
           : "Pesanan belum berhasil dibuat.";
-
       setErrorForm(pesan);
-
       toast.error(pesan);
     }
   }
 
   if (!isHydrated || isAuthLoading) {
     return (
-      <main className="flex min-h-[60vh] items-center justify-center bg-neutral-50 px-4">
-        <p className="text-sm text-neutral-500">Menyiapkan checkout...</p>
+      <main className="flex min-h-[60vh] items-center justify-center bg-[#F7F8FA] px-4">
+        <p className="text-xs font-semibold text-[#525252]">
+          Menyiapkan halaman checkout...
+        </p>
       </main>
     );
   }
 
   if (!user) {
     return (
-      <main className="flex min-h-[60vh] items-center justify-center bg-neutral-50 px-4">
-        <div className="w-full max-w-md rounded-3xl border border-neutral-200 bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#FFD400] text-[#171717]">
+      <main className="flex min-h-[60vh] items-center justify-center bg-[#F7F8FA] px-4 py-12">
+        <div className="w-full max-w-md rounded-none border border-[#E5E7EB] bg-white p-8 text-center">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
             <LockKeyhole className="size-7" />
           </div>
-          <h1 className="mt-5 text-xl font-extrabold text-neutral-950">
-            Masuk diperlukan untuk checkout
+          <h1 className="mt-5 text-lg font-black uppercase text-[#171717]">
+            Masuk Diperlukan untuk Checkout
           </h1>
-          <p className="mt-2 text-xs leading-6 text-neutral-500">
+          <p className="mt-2 text-xs leading-relaxed text-[#525252]">
             Silakan masuk ke akun ZUGOCAM terlebih dahulu sebelum melanjutkan
-            proses pembayaran pesanan.
+            proses pengiriman dan pembayaran.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/masuk?next=%2Fcheckout"
-              className="inline-flex h-11 items-center rounded-xl bg-[#FFD400] px-5 text-xs font-extrabold text-[#171717] transition hover:bg-[#E9BD00]"
+              className="inline-flex h-10 items-center rounded-none bg-[#FFD400] px-5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
             >
               Masuk ke Akun
             </Link>
             <Link
-              href="/wishlist"
-              className="inline-flex h-11 items-center rounded-xl border border-neutral-200 px-5 text-xs font-bold text-neutral-700 transition hover:border-[#FFD400]"
+              href="/keranjang"
+              className="inline-flex h-10 items-center rounded-none border border-[#171717] bg-white px-5 text-xs font-bold uppercase text-[#171717]"
             >
-              Lihat Wishlist
+              Kembali ke Keranjang
             </Link>
           </div>
         </div>
@@ -212,104 +409,179 @@ export default function HalamanCheckout() {
     );
   }
 
-  if (items.length === 0) {
+  if (itemsCheckout.length === 0) {
     return (
-      <main className="flex min-h-[60vh] items-center justify-center bg-neutral-50 px-4">
-        <p className="text-sm text-neutral-500">Mengalihkan ke keranjang...</p>
+      <main className="flex min-h-[60vh] items-center justify-center bg-[#F7F8FA] px-4">
+        <p className="text-xs font-semibold text-[#525252]">
+          Mengalihkan ke keranjang...
+        </p>
       </main>
     );
   }
 
+  const langkahSaatIni = fase === "pengiriman" ? 2 : 3;
+
   return (
-    <main className="min-h-screen bg-neutral-50">
-      <section className="border-b border-neutral-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <Link
-            href="/keranjang"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-500 transition hover:text-neutral-950"
-          >
-            <ArrowLeft className="size-4" />
-            Kembali ke keranjang
-          </Link>
+    <main className="min-h-screen bg-[#F7F8FA] pb-16">
+      {/* Header Band Putih + Stepper */}
+      <section className="border-b border-[#E5E7EB] bg-white py-5">
+        <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1.5 text-xs text-[#737373]"
+            >
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 font-medium hover:text-[#171717]"
+              >
+                <Home className="size-3.5" />
+                <span>Beranda</span>
+              </Link>
+              <ChevronRight className="size-3.5 text-[#A3A3A3]" />
+              <Link
+                href="/keranjang"
+                className="font-medium hover:text-[#171717]"
+              >
+                Keranjang
+              </Link>
+              <ChevronRight className="size-3.5 text-[#A3A3A3]" />
+              <span className="font-bold text-[#171717]">
+                {fase === "pengiriman" ? "Checkout" : "Review Pesanan"}
+              </span>
+            </nav>
 
-          <div className="mt-6 flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-yellow-400 text-neutral-950">
-              <LockKeyhole className="size-5" />
-            </div>
+            {fase === "pengiriman" ? (
+              <Link
+                href="/keranjang"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#525252] transition hover:text-[#171717]"
+              >
+                <ArrowLeft className="size-3.5" />
+                <span>Kembali ke Keranjang</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setFase("pengiriman");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#525252] transition hover:text-[#171717]"
+              >
+                <ArrowLeft className="size-3.5" />
+                <span>Kembali ke Pengiriman</span>
+              </button>
+            )}
+          </div>
 
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">
-                Secure checkout
-              </p>
-
-              <h1 className="mt-1 text-2xl font-extrabold text-neutral-950 sm:text-3xl">
-                Selesaikan pesanan
+              <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717] sm:text-3xl">
+                {fase === "pengiriman" ? "Checkout" : "Review Pesanan"}
               </h1>
+              <p className="mt-1 text-xs text-[#525252] sm:text-sm">
+                {fase === "pengiriman"
+                  ? "Lengkapi informasi pengiriman, pilih metode pengiriman dan pembayaran."
+                  : "Periksa kembali seluruh detail pesanan Anda sebelum membuat pesanan."}
+              </p>
             </div>
+
+            <StepperCheckout
+              langkahAktif={langkahSaatIni}
+              onKlikLangkah={(nomor) => {
+                if (nomor === 1) {
+                  router.push("/keranjang");
+                } else if (nomor === 2 && fase === "konfirmasi") {
+                  setFase("pengiriman");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+            />
           </div>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl items-start gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_380px] lg:px-8">
-        <div className="space-y-5">
-          <FormulirPenerima
-            value={penerima}
-            onChange={setPenerima}
-            disabled={mutation.isPending}
-          />
+      <div className="mx-auto max-w-7xl space-y-5 px-4 pt-6 sm:px-6 lg:px-8">
+        {errorForm && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-none border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700"
+          >
+            <AlertCircle className="mt-0.5 size-4 shrink-0" />
+            <span>{errorForm}</span>
+          </div>
+        )}
 
-          <FormulirAlamat
-            value={alamat}
-            onChange={setAlamat}
-            disabled={mutation.isPending}
-          />
-
-          <MetodePembayaran
-            value={metodePembayaran}
-            onChange={setMetodePembayaran}
-            disabled={mutation.isPending}
-          />
-
-          <section className="rounded-2xl border border-neutral-200 bg-white p-5">
-            <label className="block space-y-2">
-              <span className="text-sm font-bold text-neutral-900">
-                Catatan pesanan
-              </span>
-
-              <textarea
-                value={catatan}
-                onChange={(event) => setCatatan(event.target.value)}
-                maxLength={900}
-                rows={3}
-                disabled={mutation.isPending}
-                placeholder="Catatan tambahan untuk toko (opsional)"
-                className="w-full resize-y rounded-xl border border-neutral-200 px-3 py-3 text-sm leading-6 outline-none transition focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/10 disabled:bg-neutral-100"
-              />
-            </label>
-          </section>
-
-          {errorForm && (
-            <div
-              role="alert"
-              className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-            >
-              <AlertCircle className="mt-0.5 size-5 shrink-0" />
-
-              <p className="leading-6">{errorForm}</p>
-            </div>
-          )}
-        </div>
-
-        <div className="lg:sticky lg:top-24">
-          <RingkasanCheckout
-            items={items}
-            isSubmitting={mutation.isPending}
-            onSubmit={() => {
-              void prosesPesanan();
+        {fase === "pengiriman" ? (
+          <TahapPengiriman
+            pelanggan={pelanggan}
+            onUbahPelanggan={handleUbahPelanggan}
+            daftarAlamat={daftarAlamat}
+            modeAlamat={modeAlamat}
+            onUbahModeAlamat={(mode) => {
+              setModeAlamat(mode);
+              if (mode === "baru") {
+                setGunakanInfoPelanggan(false);
+                setAlamat({
+                  ...ALAMAT_AWAL,
+                  recipientName: "",
+                  phone: "",
+                });
+              } else if (daftarAlamat.length > 0) {
+                const pilihan =
+                  daftarAlamat.find((item) => item.id === alamatTersimpanId) ??
+                  daftarAlamat[0]!;
+                setAlamatTersimpanId(pilihan.id);
+                setAlamat(salinAlamatKePesanan(pilihan));
+              }
             }}
+            alamatTersimpanId={alamatTersimpanId}
+            onPilihAlamatTersimpan={(item) => {
+              setAlamatTersimpanId(item.id);
+              setAlamat(salinAlamatKePesanan(item));
+            }}
+            alamat={alamat}
+            onUbahAlamat={setAlamat}
+            gunakanInfoPelanggan={gunakanInfoPelanggan}
+            onToggleGunakanInfoPelanggan={handleToggleGunakanInfoPelanggan}
+            simpanAlamatBaru={simpanAlamatBaru}
+            onToggleSimpanAlamatBaru={setSimpanAlamatBaru}
+            catatan={catatan}
+            onUbahCatatan={setCatatan}
+            kurirId={kurirId}
+            onPilihKurir={setKurirId}
+            metodePembayaran={metodePembayaran}
+            onPilihMetodePembayaran={setMetodePembayaran}
+            bankVa={bankVa}
+            onPilihBankVa={setBankVa}
+            totalQty={totalQty}
+            subtotal={subtotal}
+            voucher={voucher}
+            onLanjutKonfirmasi={handleLanjutKonfirmasi}
           />
-        </div>
-      </section>
+        ) : (
+          <TahapKonfirmasi
+            pelanggan={pelanggan}
+            alamat={alamat}
+            kurirId={kurirId}
+            metodePembayaran={metodePembayaran}
+            bankVa={bankVa}
+            catatan={catatan}
+            items={itemsCheckout}
+            totalQty={totalQty}
+            subtotal={subtotal}
+            voucher={voucher}
+            setujuSyarat={setujuSyarat}
+            onToggleSetujuSyarat={setSetujuSyarat}
+            sedangMembuat={buatPesananMutation.isPending}
+            onKembaliUbah={() => {
+              setFase("pengiriman");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            onBuatPesanan={() => void handleBuatPesanan()}
+          />
+        )}
+      </div>
     </main>
   );
 }
