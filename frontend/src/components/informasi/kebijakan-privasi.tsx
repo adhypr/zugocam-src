@@ -1,9 +1,4 @@
-import {
-  Database,
-  LockKeyhole,
-  ShieldCheck,
-  UserRound,
-} from "lucide-react";
+import { Database, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 
 // Kebijakan privasi Zugocam.
 export function KebijakanPrivasi() {
@@ -52,19 +47,16 @@ export function KebijakanPrivasi() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl bg-neutral-950 p-6 text-white sm:p-8">
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-yellow-400 text-neutral-950">
+      <section className="rounded-none border border-[#E5E7EB] bg-[#171717] p-6 text-white sm:p-8">
+        <div className="flex size-12 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
           <ShieldCheck className="size-6" />
         </div>
 
-        <h2 className="mt-5 text-2xl font-extrabold">
-          Kebijakan privasi
-        </h2>
+        <h2 className="mt-5 text-2xl font-extrabold">Kebijakan privasi</h2>
 
         <p className="mt-3 max-w-2xl text-sm leading-7 text-neutral-300">
-          Kami memahami pentingnya informasi pribadi.
-          Halaman ini menjelaskan jenis data yang digunakan
-          ketika pelanggan memakai layanan Zugocam dan
+          Kami memahami pentingnya informasi pribadi. Halaman ini menjelaskan
+          jenis data yang digunakan ketika pelanggan memakai layanan Zugocam dan
           bagaimana data tersebut mendukung operasional toko.
         </p>
       </section>
@@ -78,7 +70,7 @@ export function KebijakanPrivasi() {
             className="border-b border-neutral-200 pb-7 last:border-0"
           >
             <div className="flex items-start gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-100 text-yellow-800">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-none border border-[#E5E7EB] bg-[#FFFBEB] text-[#9A7D00]">
                 <Icon className="size-5" />
               </div>
 
@@ -107,17 +99,16 @@ export function KebijakanPrivasi() {
         );
       })}
 
-      <section className="rounded-2xl border border-neutral-200 bg-neutral-50 p-5">
+      <section className="rounded-none border border-[#E5E7EB] bg-[#F7F8FA] p-5">
         <h3 className="text-sm font-extrabold text-neutral-950">
           Perubahan kebijakan
         </h3>
 
         <p className="mt-2 text-xs leading-7 text-neutral-600">
-          Kebijakan ini dapat diperbarui ketika layanan,
-          sistem, atau ketentuan yang berlaku berubah.
-          Versi yang ditampilkan pada situs merupakan
-          informasi yang perlu ditinjau sebelum diberlakukan
-          sebagai dokumen kebijakan resmi.
+          Kebijakan ini dapat diperbarui ketika layanan, sistem, atau ketentuan
+          yang berlaku berubah. Versi yang ditampilkan pada situs merupakan
+          informasi yang perlu ditinjau sebelum diberlakukan sebagai dokumen
+          kebijakan resmi.
         </p>
       </section>
     </div>

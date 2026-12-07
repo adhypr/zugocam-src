@@ -1,9 +1,4 @@
-import {
-  Banknote,
-  QrCode,
-  Wallet,
-  ShieldCheck,
-} from "lucide-react";
+import { Banknote, QrCode, Wallet, ShieldCheck } from "lucide-react";
 
 // Informasi metode pembayaran.
 export function InformasiPembayaran() {
@@ -32,9 +27,8 @@ export function InformasiPembayaran() {
     <div className="space-y-8">
       <section className="max-w-2xl">
         <p className="text-sm leading-7 text-neutral-600">
-          Pilihan pembayaran yang bisa digunakan akan
-          ditampilkan pada halaman checkout. Ikuti
-          instruksi yang terkait dengan nomor pesananmu.
+          Pilihan pembayaran yang bisa digunakan akan ditampilkan pada halaman
+          checkout. Ikuti instruksi yang terkait dengan nomor pesananmu.
         </p>
       </section>
 
@@ -45,9 +39,9 @@ export function InformasiPembayaran() {
           return (
             <article
               key={item.title}
-              className="rounded-2xl border border-neutral-200 bg-white p-5"
+              className="rounded-none border border-[#E5E7EB] bg-white p-5"
             >
-              <div className="flex size-11 items-center justify-center rounded-xl bg-yellow-100 text-yellow-800">
+              <div className="flex size-11 items-center justify-center rounded-none border border-[#E5E7EB] bg-[#FFFBEB] text-[#9A7D00]">
                 <Icon className="size-5" />
               </div>
 
@@ -63,7 +57,7 @@ export function InformasiPembayaran() {
         })}
       </section>
 
-      <section className="rounded-2xl border border-green-200 bg-green-50 p-5">
+      <section className="rounded-none border border-green-200 bg-green-50 p-5">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-green-700" />
 
@@ -73,11 +67,10 @@ export function InformasiPembayaran() {
             </h2>
 
             <p className="mt-2 text-xs leading-6 text-green-800">
-              Periksa nomor pesanan, nominal, dan tujuan
-              pembayaran. Jangan mengirim dana ke rekening
-              atau kode QR dari sumber yang tidak terverifikasi.
-              Status lunas hanya mengikuti konfirmasi resmi
-              dari sistem pembayaran atau pihak toko.
+              Periksa nomor pesanan, nominal, dan tujuan pembayaran. Jangan
+              mengirim dana ke rekening atau kode QR dari sumber yang tidak
+              terverifikasi. Status lunas hanya mengikuti konfirmasi resmi dari
+              sistem pembayaran atau pihak toko.
             </p>
           </div>
         </div>

@@ -60,19 +60,16 @@ export function SyaratKetentuan() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl bg-neutral-950 p-6 text-white sm:p-8">
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-yellow-400 text-neutral-950">
+      <section className="rounded-none border border-[#E5E7EB] bg-[#171717] p-6 text-white sm:p-8">
+        <div className="flex size-12 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
           <FileCheck2 className="size-6" />
         </div>
 
-        <h2 className="mt-5 text-2xl font-extrabold">
-          Syarat dan ketentuan
-        </h2>
+        <h2 className="mt-5 text-2xl font-extrabold">Syarat dan ketentuan</h2>
 
         <p className="mt-3 max-w-2xl text-sm leading-7 text-neutral-300">
-          Ketentuan umum untuk penggunaan situs,
-          katalog produk, akun pelanggan, dan proses
-          transaksi di Zugocam.
+          Ketentuan umum untuk penggunaan situs, katalog produk, akun pelanggan,
+          dan proses transaksi di Zugocam.
         </p>
       </section>
 
@@ -85,7 +82,7 @@ export function SyaratKetentuan() {
             className="border-b border-neutral-200 pb-7 last:border-0"
           >
             <div className="flex items-start gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-100 text-yellow-800">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-none border border-[#E5E7EB] bg-[#FFFBEB] text-[#9A7D00]">
                 <Icon className="size-5" />
               </div>
 
@@ -116,13 +113,12 @@ export function SyaratKetentuan() {
         );
       })}
 
-      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+      <section className="rounded-none border border-[#FFD400] bg-[#FFFBEB] p-5">
         <p className="text-xs leading-6 text-amber-900">
-          Dokumen ini merupakan naskah awal untuk halaman
-          informasi situs. Sebelum diberlakukan sebagai
-          perjanjian resmi, sesuaikan dengan kebijakan
-          operasional, ketentuan retur, garansi, pembayaran,
-          dan ketentuan hukum yang berlaku.
+          Dokumen ini merupakan naskah awal untuk halaman informasi situs.
+          Sebelum diberlakukan sebagai perjanjian resmi, sesuaikan dengan
+          kebijakan operasional, ketentuan retur, garansi, pembayaran, dan
+          ketentuan hukum yang berlaku.
         </p>
       </section>
     </div>

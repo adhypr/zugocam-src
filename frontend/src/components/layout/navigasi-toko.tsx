@@ -9,6 +9,7 @@ const menuMobile = [
   { label: "Kategori", href: "/kategori" },
   { label: "Promo", href: "/promo" },
   { label: "Artikel", href: "/artikel" },
+  { label: "Pusat Bantuan", href: "/pusat-bantuan" },
   { label: "FAQ", href: "/faq" },
 ] as const;
 

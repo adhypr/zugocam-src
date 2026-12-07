@@ -29,7 +29,7 @@ const kategoriTautan = [
 ] as const;
 
 const bantuanTautan = [
-  { label: "Pusat Bantuan", href: "/kontak" },
+  { label: "Pusat Bantuan", href: "/pusat-bantuan" },
   { label: "FAQ", href: "/faq" },
   { label: "Tentang ZUGOCAM", href: "/tentang-kami" },
   { label: "Lacak Pesanan", href: "/lacak-pesanan" },
@@ -37,10 +37,10 @@ const bantuanTautan = [
 ] as const;
 
 const kebijakanTautan = [
-  { label: "Syarat & Ketentuan", href: "/faq" },
-  { label: "Kebijakan Privasi", href: "/tentang-kami" },
-  { label: "Info Pengiriman", href: "/lacak-pesanan" },
-  { label: "Hubungi Support", href: "/kontak" },
+  { label: "Syarat & Ketentuan", href: "/kebijakan?tab=syarat-ketentuan" },
+  { label: "Kebijakan Privasi", href: "/kebijakan?tab=privasi" },
+  { label: "Info Pengiriman", href: "/kebijakan?tab=pengiriman" },
+  { label: "Garansi & Retur", href: "/kebijakan?tab=garansi-retur" },
 ] as const;
 
 const metodePembayaranBadges = [
@@ -239,12 +239,22 @@ export function FooterInformasi() {
           </p>
 
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/faq" className="hover:text-[#171717]">
+            <Link
+              href="/kebijakan?tab=syarat-ketentuan"
+              className="hover:text-[#171717]"
+            >
               Syarat &amp; Ketentuan
             </Link>
             <span>|</span>
-            <Link href="/tentang-kami" className="hover:text-[#171717]">
+            <Link
+              href="/kebijakan?tab=privasi"
+              className="hover:text-[#171717]"
+            >
               Kebijakan Privasi
+            </Link>
+            <span>|</span>
+            <Link href="/pusat-bantuan" className="hover:text-[#171717]">
+              Pusat Bantuan
             </Link>
             <span>|</span>
             <Link href="/kontak" className="hover:text-[#171717]">

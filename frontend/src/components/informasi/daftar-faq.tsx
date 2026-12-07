@@ -2,105 +2,42 @@
 
 import { useMemo, useState } from "react";
 
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
 
-type FaqKategori =
-  "UMUM" | "PEMESANAN" | "PEMBAYARAN" | "PENGIRIMAN" | "GARANSI";
-
-interface FaqItem {
-  id: string;
-  category: FaqKategori;
-  question: string;
-  answer: string;
-}
-
-const daftarKategori: { value: FaqKategori; label: string }[] = [
-  { value: "UMUM", label: "Umum & Keaslian" },
-  { value: "PEMESANAN", label: "Pemesanan & Akun" },
-  { value: "PEMBAYARAN", label: "Pembayaran" },
-  { value: "PENGIRIMAN", label: "Pengiriman & Ongkir" },
-  { value: "GARANSI", label: "Garansi & Retur" },
-];
-
-const labelKategoriMap = Object.fromEntries(
-  daftarKategori.map((kategori) => [kategori.value, kategori.label]),
-) as Record<FaqKategori, string>;
-
-const FAQ: FaqItem[] = [
-  {
-    id: "produk-original",
-    category: "UMUM",
-    question: "Apakah semua produk original?",
-    answer:
-      "Ya. Semua produk kamera, lensa, drone, dan aksesoris di ZUGOCAM 100% original & bergaransi resmi — bebas barang rekondisi atau black market (BM). Kami hanya menjual barang asli dari distributor dan brand resmi.",
-  },
-  {
-    id: "cara-memesan",
-    category: "PEMESANAN",
-    question: "Bagaimana cara memesan?",
-    answer:
-      "Pilih produk kamera atau lensa -> klik tombol keranjang atau lihat detail produk -> isi data pengiriman & pilih kurir -> pilih metode pembayaran -> selesai. Anda juga bisa pakai asisten Tanya Eza AI di search bar.",
-  },
-  {
-    id: "metode-pembayaran",
-    category: "PEMBAYARAN",
-    question: "Metode pembayaran apa saja yang tersedia?",
-    answer:
-      "Tersedia pembayaran melalui Transfer Bank, Virtual Account, QRIS, E-Wallet, dan Kartu Pembayaran yang terintegrasi di halaman checkout untuk verifikasi cepat.",
-  },
-  {
-    id: "lama-pengiriman",
-    category: "PENGIRIMAN",
-    question: "Berapa lama proses & pengiriman?",
-    answer:
-      "Pesanan diproses dalam 24 jam (hari kerja), dikemas dengan bubble-wrap berlapis serta asuransi penuh, lalu dikirim via pilihan kurir terpercaya lengkap dengan nomor resi/tracking.",
-  },
-  {
-    id: "hitung-ongkir",
-    category: "PENGIRIMAN",
-    question: "Bagaimana perhitungan ongkos kirim?",
-    answer:
-      "Ongkos kirim dihitung otomatis saat checkout berdasarkan alamat tujuan, total berat paket kamera/lensa, dan layanan kurir yang Anda pilih.",
-  },
-  {
-    id: "kebijakan-retur",
-    category: "GARANSI",
-    question: "Bagaimana kebijakan retur & klaim garansi?",
-    answer:
-      "Barang salah kirim, rusak pengiriman, atau cacat awal dapat diajukan maksimal dalam 7 hari setelah diterima dengan video unboxing. Untuk kendala selama masa garansi resmi, silakan hubungi tim dukungan melalui halaman Kontak.",
-  },
-  {
-    id: "pre-order",
-    category: "PEMESANAN",
-    question: "Apakah bisa pre-order?",
-    answer:
-      "Bisa! Berbagai bodi kamera flagship dan lensa rilis terbaru (Sony, Fujifilm, Canon, Nikon, DJI) tersedia untuk ditanyakan estimasi pre-order-nya. Hubungi tim kami lewat halaman Kontak atau WhatsApp.",
-  },
-  {
-    id: "wajib-akun",
-    category: "PEMESANAN",
-    question: "Apakah harus punya akun untuk belanja?",
-    answer:
-      "Ya! Anda perlu masuk ke akun agar riwayat transaksi, daftar alamat tersimpan, dan pemantauan status pesanan melalui menu Akun maupun halaman Lacak Pesanan tersimpan dengan aman.",
-  },
-];
+import {
+  DAFTAR_FAQ,
+  FAQ_KATEGORI,
+  FAQ_LABEL_MAP,
+  type FaqKategori,
+} from "@/features/informasi/bantuan.data";
 
 /**
- * Daftar FAQ interaktif dengan filter pill per kategori dan kartu akordeon.
+ * Daftar FAQ interaktif dengan pencarian, filter kategori, dan kartu akordeon
+ * yang memakai sumber data terpusat bersama halaman Pusat Bantuan.
  */
 export function DaftarFaq() {
   const [kategoriAktif, setKategoriAktif] = useState<"ALL" | FaqKategori>(
     "ALL",
   );
+  const [kataKunci, setKataKunci] = useState("");
   const [collapsedIds, setCollapsedIds] = useState<string[]>([]);
 
-  const daftarTersaring = useMemo(
-    () =>
-      kategoriAktif === "ALL"
-        ? FAQ
-        : FAQ.filter((item) => item.category === kategoriAktif),
-    [kategoriAktif],
-  );
+  const daftarTersaring = useMemo(() => {
+    const query = kataKunci.trim().toLowerCase();
+
+    return DAFTAR_FAQ.filter((item) => {
+      const cocokKategori =
+        kategoriAktif === "ALL" || item.category === kategoriAktif;
+      if (!cocokKategori) return false;
+      if (!query) return true;
+
+      return (
+        item.question.toLowerCase().includes(query) ||
+        item.answer.toLowerCase().includes(query) ||
+        FAQ_LABEL_MAP[item.category].toLowerCase().includes(query)
+      );
+    });
+  }, [kategoriAktif, kataKunci]);
 
   function toggleItem(id: string) {
     setCollapsedIds((prev) =>
@@ -110,21 +47,51 @@ export function DaftarFaq() {
 
   return (
     <div className="space-y-4">
+      {/* Input Cari FAQ */}
+      <div className="relative">
+        <Search
+          size={15}
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737987]"
+        />
+        <label htmlFor="faq-search-input" className="sr-only">
+          Cari pertanyaan di FAQ
+        </label>
+        <input
+          id="faq-search-input"
+          type="text"
+          value={kataKunci}
+          onChange={(event) => setKataKunci(event.target.value)}
+          placeholder="Cari pertanyaan (mis. garansi, pre-order, qris, ongkir)..."
+          className="h-11 w-full rounded-none border border-[#E5E7EB] bg-white pl-10 pr-9 text-xs text-[#171717] placeholder:text-[#858B96] focus:border-[#171717] focus:outline-none"
+        />
+        {kataKunci && (
+          <button
+            type="button"
+            onClick={() => setKataKunci("")}
+            aria-label="Hapus pencarian FAQ"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#737987] hover:text-[#171717]"
+          >
+            <X size={14} />
+          </button>
+        )}
+      </div>
+
+      {/* Filter Kategori */}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setKategoriAktif("ALL")}
-          className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+          className={`rounded-none border px-3 py-1.5 text-xs font-extrabold transition-colors ${
             kategoriAktif === "ALL"
-              ? "bg-[#171717] text-[#FFD400]"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              ? "border-[#171717] bg-[#171717] text-[#FFD400]"
+              : "border-[#E5E7EB] bg-[#F7F8FA] text-[#171717] hover:border-[#FFD400] hover:bg-[#FFFBEB]"
           }`}
         >
-          Semua ({FAQ.length})
+          Semua ({DAFTAR_FAQ.length})
         </button>
 
-        {daftarKategori.map((kat) => {
-          const jumlah = FAQ.filter(
+        {FAQ_KATEGORI.map((kat) => {
+          const jumlah = DAFTAR_FAQ.filter(
             (item) => item.category === kat.value,
           ).length;
 
@@ -137,10 +104,10 @@ export function DaftarFaq() {
               key={kat.value}
               type="button"
               onClick={() => setKategoriAktif(kat.value)}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`rounded-none border px-3 py-1.5 text-xs font-extrabold transition-colors ${
                 aktif
-                  ? "bg-[#171717] text-[#FFD400]"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  ? "border-[#171717] bg-[#171717] text-[#FFD400]"
+                  : "border-[#E5E7EB] bg-[#F7F8FA] text-[#171717] hover:border-[#FFD400] hover:bg-[#FFFBEB]"
               }`}
             >
               {kat.label} ({jumlah})
@@ -149,46 +116,65 @@ export function DaftarFaq() {
         })}
       </div>
 
-      <div className="space-y-3.5">
-        {daftarTersaring.map((item) => {
-          const terbuka = !collapsedIds.includes(item.id);
+      {/* Daftar Pertanyaan */}
+      {daftarTersaring.length === 0 ? (
+        <div className="rounded-none border border-[#E5E7EB] bg-[#FAFAFB] p-6 text-center">
+          <p className="text-xs font-bold text-[#171717]">
+            Pertanyaan yang cocok tidak ditemukan.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setKategoriAktif("ALL");
+              setKataKunci("");
+            }}
+            className="mt-3 rounded-none border border-[#171717] bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#171717] hover:bg-[#FFD400]"
+          >
+            Tampilkan Semua FAQ
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {daftarTersaring.map((item) => {
+            const terbuka = !collapsedIds.includes(item.id);
 
-          return (
-            <div
-              key={item.id}
-              className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-2xs transition-all"
-            >
-              <button
-                type="button"
-                onClick={() => toggleItem(item.id)}
-                aria-expanded={terbuka}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#FFFDF2]/70"
+            return (
+              <div
+                key={item.id}
+                className="overflow-hidden rounded-none border border-[#E5E7EB] bg-white transition-all"
               >
-                <div className="space-y-0.5">
-                  <span className="block text-[9px] font-extrabold uppercase tracking-wider text-[#C99700]">
-                    {labelKategoriMap[item.category]}
-                  </span>
-                  <span className="text-xs font-extrabold text-[#171717] sm:text-[13px]">
-                    {item.question}
-                  </span>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleItem(item.id)}
+                  aria-expanded={terbuka}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#FFFDF2]"
+                >
+                  <div className="space-y-0.5">
+                    <span className="block text-[10px] font-black uppercase tracking-wider text-[#9A7D00]">
+                      {FAQ_LABEL_MAP[item.category]}
+                    </span>
+                    <span className="text-xs font-extrabold text-[#171717] sm:text-[13px]">
+                      {item.question}
+                    </span>
+                  </div>
 
-                {terbuka ? (
-                  <ChevronUp className="size-4 shrink-0 text-gray-500" />
-                ) : (
-                  <ChevronDown className="size-4 shrink-0 text-gray-500" />
+                  {terbuka ? (
+                    <ChevronUp className="size-4 shrink-0 text-[#525866]" />
+                  ) : (
+                    <ChevronDown className="size-4 shrink-0 text-[#525866]" />
+                  )}
+                </button>
+
+                {terbuka && (
+                  <div className="border-t border-[#F1F3F5] px-5 py-4 text-xs leading-relaxed text-[#525866]">
+                    {item.answer}
+                  </div>
                 )}
-              </button>
-
-              {terbuka && (
-                <div className="px-5 pb-4 pt-0.5 text-xs leading-relaxed text-gray-600">
-                  {item.answer}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

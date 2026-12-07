@@ -1,23 +1,16 @@
-import {
-  MapPin,
-  Package,
-  Truck,
-  ClipboardCheck,
-} from "lucide-react";
+import { MapPin, Package, Truck, ClipboardCheck } from "lucide-react";
 
 // Informasi pengiriman Zugocam.
 export function InformasiPengiriman() {
   const langkahPengiriman = [
     {
       title: "Pesanan dibuat",
-      description:
-        "Data pesanan disimpan setelah proses checkout berhasil.",
+      description: "Data pesanan disimpan setelah proses checkout berhasil.",
       icon: ClipboardCheck,
     },
     {
       title: "Pesanan diproses",
-      description:
-        "Toko mempersiapkan produk berdasarkan detail pesanan.",
+      description: "Toko mempersiapkan produk berdasarkan detail pesanan.",
       icon: Package,
     },
     {
@@ -36,19 +29,16 @@ export function InformasiPengiriman() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl bg-neutral-950 p-6 text-white sm:p-8">
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-yellow-400 text-neutral-950">
+      <section className="rounded-none border border-[#E5E7EB] bg-[#171717] p-6 text-white sm:p-8">
+        <div className="flex size-12 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
           <Truck className="size-6" />
         </div>
 
-        <h2 className="mt-5 text-2xl font-extrabold">
-          Informasi pengiriman
-        </h2>
+        <h2 className="mt-5 text-2xl font-extrabold">Informasi pengiriman</h2>
 
         <p className="mt-3 max-w-2xl text-sm leading-7 text-neutral-300">
-          Informasi biaya dan pilihan pengiriman harus
-          mengikuti rincian yang ditampilkan saat checkout
-          dan konfirmasi pesanan.
+          Informasi biaya dan pilihan pengiriman harus mengikuti rincian yang
+          ditampilkan saat checkout dan konfirmasi pesanan.
         </p>
       </section>
 
@@ -64,9 +54,9 @@ export function InformasiPengiriman() {
             return (
               <article
                 key={langkah.title}
-                className="flex gap-4 rounded-2xl border border-neutral-200 bg-white p-5"
+                className="flex gap-4 rounded-none border border-[#E5E7EB] bg-white p-5"
               >
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-yellow-100 text-yellow-800">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-none border border-[#E5E7EB] bg-[#FFFBEB] text-[#9A7D00]">
                   <Icon className="size-5" />
                 </div>
 
@@ -89,15 +79,14 @@ export function InformasiPengiriman() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-neutral-200 bg-yellow-50 p-5">
+      <section className="rounded-none border border-[#FFD400] bg-[#FFFBEB] p-5">
         <h2 className="text-sm font-extrabold text-neutral-950">
           Biaya dan estimasi pengiriman
         </h2>
 
         <p className="mt-2 text-xs leading-7 text-neutral-600">
-          Biaya, pilihan layanan, dan estimasi waktu
-          pengiriman perlu diperiksa pada rincian transaksi.
-          Tarif kurir dan estimasi tidak boleh dianggap
+          Biaya, pilihan layanan, dan estimasi waktu pengiriman perlu diperiksa
+          pada rincian transaksi. Tarif kurir dan estimasi tidak boleh dianggap
           tersedia sebelum sistem pengiriman dikonfigurasi.
         </p>
       </section>
