@@ -1,27 +1,81 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-
 import { useRouter, useSearchParams } from "next/navigation";
 
 import {
-  Search,
-  SlidersHorizontal,
-  RotateCw,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Home,
+  LayoutGrid,
+  List,
   PackageSearch,
+  RotateCw,
+  Search,
+  SlidersHorizontal,
+  X,
 } from "lucide-react";
 
-import { GridProduk } from "./grid-produk";
-
-import { useDaftarProduk } from "@/features/produk/produk.hooks";
-
+import { BannerPromoTiga } from "@/components/beranda/banner-promo-tiga";
+import { JelajahiKategori } from "@/components/beranda/jelajahi-kategori";
+import { TerakhirDilihat } from "@/components/beranda/terakhir-dilihat";
 import { useDaftarKategori } from "@/features/kategori/kategori.hooks";
-
+import { useDaftarProduk } from "@/features/produk/produk.hooks";
 import type { UrutanProduk } from "@/features/produk/produk.types";
+import { formatRupiah } from "@/lib/format-rupiah";
+
+import { GridProduk } from "./grid-produk";
+import { SidebarFilterProduk, type FilterStok } from "./sidebar-filter-produk";
+
+function parseHargaParam(raw: string | null): number | undefined {
+  if (!raw) return undefined;
+  const num = Number(raw);
+  return Number.isFinite(num) && num >= 0 ? Math.floor(num) : undefined;
+}
+
+function formatLabelHarga(minPrice?: number, maxPrice?: number): string {
+  if (minPrice !== undefined && maxPrice !== undefined) {
+    return `${formatRupiah(minPrice)} – ${formatRupiah(maxPrice)}`;
+  }
+  if (minPrice !== undefined) {
+    return `>= ${formatRupiah(minPrice)}`;
+  }
+  if (maxPrice !== undefined) {
+    return `<= ${formatRupiah(maxPrice)}`;
+  }
+  return "";
+}
+
+function buatNomorHalaman(
+  currentPage: number,
+  totalPages: number,
+): Array<number | "..."> {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  const hasil: Array<number | "..."> = [1];
+
+  if (currentPage > 3) {
+    hasil.push("...");
+  }
+
+  const start = Math.max(2, currentPage - 1);
+  const end = Math.min(totalPages - 1, currentPage + 1);
+
+  for (let p = start; p <= end; p += 1) {
+    hasil.push(p);
+  }
+
+  if (currentPage < totalPages - 2) {
+    hasil.push("...");
+  }
+
+  hasil.push(totalPages);
+  return hasil;
+}
 
 export function DaftarProduk() {
   const router = useRouter();
@@ -30,11 +84,22 @@ export function DaftarProduk() {
   const queryUrl = searchParams.get("q") ?? "";
   const kategoriUrl = searchParams.get("kategori") ?? "";
   const brandUrl = searchParams.get("brand") ?? "";
-
-  const [keyword, setKeyword] = useState(queryUrl);
-  const [sort, setSort] = useState<UrutanProduk>("newest");
+  const minPriceUrl = parseHargaParam(searchParams.get("minPrice"));
+  const maxPriceUrl = parseHargaParam(searchParams.get("maxPrice"));
+  const sortParam = searchParams.get("sort");
+  const sortUrl: UrutanProduk =
+    sortParam === "price_asc" ||
+    sortParam === "price_desc" ||
+    sortParam === "name_asc"
+      ? sortParam
+      : "newest";
 
   const page = Math.max(1, Number(searchParams.get("page") ?? 1) || 1);
+
+  const [keyword, setKeyword] = useState(queryUrl);
+  const [stokFilter, setStokFilter] = useState<FilterStok>("semua");
+  const [tampilan, setTampilan] = useState<"grid" | "list">("grid");
+  const [sidebarTerbuka, setSidebarTerbuka] = useState(true);
 
   useEffect(() => {
     setKeyword(queryUrl);
@@ -49,250 +114,494 @@ export function DaftarProduk() {
     ...(queryUrl ? { q: queryUrl } : {}),
     ...(kategoriUrl ? { kategori: kategoriUrl } : {}),
     ...(brandUrl ? { brand: brandUrl } : {}),
+    ...(minPriceUrl !== undefined ? { minPrice: minPriceUrl } : {}),
+    ...(maxPriceUrl !== undefined ? { maxPrice: maxPriceUrl } : {}),
     page,
     limit: 12,
-    sort,
+    sort: sortUrl,
   });
 
-  const produk = produkQuery.data?.data ?? [];
+  const kategoriList = kategoriQuery.data?.data ?? [];
+  const produkMentah = produkQuery.data?.data ?? [];
   const meta = produkQuery.data?.meta;
 
-  function terapkanFilter(nextPage = 1, nextSort = sort) {
-    const params = new URLSearchParams();
+  const produkDitampilkan = (() => {
+    if (stokFilter === "tersedia") {
+      return produkMentah.filter((item) => item.stock > 0);
+    }
+    if (stokFilter === "terbatas") {
+      return produkMentah.filter((item) => item.stock > 0 && item.stock <= 5);
+    }
+    return produkMentah;
+  })();
 
-    if (keyword.trim()) {
-      params.set("q", keyword.trim());
+  function updateQueryUrl(
+    updates: Record<string, string | number | undefined>,
+    resetPage = true,
+  ) {
+    const params = new URLSearchParams(searchParams.toString());
+
+    for (const [key, value] of Object.entries(updates)) {
+      if (value === undefined || value === "") {
+        params.delete(key);
+      } else {
+        params.set(key, String(value));
+      }
     }
 
-    if (kategoriUrl) {
-      params.set("kategori", kategoriUrl);
+    if (resetPage && updates.page === undefined) {
+      params.set("page", "1");
     }
 
-    if (brandUrl) {
-      params.set("brand", brandUrl);
-    }
+    const qs = params.toString();
+    router.push(qs ? `/produk?${qs}` : "/produk");
+  }
 
-    params.set("page", String(nextPage));
-
-    router.push(`/produk?${params.toString()}`);
-
-    setSort(nextSort);
+  function handleCari(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    updateQueryUrl({ q: keyword.trim() || undefined });
   }
 
   function handleReset() {
     setKeyword("");
-    setSort("newest");
-
+    setStokFilter("semua");
     router.push("/produk");
   }
 
-  // Menentukan tampilan berdasarkan kondisi pengambilan produk.
-  const kontenProduk = (() => {
-    if (produkQuery.isLoading) {
-      return (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, index) => (
-            <div
-              key={index}
-              className="h-72 animate-pulse rounded-2xl border border-[#E5E7EB] bg-[#F4F5F7]"
-            />
-          ))}
-        </div>
-      );
-    }
+  const kategoriAktifObj = kategoriList.find(
+    (item) => item.slug === kategoriUrl,
+  );
+  const judulKoleksi = kategoriAktifObj
+    ? `${kategoriAktifObj.name.toUpperCase()} COLLECTION`
+    : brandUrl
+      ? `${brandUrl.toUpperCase()} COLLECTION`
+      : "KOLEKSI KAMERA & PRO GEAR";
 
-    if (produkQuery.isError) {
-      return (
-        <div className="rounded-2xl border border-red-100 bg-red-50 p-12 text-center">
-          <PackageSearch size={42} className="mx-auto text-red-500" />
+  const deskripsiKoleksi = kategoriAktifObj?.description
+    ? kategoriAktifObj.description
+    : "Temukan berbagai kamera mirrorless, DSLR, lensa, drone, dan perlengkapan fotografi bergaransi resmi ZUGOCAM.";
 
-          <h3 className="mt-4 font-bold text-[#171717]">Produk gagal dimuat</h3>
+  const labelHargaAktif = formatLabelHarga(minPriceUrl, maxPriceUrl);
 
-          <button
-            type="button"
-            onClick={() => void produkQuery.refetch()}
-            className="mt-4 rounded-xl bg-[#171717] px-5 py-3 text-sm font-bold text-white"
-          >
-            Coba Lagi
-          </button>
-        </div>
-      );
-    }
+  const jumlahFilterAktif =
+    (queryUrl ? 1 : 0) +
+    (kategoriUrl ? 1 : 0) +
+    (brandUrl ? 1 : 0) +
+    (labelHargaAktif ? 1 : 0) +
+    (stokFilter !== "semua" ? 1 : 0);
 
-    if (produk.length === 0) {
-      return (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white px-6 py-16 text-center">
-          <PackageSearch size={48} className="mx-auto text-[#B5BAC4]" />
-
-          <h3 className="mt-4 text-xl font-bold text-[#171717]">
-            Produk tidak ditemukan
-          </h3>
-
-          <p className="mt-2 text-sm text-[#737987]">
-            Coba kata kunci atau kategori lainnya.
-          </p>
-        </div>
-      );
-    }
-
-    return (
-      <>
-        <GridProduk produk={produk} />
-
-        {meta && meta.totalPages > 1 && (
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              disabled={!meta.hasPreviousPage}
-              onClick={() => terapkanFilter(page - 1)}
-              className="flex size-11 items-center justify-center rounded-xl border border-[#E5E7EB] disabled:opacity-40"
-            >
-              <ChevronLeft size={19} />
-            </button>
-
-            <span className="text-sm font-bold text-[#171717]">
-              Halaman {meta.currentPage} dari {meta.totalPages}
-            </span>
-
-            <button
-              type="button"
-              disabled={!meta.hasNextPage}
-              onClick={() => terapkanFilter(page + 1)}
-              className="flex size-11 items-center justify-center rounded-xl border border-[#E5E7EB] disabled:opacity-40"
-            >
-              <ChevronRight size={19} />
-            </button>
-          </div>
-        )}
-      </>
-    );
-  })();
+  const nomorHalaman = meta
+    ? buatNomorHalaman(meta.currentPage, meta.totalPages)
+    : [];
 
   return (
-    <div className="container-zugocam py-12 md:py-16">
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-[#B18E00]">
-            ZUGOCAM Collection
-          </p>
+    <div className="bg-[#F7F8FA] pb-6">
+      {/* Header & Breadcrumb */}
+      <div className="border-b border-[#E5E7EB] bg-white py-5">
+        <div className="container-zugocam">
+          {/* Breadcrumb */}
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-xs text-[#737987]"
+          >
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 hover:text-[#171717]"
+            >
+              <Home size={13} />
+              <span>Beranda</span>
+            </Link>
+            <span>›</span>
+            <Link href="/produk" className="hover:text-[#171717]">
+              Produk
+            </Link>
+            {kategoriAktifObj && (
+              <>
+                <span>›</span>
+                <span className="font-bold text-[#171717]">
+                  {kategoriAktifObj.name}
+                </span>
+              </>
+            )}
+          </nav>
 
-          <h2 className="mt-2 text-3xl font-black tracking-tight text-[#171717]">
-            Temukan Produk Pilihan
-          </h2>
+          {/* Judul + Counter */}
+          <div className="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="flex items-start gap-3">
+              <span className="mt-1 h-8 w-1.5 shrink-0 bg-[#FFD400]" />
+              <div>
+                <h1 className="text-2xl font-black tracking-tight text-[#171717] sm:text-3xl">
+                  {judulKoleksi}
+                </h1>
+                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#525866] sm:text-sm">
+                  {deskripsiKoleksi}
+                </p>
+              </div>
+            </div>
 
-          <p className="mt-2 text-sm text-[#737987]">
-            Koleksi kamera dan perlengkapan fotografi.
-          </p>
+            <div className="shrink-0 text-left md:text-right">
+              <p className="text-xs text-[#737987]">Menampilkan</p>
+              <p className="text-sm text-[#171717]">
+                <span className="text-base font-black">
+                  {meta?.totalItems ?? produkDitampilkan.length}
+                </span>{" "}
+                produk ZUGOCAM.
+              </p>
+            </div>
+          </div>
         </div>
-
-        <Link
-          href="/kategori"
-          className="text-sm font-bold text-[#927500] hover:underline"
-        >
-          Jelajahi Kategori →
-        </Link>
       </div>
 
-      <div className="mb-7 grid gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 md:grid-cols-[minmax(0,1fr)_220px_220px_auto]">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            terapkanFilter();
-          }}
-          className="flex min-h-12 min-w-0 items-center gap-3 rounded-xl border border-[#E5E7EB] px-4 focus-within:border-[#D6AC00]"
-          role="search"
+      {/* Bar Kategori Horizontal + 3 Banner Promo */}
+      <JelajahiKategori
+        showHeader={false}
+        activeSlug={kategoriUrl}
+        onSelectCategory={(slug) =>
+          updateQueryUrl({ kategori: slug || undefined })
+        }
+      />
+
+      <BannerPromoTiga />
+
+      {/* Area Utama 2 Kolom: Sidebar Filter + Katalog Produk */}
+      <section className="container-zugocam mt-7">
+        <div
+          className={`grid items-start gap-5 ${
+            sidebarTerbuka
+              ? "lg:grid-cols-[260px_minmax(0,1fr)]"
+              : "grid-cols-1"
+          }`}
         >
-          <Search size={19} className="shrink-0 text-[#858B96]" />
-
-          <input
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-            placeholder="Cari kamera, lensa, merek..."
-            className="w-full min-w-0 bg-transparent text-sm outline-none"
-          />
-        </form>
-
-        <label className="flex min-h-12 items-center gap-2 rounded-xl border border-[#E5E7EB] px-3">
-          <span className="sr-only">Filter kategori</span>
-
-          <select
-            value={kategoriUrl}
-            onChange={(event) => {
-              const params = new URLSearchParams(searchParams.toString());
-
-              if (event.target.value) {
-                params.set("kategori", event.target.value);
-              } else {
-                params.delete("kategori");
+          {/* Sidebar Kiri */}
+          {sidebarTerbuka && (
+            <SidebarFilterProduk
+              kategoriList={kategoriList}
+              kategoriAktif={kategoriUrl}
+              brandAktif={brandUrl}
+              {...(minPriceUrl !== undefined
+                ? { minPriceAktif: minPriceUrl }
+                : {})}
+              {...(maxPriceUrl !== undefined
+                ? { maxPriceAktif: maxPriceUrl }
+                : {})}
+              stokAktif={stokFilter}
+              onPilihKategori={(slug) =>
+                updateQueryUrl({ kategori: slug || undefined })
               }
+              onPilihBrand={(brand) =>
+                updateQueryUrl({ brand: brand || undefined })
+              }
+              onTerapkanHarga={(minPrice, maxPrice) =>
+                updateQueryUrl({ minPrice, maxPrice })
+              }
+              onPilihStok={(stok) => setStokFilter(stok)}
+              onReset={handleReset}
+              onTutup={() => setSidebarTerbuka(false)}
+            />
+          )}
 
-              params.set("page", "1");
+          {/* Kanan: Toolbar + Chip Aktif + Grid/List + Pagination */}
+          <div className="min-w-0 space-y-4">
+            {/* Toolbar */}
+            <div className="space-y-3 rounded-none border border-[#E5E7EB] bg-white p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSidebarTerbuka((prev) => !prev)}
+                    className="inline-flex h-9 items-center gap-2 rounded-none bg-[#171717] px-3.5 text-[11px] font-black uppercase tracking-wider text-white transition-colors hover:bg-[#303030]"
+                  >
+                    <SlidersHorizontal size={13} className="text-[#FFD400]" />
+                    <span>
+                      Filter Produk
+                      {jumlahFilterAktif > 0 ? ` (${jumlahFilterAktif})` : ""}
+                    </span>
+                  </button>
 
-              router.push(`/produk?${params.toString()}`);
-            }}
-            className="w-full bg-transparent text-sm outline-none"
-          >
-            <option value="">Semua Kategori</option>
+                  <form
+                    onSubmit={handleCari}
+                    className="relative flex items-center"
+                  >
+                    <Search
+                      size={13}
+                      className="pointer-events-none absolute left-2.5 text-[#858B96]"
+                    />
+                    <input
+                      type="text"
+                      value={keyword}
+                      onChange={(event) => setKeyword(event.target.value)}
+                      placeholder="Cari produk..."
+                      className="h-9 w-44 rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-8 pr-3 text-xs text-[#171717] placeholder:text-[#858B96] focus:border-[#171717] focus:bg-white focus:outline-none sm:w-52"
+                    />
+                  </form>
 
-            {(kategoriQuery.data?.data ?? []).map((item) => (
-              <option key={item.id} value={item.slug}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
+                  <p className="text-xs text-[#737987]">
+                    {produkQuery.isLoading
+                      ? "Memuat produk..."
+                      : `Menampilkan ${produkDitampilkan.length} dari ${meta?.totalItems ?? 0} produk`}
+                  </p>
+                </div>
 
-        <label className="flex min-h-12 items-center gap-2 rounded-xl border border-[#E5E7EB] px-3">
-          <SlidersHorizontal size={17} className="shrink-0 text-[#858B96]" />
+                <div className="flex items-center gap-2">
+                  {/* Urutkan */}
+                  <div className="relative flex items-center">
+                    <label htmlFor="produk-urutkan" className="sr-only">
+                      Urutkan produk
+                    </label>
+                    <select
+                      id="produk-urutkan"
+                      value={sortUrl}
+                      onChange={(event) =>
+                        updateQueryUrl({ sort: event.target.value })
+                      }
+                      className="h-9 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-white pl-3 pr-8 text-xs font-bold text-[#171717] focus:border-[#171717] focus:outline-none"
+                    >
+                      <option value="newest">Urutkan: Terbaru</option>
+                      <option value="price_asc">Harga Terendah</option>
+                      <option value="price_desc">Harga Tertinggi</option>
+                      <option value="name_asc">Nama A – Z</option>
+                    </select>
+                    <ChevronDown
+                      size={14}
+                      className="pointer-events-none absolute right-2.5 text-[#737987]"
+                    />
+                  </div>
 
-          <span className="sr-only">Urutkan produk</span>
+                  {/* Toggle Grid / List */}
+                  <div className="flex items-center border border-[#E5E7EB]">
+                    <button
+                      type="button"
+                      onClick={() => setTampilan("grid")}
+                      aria-label="Tampilan grid"
+                      aria-pressed={tampilan === "grid"}
+                      className={`flex size-9 items-center justify-center rounded-none transition-colors ${
+                        tampilan === "grid"
+                          ? "bg-[#FFD400] text-[#171717]"
+                          : "bg-white text-[#525866] hover:bg-[#F4F5F7]"
+                      }`}
+                    >
+                      <LayoutGrid size={15} />
+                    </button>
 
-          <select
-            value={sort}
-            onChange={(event) => {
-              const value = event.target.value as UrutanProduk;
+                    <button
+                      type="button"
+                      onClick={() => setTampilan("list")}
+                      aria-label="Tampilan daftar"
+                      aria-pressed={tampilan === "list"}
+                      className={`flex size-9 items-center justify-center rounded-none border-l border-[#E5E7EB] transition-colors ${
+                        tampilan === "list"
+                          ? "bg-[#FFD400] text-[#171717]"
+                          : "bg-white text-[#525866] hover:bg-[#F4F5F7]"
+                      }`}
+                    >
+                      <List size={15} />
+                    </button>
+                  </div>
+                </div>
+              </div>
 
-              setSort(value);
-              terapkanFilter(1, value);
-            }}
-            className="w-full bg-transparent text-sm outline-none"
-          >
-            <option value="newest">Terbaru</option>
-            <option value="price_asc">Harga Terendah</option>
-            <option value="price_desc">Harga Tertinggi</option>
-            <option value="name_asc">Nama A–Z</option>
-          </select>
-        </label>
+              {/* Filter Aktif Chips */}
+              {jumlahFilterAktif > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F1F3F5] pt-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-semibold text-[#737987]">
+                      Filter Aktif:
+                    </span>
 
-        <button
-          type="button"
-          onClick={handleReset}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#171717] px-5 text-sm font-bold text-white hover:bg-[#303030]"
-        >
-          <RotateCw size={16} />
-          Reset
-        </button>
-      </div>
+                    {kategoriUrl && (
+                      <button
+                        type="button"
+                        onClick={() => updateQueryUrl({ kategori: undefined })}
+                        className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
+                      >
+                        <span>
+                          Kategori: {kategoriAktifObj?.name ?? kategoriUrl}
+                        </span>
+                        <X size={11} />
+                      </button>
+                    )}
 
-      <div className="mb-6 flex items-center justify-between gap-3">
-        <p className="text-sm text-[#737987]">
-          {produkQuery.isLoading
-            ? "Memuat produk..."
-            : `Menampilkan ${produk.length} dari ${meta?.totalItems ?? 0} produk`}
-        </p>
+                    {brandUrl && (
+                      <button
+                        type="button"
+                        onClick={() => updateQueryUrl({ brand: undefined })}
+                        className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
+                      >
+                        <span>Brand: {brandUrl}</span>
+                        <X size={11} />
+                      </button>
+                    )}
 
-        {(queryUrl || kategoriUrl) && (
-          <button
-            type="button"
-            onClick={handleReset}
-            className="text-xs font-bold text-[#927500] hover:underline"
-          >
-            Hapus filter
-          </button>
-        )}
-      </div>
+                    {labelHargaAktif && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateQueryUrl({
+                            minPrice: undefined,
+                            maxPrice: undefined,
+                          })
+                        }
+                        className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
+                      >
+                        <span>Harga: {labelHargaAktif}</span>
+                        <X size={11} />
+                      </button>
+                    )}
 
-      {kontenProduk}
+                    {stokFilter !== "semua" && (
+                      <button
+                        type="button"
+                        onClick={() => setStokFilter("semua")}
+                        className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
+                      >
+                        <span>
+                          Ketersediaan:{" "}
+                          {stokFilter === "tersedia"
+                            ? "Ready Stock"
+                            : "Stok Terbatas"}
+                        </span>
+                        <X size={11} />
+                      </button>
+                    )}
+
+                    {queryUrl && (
+                      <button
+                        type="button"
+                        onClick={() => updateQueryUrl({ q: undefined })}
+                        className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
+                      >
+                        <span>Cari: {queryUrl}</span>
+                        <X size={11} />
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="text-[11px] font-bold text-[#737987] underline-offset-2 hover:text-[#171717] hover:underline"
+                  >
+                    Hapus Semua
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Konten Produk */}
+            {produkQuery.isLoading ? (
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="h-80 animate-pulse rounded-none border border-[#E5E7EB] bg-white"
+                  />
+                ))}
+              </div>
+            ) : produkQuery.isError ? (
+              <div className="rounded-none border border-red-200 bg-red-50 p-10 text-center">
+                <PackageSearch size={40} className="mx-auto text-red-500" />
+                <h2 className="mt-3 text-base font-bold text-[#171717]">
+                  Produk gagal dimuat
+                </h2>
+                <p className="mt-1 text-xs text-[#737987]">
+                  Pastikan koneksi ke server backend berjalan dengan baik.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void produkQuery.refetch()}
+                  className="mt-4 inline-flex items-center gap-2 rounded-none bg-[#171717] px-4 py-2 text-xs font-bold text-white hover:bg-[#303030]"
+                >
+                  <RotateCw size={14} />
+                  <span>Coba Lagi</span>
+                </button>
+              </div>
+            ) : produkDitampilkan.length === 0 ? (
+              <div className="rounded-none border border-[#E5E7EB] bg-white px-6 py-14 text-center">
+                <PackageSearch size={44} className="mx-auto text-[#B5BAC4]" />
+                <h2 className="mt-4 text-lg font-bold text-[#171717]">
+                  Produk tidak ditemukan
+                </h2>
+                <p className="mt-1.5 text-xs text-[#737987]">
+                  Coba ubah kata kunci, kategori, brand, atau rentang harga
+                  lainnya.
+                </p>
+                {jumlahFilterAktif > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="mt-4 rounded-none bg-[#FFD400] px-4 py-2 text-xs font-black text-[#171717] hover:bg-[#E9BD00]"
+                  >
+                    Reset Filter
+                  </button>
+                )}
+              </div>
+            ) : (
+              <>
+                <GridProduk
+                  produk={produkDitampilkan}
+                  tampilan={tampilan}
+                  kolom={4}
+                />
+
+                {/* Pagination Bernomor */}
+                {meta && meta.totalPages > 1 && (
+                  <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5 pt-2">
+                    <button
+                      type="button"
+                      disabled={!meta.hasPreviousPage}
+                      onClick={() => updateQueryUrl({ page: page - 1 }, false)}
+                      className="inline-flex h-9 items-center gap-1 rounded-none border border-[#E5E7EB] bg-white px-3 text-xs font-bold text-[#171717] transition-colors hover:border-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ChevronLeft size={14} />
+                      <span>Sebelumnya</span>
+                    </button>
+
+                    {nomorHalaman.map((item, idx) =>
+                      item === "..." ? (
+                        <span
+                          key={`ellipsis-${idx}`}
+                          className="px-2 text-xs font-bold text-[#737987]"
+                        >
+                          ...
+                        </span>
+                      ) : (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => updateQueryUrl({ page: item }, false)}
+                          aria-current={
+                            item === meta.currentPage ? "page" : undefined
+                          }
+                          className={`flex size-9 items-center justify-center rounded-none border text-xs font-black transition-colors ${
+                            item === meta.currentPage
+                              ? "border-[#FFD400] bg-[#FFD400] text-[#171717]"
+                              : "border-[#E5E7EB] bg-white text-[#171717] hover:border-[#171717]"
+                          }`}
+                        >
+                          {item}
+                        </button>
+                      ),
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={!meta.hasNextPage}
+                      onClick={() => updateQueryUrl({ page: page + 1 }, false)}
+                      className="inline-flex h-9 items-center gap-1 rounded-none border border-[#E5E7EB] bg-white px-3 text-xs font-bold text-[#171717] transition-colors hover:border-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <span>Selanjutnya</span>
+                      <ChevronRight size={14} />
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Terakhir Dilihat di Bawah Pagination */}
+      <TerakhirDilihat />
     </div>
   );
 }
