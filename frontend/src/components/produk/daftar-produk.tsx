@@ -196,29 +196,32 @@ export function DaftarProduk() {
 
   return (
     <div className="bg-[#F7F8FA] pb-6">
-      {/* Header & Breadcrumb */}
-      <div className="border-b border-[#E5E7EB] bg-white py-5">
+      {/* Header & Breadcrumb (Dark Premium) */}
+      <div className="border-b-4 border-[#FFD400] bg-[#171717] py-6 text-white">
         <div className="container-zugocam">
           {/* Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-xs text-[#737987]"
+            className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-400"
           >
             <Link
               href="/"
-              className="inline-flex items-center gap-1 hover:text-[#171717]"
+              className="inline-flex items-center gap-1 transition-colors hover:text-[#FFD400]"
             >
               <Home size={13} />
               <span>Beranda</span>
             </Link>
             <span>›</span>
-            <Link href="/produk" className="hover:text-[#171717]">
+            <Link
+              href="/produk"
+              className="transition-colors hover:text-[#FFD400]"
+            >
               Produk
             </Link>
             {kategoriAktifObj && (
               <>
                 <span>›</span>
-                <span className="font-bold text-[#171717]">
+                <span className="font-bold text-[#FFD400]">
                   {kategoriAktifObj.name}
                 </span>
               </>
@@ -230,19 +233,21 @@ export function DaftarProduk() {
             <div className="flex items-start gap-3">
               <span className="mt-1 h-8 w-1.5 shrink-0 bg-[#FFD400]" />
               <div>
-                <h1 className="text-2xl font-black tracking-tight text-[#171717] sm:text-3xl">
+                <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
                   {judulKoleksi}
                 </h1>
-                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#525866] sm:text-sm">
+                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-neutral-300 sm:text-sm">
                   {deskripsiKoleksi}
                 </p>
               </div>
             </div>
 
-            <div className="shrink-0 text-left md:text-right">
-              <p className="text-xs text-[#737987]">Menampilkan</p>
-              <p className="text-sm text-[#171717]">
-                <span className="text-base font-black">
+            <div className="shrink-0 border border-[#FFD400]/40 bg-[#0D0D0D] px-4 py-2.5 text-left md:text-right">
+              <p className="text-[11px] uppercase tracking-wider text-neutral-400">
+                Menampilkan
+              </p>
+              <p className="text-sm text-white">
+                <span className="text-lg font-black text-[#FFD400]">
                   {meta?.totalItems ?? produkDitampilkan.length}
                 </span>{" "}
                 produk ZUGOCAM.

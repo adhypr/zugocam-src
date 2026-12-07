@@ -59,7 +59,7 @@ export function KartuWishlist({
   }
 
   return (
-    <article className="group flex flex-col justify-between rounded-none border border-[#E5E7EB] bg-white transition hover:border-[#171717]">
+    <article className="group flex flex-col justify-between rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717]">
       {/* Frame Gambar + Checkbox Kiri Atas + Hati Merah Kanan Atas */}
       <div>
         <div className="relative aspect-square overflow-hidden border-b border-[#F1F3F5] bg-[#F9FAFB]">

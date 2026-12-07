@@ -1,194 +1,195 @@
 "use client";
 
+import Link from "next/link";
+import { useState } from "react";
 import {
+  ArrowRight,
   CalendarDays,
   Check,
+  CheckCircle2,
   Copy,
   Gift,
   Tag,
 } from "lucide-react";
-
-import { useState } from "react";
-
 import { toast } from "sonner";
 
-import type {
-  PromoPublic,
-} from "../../features/promo/promo.types";
+import type { PromoPublic } from "@/features/promo/promo.types";
+import { formatRupiah } from "@/lib/format-rupiah";
 
-// Properti kartu promo.
 interface KartuPromoProps {
   readonly promo: PromoPublic;
 }
 
-// Format nominal Rupiah.
-const formatRupiah = (nilai: string | number): string => {
-  const angka = Number(nilai);
-
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(Number.isFinite(angka) ? angka : 0);
-};
-
-// Format tanggal promo.
-const formatTanggal = (tanggal: string): string => {
+function formatTanggalPendek(tanggal: string): string {
+  const waktu = new Date(tanggal);
+  if (Number.isNaN(waktu.getTime())) return "-";
   return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "long",
+    day: "2-digit",
+    month: "short",
     year: "numeric",
-  }).format(new Date(tanggal));
-};
+  }).format(waktu);
+}
 
-export function KartuPromo({
-  promo,
-}: KartuPromoProps) {
+function hitungSisaHari(endsAt: string): number | null {
+  const target = new Date(endsAt).getTime();
+  if (Number.isNaN(target)) return null;
+  const selisih = Math.ceil((target - Date.now()) / (1000 * 60 * 60 * 24));
+  return selisih >= 0 ? selisih : 0;
+}
+
+export function KartuPromo({ promo }: KartuPromoProps) {
   const [tersalin, setTersalin] = useState(false);
 
-  const diskon =
-    promo.discountType === "PERCENTAGE"
-      ? `${Number(promo.discountValue)}%`
-      : formatRupiah(promo.discountValue);
+  const isPersen = promo.discountType === "PERCENTAGE";
+  const labelDiskon = isPersen
+    ? `DISKON ${Number(promo.discountValue)}%`
+    : `POTONGAN ${formatRupiah(promo.discountValue)}`;
+  const minBelanjaAngka = Number(promo.minPurchase);
+  const sisaHari = hitungSisaHari(promo.endsAt);
 
-  // Menyalin kode promo ke clipboard.
   async function salinKode(): Promise<void> {
     try {
       await navigator.clipboard.writeText(promo.code);
-
       setTersalin(true);
-
-      toast.success("Kode promo berhasil disalin.");
-
-      window.setTimeout(() => {
-        setTersalin(false);
-      }, 2000);
+      toast.success(`Kode voucher ${promo.code} disalin!`);
+      window.setTimeout(() => setTersalin(false), 2000);
     } catch {
-      toast.error(
-        "Kode promo tidak dapat disalin. Silakan salin secara manual.",
-      );
+      toast.error("Gagal menyalin kode. Silakan salin secara manual.");
     }
   }
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
-      <div className="relative flex min-h-40 items-center justify-center overflow-hidden bg-linear-to-br from-yellow-300 via-amber-400 to-orange-400 p-6">
-        {promo.imageUrl ? (
-          <img
-            src={promo.imageUrl}
-            alt={promo.name}
-            className="absolute inset-0 h-full w-full object-cover"
-            loading="lazy"
-          />
-        ) : (
-          <>
-            <div className="absolute -right-8 -top-8 h-36 w-36 rounded-full bg-white/20" />
-
-            <div className="absolute -bottom-12 -left-8 h-40 w-40 rounded-full bg-white/20" />
-
-            <div className="relative flex flex-col items-center text-center text-neutral-950">
-              <Gift className="mb-2 h-9 w-9" />
-
-              <span className="text-sm font-semibold uppercase tracking-[0.2em]">
-                Special Offer
-              </span>
-
-              <span className="mt-1 text-4xl font-black">
-                {diskon}
-              </span>
-            </div>
-          </>
-        )}
-      </div>
-
-      <div className="flex flex-1 flex-col p-5">
-        <div className="mb-3 flex items-center gap-2">
-          <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300">
-            Promo ZUGOCAM
-          </span>
-
-          {promo.discountType === "PERCENTAGE" && (
-            <span className="text-xs font-medium text-neutral-500">
-              Diskon persentase
-            </span>
+    <article className="flex h-full flex-col justify-between rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717]">
+      {/* Header Banner Voucher */}
+      <div>
+        <div className="relative flex min-h-36 flex-col justify-between overflow-hidden border-b border-[#171717] bg-[#171717] p-5 text-white">
+          {promo.imageUrl && (
+            <img
+              src={promo.imageUrl}
+              alt={promo.name}
+              className="absolute inset-0 h-full w-full object-cover opacity-30"
+              loading="lazy"
+            />
           )}
-        </div>
 
-        <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
-          {promo.name}
-        </h3>
-
-        {promo.description && (
-          <p className="mt-2 line-clamp-3 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-            {promo.description}
-          </p>
-        )}
-
-        <div className="mt-4 space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
-          <div className="flex items-center gap-2">
-            <Tag className="h-4 w-4 shrink-0 text-amber-500" />
-
-            <span>
-              Minimum belanja{" "}
-              <strong className="font-semibold text-neutral-800 dark:text-neutral-200">
-                {formatRupiah(promo.minPurchase)}
-              </strong>
+          <div className="relative flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1 bg-[#FFD400] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#171717]">
+              <Gift className="size-3" />
+              <span>{isPersen ? "Diskon Persentase" : "Potongan Harga"}</span>
             </span>
+
+            {sisaHari !== null && (
+              <span className="border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase text-[#FFD400]">
+                {sisaHari === 0
+                  ? "Berakhir Hari Ini"
+                  : `Aktif • Sisa ${sisaHari} Hari`}
+              </span>
+            )}
           </div>
 
-          {promo.maxDiscount && (
-            <div className="flex items-center gap-2">
-              <Gift className="h-4 w-4 shrink-0 text-amber-500" />
+          <div className="relative mt-4">
+            <p className="text-2xl font-black uppercase tracking-tight text-[#FFD400] sm:text-3xl">
+              {labelDiskon}
+            </p>
+          </div>
+        </div>
 
+        {/* Detail Syarat & Masa Berlaku */}
+        <div className="space-y-3 p-5">
+          <div>
+            <h3 className="text-base font-black uppercase tracking-tight text-[#171717]">
+              {promo.name}
+            </h3>
+            {promo.description && (
+              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#525252]">
+                {promo.description}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-2 border-t border-[#E5E7EB] pt-3 text-xs text-[#404040]">
+            <div className="flex items-start gap-2">
+              <CalendarDays className="mt-0.5 size-3.5 shrink-0 text-[#171717]" />
               <span>
-                Maksimum diskon{" "}
-                <strong className="font-semibold text-neutral-800 dark:text-neutral-200">
-                  {formatRupiah(promo.maxDiscount)}
+                Periode Aktif:{" "}
+                <strong className="text-[#171717]">
+                  {formatTanggalPendek(promo.startsAt)} –{" "}
+                  {formatTanggalPendek(promo.endsAt)}
                 </strong>
               </span>
             </div>
-          )}
 
-          <div className="flex items-center gap-2">
-            <CalendarDays className="h-4 w-4 shrink-0 text-amber-500" />
-
-            <span>
-              Berlaku sampai{" "}
-              <strong className="font-semibold text-neutral-800 dark:text-neutral-200">
-                {formatTanggal(promo.endsAt)}
-              </strong>
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-auto pt-5">
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-amber-400 bg-amber-50 p-3 dark:border-amber-700 dark:bg-amber-950/30">
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
-                Kode promo
-              </p>
-
-              <p className="truncate font-mono text-base font-bold tracking-wider text-neutral-900 dark:text-white">
-                {promo.code}
-              </p>
+            <div className="flex items-start gap-2">
+              <Tag className="mt-0.5 size-3.5 shrink-0 text-[#171717]" />
+              <span>
+                Minimal Belanja:{" "}
+                <strong className="text-[#171717]">
+                  {minBelanjaAngka > 0
+                    ? formatRupiah(minBelanjaAngka)
+                    : "Tanpa Minimum"}
+                </strong>
+              </span>
             </div>
 
-            <button
-              type="button"
-              onClick={salinKode}
-              aria-label="Salin kode promo"
-              className="flex shrink-0 items-center gap-2 rounded-lg bg-neutral-950 px-3 py-2 text-xs font-semibold text-white transition hover:bg-neutral-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-            >
-              {tersalin ? (
-                <Check className="h-4 w-4" />
-              ) : (
-                <Copy className="h-4 w-4" />
-              )}
+            {promo.maxDiscount && Number(promo.maxDiscount) > 0 && (
+              <div className="flex items-start gap-2">
+                <Gift className="mt-0.5 size-3.5 shrink-0 text-[#171717]" />
+                <span>
+                  Maks. Potongan:{" "}
+                  <strong className="text-[#171717]">
+                    {formatRupiah(promo.maxDiscount)}
+                  </strong>
+                </span>
+              </div>
+            )}
 
-              {tersalin ? "Tersalin" : "Salin"}
-            </button>
+            <div className="flex items-start gap-2">
+              <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
+              <span>
+                Berlaku untuk:{" "}
+                <strong className="text-[#171717]">
+                  Seluruh Produk ZUGOCAM
+                </strong>
+              </span>
+            </div>
           </div>
         </div>
+      </div>
+
+      {/* Kotak Kode Voucher + CTA */}
+      <div className="space-y-2.5 border-t border-[#E5E7EB] bg-[#FAFAFA] p-4">
+        <div className="flex items-center justify-between gap-2 border-2 border-dashed border-[#171717] bg-[#FFFDF2] px-3 py-2">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#737373]">
+              Kode Voucher
+            </p>
+            <p className="truncate font-mono text-sm font-black tracking-wider text-[#171717]">
+              {promo.code}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void salinKode()}
+            aria-label={`Salin kode promo ${promo.code}`}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-none bg-[#171717] px-3 text-[11px] font-black uppercase text-[#FFD400] transition hover:bg-[#303030]"
+          >
+            {tersalin ? (
+              <Check className="size-3.5" />
+            ) : (
+              <Copy className="size-3.5" />
+            )}
+            <span>{tersalin ? "Tersalin" : "Salin"}</span>
+          </button>
+        </div>
+
+        <Link
+          href="/produk"
+          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#E5BE00]"
+        >
+          <span>Belanja &amp; Pakai Voucher</span>
+          <ArrowRight className="size-3.5" />
+        </Link>
       </div>
     </article>
   );

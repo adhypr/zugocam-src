@@ -114,10 +114,10 @@ export function JelajahiKategori({
           const isAktif =
             activeSlug !== undefined ? activeSlug === item.slug : idx === 0;
 
-          const cardClass = `group flex flex-col items-center justify-center gap-2 rounded-none border px-3 py-4 text-center transition-all duration-150 ${
+          const cardClass = `group flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] px-3 py-4 text-center shadow-[4px_4px_0px_0px_#171717] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717] ${
             isAktif
-              ? "border-[#FFD400] bg-[#FFD400] text-[#171717] shadow-2xs"
-              : "border-[#E5E7EB] bg-white text-[#171717] hover:border-[#FFD400] hover:bg-[#FFFBEB]"
+              ? "bg-[#FFD400] text-[#171717]"
+              : "bg-white text-[#171717] hover:bg-[#FFFBEB]"
           }`;
 
           if (isCallbackMode) {
@@ -158,10 +158,10 @@ export function JelajahiKategori({
           <button
             type="button"
             onClick={() => onSelectCategory("")}
-            className={`group flex flex-col items-center justify-center gap-2 rounded-none border px-3 py-4 text-center transition-all duration-150 ${
+            className={`group flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] px-3 py-4 text-center shadow-[4px_4px_0px_0px_#171717] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717] ${
               allActive
-                ? "border-[#FFD400] bg-[#FFD400] text-[#171717] shadow-2xs"
-                : "border-[#E5E7EB] bg-white text-[#171717] hover:border-[#FFD400] hover:bg-[#FFFBEB]"
+                ? "bg-[#FFD400] text-[#171717]"
+                : "bg-white text-[#171717] hover:bg-[#FFFBEB]"
             }`}
           >
             <Grid2X2
@@ -176,7 +176,7 @@ export function JelajahiKategori({
         ) : (
           <Link
             href="/kategori"
-            className="group flex flex-col items-center justify-center gap-2 rounded-none border border-[#E5E7EB] bg-white px-3 py-4 text-center text-[#171717] transition-all duration-150 hover:border-[#FFD400] hover:bg-[#FFFBEB]"
+            className="group flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-4 text-center text-[#171717] shadow-[4px_4px_0px_0px_#171717] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFBEB] hover:shadow-[6px_6px_0px_0px_#171717]"
           >
             <Grid2X2
               size={28}

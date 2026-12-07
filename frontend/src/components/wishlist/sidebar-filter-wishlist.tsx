@@ -70,7 +70,7 @@ export function SidebarFilterWishlist({
     filter.maxHarga !== "";
 
   return (
-    <aside className="rounded-none border border-[#E5E7EB] bg-white">
+    <aside className="rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717]">
       {/* Header Hitam */}
       <div className="bg-[#171717] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white">
         Filter Favorit

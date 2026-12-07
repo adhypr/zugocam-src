@@ -176,7 +176,7 @@ export function TabDashboardAkun({
       <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <Link
           href="/akun/pesanan-saya"
-          className="flex items-center justify-between gap-3 rounded-none border border-[#D4D4D4] bg-white p-4 text-left transition hover:border-[#171717]"
+          className="flex items-center justify-between gap-3 rounded-none border border-[#171717] bg-white p-4 text-left shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#171717]"
         >
           <div className="flex items-center gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
@@ -196,7 +196,7 @@ export function TabDashboardAkun({
 
         <Link
           href="/akun/pesanan-saya"
-          className="flex items-center justify-between gap-3 rounded-none border border-[#D4D4D4] bg-white p-4 text-left transition hover:border-[#171717]"
+          className="flex items-center justify-between gap-3 rounded-none border border-[#171717] bg-white p-4 text-left shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#171717]"
         >
           <div className="flex items-center gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
@@ -216,7 +216,7 @@ export function TabDashboardAkun({
 
         <Link
           href="/akun/pesanan-saya"
-          className="flex items-center justify-between gap-3 rounded-none border border-[#D4D4D4] bg-white p-4 text-left transition hover:border-[#171717]"
+          className="flex items-center justify-between gap-3 rounded-none border border-[#171717] bg-white p-4 text-left shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#171717]"
         >
           <div className="flex items-center gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
@@ -236,7 +236,7 @@ export function TabDashboardAkun({
 
         <Link
           href="/wishlist"
-          className="flex items-center justify-between gap-3 rounded-none border border-[#D4D4D4] bg-white p-4 text-left transition hover:border-[#171717]"
+          className="flex items-center justify-between gap-3 rounded-none border border-[#171717] bg-white p-4 text-left shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#171717]"
         >
           <div className="flex items-center gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
@@ -265,7 +265,7 @@ export function TabDashboardAkun({
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <Link
             href="/akun/pesanan-saya"
-            className="flex flex-col items-center justify-center gap-2 rounded-none border border-[#D4D4D4] bg-white px-3 py-4 text-center transition hover:border-[#171717] hover:bg-[#FFFDF2]"
+            className="flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-4 text-center shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFDF2] hover:shadow-[5px_5px_0px_0px_#171717]"
           >
             <Package className="size-6 stroke-[1.7] text-[#171717]" />
             <span className="text-xs font-bold text-[#171717]">
@@ -275,7 +275,7 @@ export function TabDashboardAkun({
 
           <Link
             href="/akun/alamat-saya"
-            className="flex flex-col items-center justify-center gap-2 rounded-none border border-[#D4D4D4] bg-white px-3 py-4 text-center transition hover:border-[#171717] hover:bg-[#FFFDF2]"
+            className="flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-4 text-center shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFDF2] hover:shadow-[5px_5px_0px_0px_#171717]"
           >
             <MapPin className="size-6 stroke-[1.7] text-[#171717]" />
             <span className="text-xs font-bold text-[#171717]">
@@ -285,7 +285,7 @@ export function TabDashboardAkun({
 
           <Link
             href="/wishlist"
-            className="flex flex-col items-center justify-center gap-2 rounded-none border border-[#D4D4D4] bg-white px-3 py-4 text-center transition hover:border-[#171717] hover:bg-[#FFFDF2]"
+            className="flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-4 text-center shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFDF2] hover:shadow-[5px_5px_0px_0px_#171717]"
           >
             <Heart className="size-6 stroke-[1.7] text-[#171717]" />
             <span className="text-xs font-bold text-[#171717]">Wishlist</span>
@@ -293,7 +293,7 @@ export function TabDashboardAkun({
 
           <Link
             href="/akun/review-saya"
-            className="flex flex-col items-center justify-center gap-2 rounded-none border border-[#D4D4D4] bg-white px-3 py-4 text-center transition hover:border-[#171717] hover:bg-[#FFFDF2]"
+            className="flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-4 text-center shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFDF2] hover:shadow-[5px_5px_0px_0px_#171717]"
           >
             <Star className="size-6 stroke-[1.7] text-[#171717]" />
             <span className="text-xs font-bold text-[#171717]">
@@ -303,7 +303,7 @@ export function TabDashboardAkun({
 
           <Link
             href="/pusat-bantuan"
-            className="col-span-2 flex flex-col items-center justify-center gap-2 rounded-none border border-[#D4D4D4] bg-white px-3 py-4 text-center transition hover:border-[#171717] hover:bg-[#FFFDF2] sm:col-span-1"
+            className="col-span-2 flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-4 text-center shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFDF2] hover:shadow-[5px_5px_0px_0px_#171717] sm:col-span-1"
           >
             <Headphones className="size-6 stroke-[1.7] text-[#171717]" />
             <span className="text-xs font-bold text-[#171717]">

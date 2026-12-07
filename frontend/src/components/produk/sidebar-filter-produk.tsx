@@ -115,7 +115,7 @@ export function SidebarFilterProduk({
   }
 
   return (
-    <aside className="rounded-none border border-[#E5E7EB] bg-white">
+    <aside className="rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717]">
       {/* Header Sidebar */}
       <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3">
         <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#171717]">

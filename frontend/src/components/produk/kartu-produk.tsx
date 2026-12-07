@@ -193,7 +193,7 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
 
   if (isList) {
     return (
-      <article className="group flex flex-col overflow-hidden rounded-none border border-[#E5E7EB] bg-white transition-all duration-200 hover:border-[#FFD400] hover:shadow-md sm:flex-row">
+      <article className="group flex flex-col overflow-hidden rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717] sm:flex-row">
         {areaGambar}
 
         <Link
@@ -256,7 +256,7 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
   }
 
   return (
-    <article className="group flex flex-col justify-between overflow-hidden rounded-none border border-[#E5E7EB] bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FFD400] hover:shadow-lg hover:shadow-black/5">
+    <article className="group flex flex-col justify-between overflow-hidden rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717]">
       <div>
         {areaGambar}
 

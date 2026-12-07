@@ -7,7 +7,7 @@ export function BannerPromoTiga() {
     <section className="container-zugocam mt-6">
       <div className="grid gap-4 md:grid-cols-3">
         {/* Kartu Promo Kiri (Gelap) */}
-        <div className="relative flex flex-col justify-between overflow-hidden rounded-none bg-[#171717] p-5 text-white">
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-none border border-[#171717] bg-[#171717] p-5 text-white shadow-[4px_4px_0px_0px_#171717] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717]">
           <div className="pointer-events-none absolute -right-4 -bottom-4 opacity-15">
             <Camera size={110} strokeWidth={1.2} className="text-[#FFD400]" />
           </div>
@@ -34,7 +34,7 @@ export function BannerPromoTiga() {
         </div>
 
         {/* Kartu Tengah (Kuning) */}
-        <div className="relative flex flex-col justify-between overflow-hidden rounded-none border border-[#FFD400] bg-[#FFD400] p-5 text-[#171717]">
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-none border border-[#171717] bg-[#FFD400] p-5 text-[#171717] shadow-[4px_4px_0px_0px_#171717] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717]">
           <div className="pointer-events-none absolute -right-3 bottom-1 opacity-15">
             <Truck size={105} strokeWidth={1.4} />
           </div>
@@ -61,7 +61,7 @@ export function BannerPromoTiga() {
         </div>
 
         {/* Kartu Kanan (Gelap) */}
-        <div className="relative flex flex-col justify-between overflow-hidden rounded-none bg-linear-to-br from-[#1B2432] to-[#111317] p-5 text-white">
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-none border border-[#171717] bg-linear-to-br from-[#1B2432] to-[#111317] p-5 text-white shadow-[4px_4px_0px_0px_#171717] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717]">
           <div className="pointer-events-none absolute -right-3 -bottom-3 opacity-15">
             <Sparkles size={105} strokeWidth={1.3} className="text-[#FFD400]" />
           </div>

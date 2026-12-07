@@ -72,7 +72,7 @@ export function TerakhirDilihat() {
           <Link
             key={item.id}
             href={`/produk/${encodeURIComponent(item.slug)}`}
-            className="group flex items-center gap-3 rounded-none border border-[#E5E7EB] bg-white p-3 transition-colors hover:border-[#FFD400] hover:shadow-sm"
+            className="group flex items-center gap-3 rounded-none border border-[#171717] bg-white p-3 shadow-[3px_3px_0px_0px_#171717] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFDF2] hover:shadow-[5px_5px_0px_0px_#171717]"
           >
             <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-none bg-[#F7F8FA]">
               {item.imageUrl ? (

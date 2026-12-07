@@ -92,16 +92,16 @@ export function HeroSlider() {
 
   return (
     <section className="container-zugocam pt-4">
-      <div className="relative overflow-hidden rounded-none border border-[#E5E7EB] bg-linear-to-r from-[#F4F5F7] via-white to-[#EEF0F4] px-6 py-8 sm:px-12 sm:py-10">
+      <div className="relative overflow-hidden rounded-none border border-[#171717] bg-linear-to-r from-[#111111] via-[#171717] to-[#1F1F1F] px-6 py-8 text-white shadow-[5px_5px_0px_0px_#171717] sm:px-12 sm:py-10">
         {/* Aksen Kuning Halus */}
-        <div className="pointer-events-none absolute -right-12 -top-12 size-64 rounded-none bg-[#FFD400]/20 blur-2xl" />
+        <div className="pointer-events-none absolute -right-12 -top-12 size-64 rounded-none bg-[#FFD400]/15 blur-2xl" />
 
         {/* Tombol Panah Kiri */}
         <button
           type="button"
           onClick={slideSebelumnya}
           aria-label="Slide sebelumnya"
-          className="absolute left-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-none border border-[#E5E7EB] bg-white/95 text-[#171717] shadow-sm transition-colors hover:border-[#FFD400] hover:bg-[#FFD400]"
+          className="absolute left-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-none border border-white/20 bg-[#262626]/90 text-white shadow-sm transition-colors hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
         >
           <ChevronLeft size={18} />
         </button>
@@ -111,7 +111,7 @@ export function HeroSlider() {
           type="button"
           onClick={slideBerikutnya}
           aria-label="Slide berikutnya"
-          className="absolute right-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-none border border-[#E5E7EB] bg-white/95 text-[#171717] shadow-sm transition-colors hover:border-[#FFD400] hover:bg-[#FFD400]"
+          className="absolute right-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-none border border-white/20 bg-[#262626]/90 text-white shadow-sm transition-colors hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
         >
           <ChevronRight size={18} />
         </button>
@@ -119,15 +119,15 @@ export function HeroSlider() {
         <div className="relative grid items-center gap-6 px-4 md:grid-cols-[1.25fr_0.75fr] md:px-6">
           {/* Konten Kiri */}
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#B89400]">
+            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#FFD400]">
               {slide.eyebrow}
             </p>
 
-            <h1 className="mt-2 max-w-xl text-2xl font-black leading-[1.12] tracking-tight text-[#171717] sm:text-4xl">
+            <h1 className="mt-2 max-w-xl text-2xl font-black leading-[1.12] tracking-tight text-white sm:text-4xl">
               {slide.judul}
             </h1>
 
-            <p className="mt-3 max-w-lg text-xs leading-relaxed text-[#525866] sm:text-sm">
+            <p className="mt-3 max-w-lg text-xs leading-relaxed text-neutral-300 sm:text-sm">
               {slide.deskripsi}
             </p>
 
@@ -142,7 +142,7 @@ export function HeroSlider() {
 
               <Link
                 href="/pencarian"
-                className="inline-flex h-10 items-center gap-2 rounded-none border border-[#D1D5DB] bg-white px-4 text-xs font-extrabold text-[#171717] transition-colors hover:border-[#171717]"
+                className="inline-flex h-10 items-center gap-2 rounded-none border border-white/30 bg-white/5 px-4 text-xs font-extrabold text-white transition-colors hover:border-[#FFD400] hover:text-[#FFD400]"
               >
                 Tanya Asisten Eza
               </Link>
@@ -158,8 +158,8 @@ export function HeroSlider() {
                   aria-label={`Pilih slide ${idx + 1}`}
                   className={`h-2 rounded-none transition-all ${
                     idx === indeksAktif
-                      ? "w-6 bg-[#171717]"
-                      : "w-2 bg-[#D1D5DB] hover:bg-[#9CA3AF]"
+                      ? "w-6 bg-[#FFD400]"
+                      : "w-2 bg-white/30 hover:bg-white/60"
                   }`}
                 />
               ))}
@@ -167,7 +167,7 @@ export function HeroSlider() {
           </div>
 
           {/* Visual Showcase Kanan */}
-          <div className="relative flex min-h-[200px] flex-col items-center justify-center rounded-none bg-[#171717] p-6 text-white shadow-lg">
+          <div className="relative flex min-h-[200px] flex-col items-center justify-center rounded-none border border-[#FFD400]/40 bg-[#0D0D0D] p-6 text-white shadow-lg">
             <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-none bg-[#FFD400] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#171717]">
               <ShieldCheck size={12} />
               {slide.labelBadge}

@@ -105,10 +105,8 @@ export function DaftarKategori({
             onPilihSlug("semua");
           }
         }}
-        className={`group relative flex cursor-pointer flex-col justify-between rounded-none border bg-white p-4 text-left transition ${
-          semuaAktif
-            ? "border-[#171717] ring-2 ring-[#FFD400]"
-            : "border-[#E5E7EB] hover:border-[#171717]"
+        className={`group relative flex cursor-pointer flex-col justify-between rounded-none border border-[#171717] p-4 text-left shadow-[4px_4px_0px_0px_#171717] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717] ${
+          semuaAktif ? "bg-[#FFFDF2] ring-2 ring-[#FFD400]" : "bg-white"
         }`}
       >
         {semuaAktif && (

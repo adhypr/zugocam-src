@@ -106,7 +106,7 @@ export function SidebarAkun({
   const pathname = usePathname();
 
   return (
-    <aside className="rounded-none border border-[#D4D4D4] bg-white">
+    <aside className="rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717]">
       {/* Header Profil Singkat */}
       <div className="flex items-center gap-3 border-b border-[#E5E7EB] p-4">
         <div className="flex size-14 shrink-0 items-center justify-center rounded-none bg-[#E5E7EB] text-[#404040]">

@@ -6,7 +6,7 @@ const daftarBrandUnggulan = [
   {
     nama: "SONY",
     subjudul: "Alpha Mirrorless & G-Master",
-    tema: "bg-[#FFD400] text-[#171717] border-[#FFD400]",
+    tema: "bg-[#FFD400] text-[#171717] border-[#171717]",
     tagClass: "bg-[#171717] text-[#FFD400]",
   },
   {
@@ -18,7 +18,7 @@ const daftarBrandUnggulan = [
   {
     nama: "FUJIFILM",
     subjudul: "X Series & Film Simulation",
-    tema: "bg-[#FFD400] text-[#171717] border-[#FFD400]",
+    tema: "bg-[#FFD400] text-[#171717] border-[#171717]",
     tagClass: "bg-[#171717] text-[#FFD400]",
   },
   {
@@ -30,7 +30,7 @@ const daftarBrandUnggulan = [
   {
     nama: "DJI",
     subjudul: "Mavic Drone & Osmo Gimbal",
-    tema: "bg-[#FFD400] text-[#171717] border-[#FFD400]",
+    tema: "bg-[#FFD400] text-[#171717] border-[#171717]",
     tagClass: "bg-[#171717] text-[#FFD400]",
   },
   {
@@ -66,7 +66,7 @@ export function KoleksiBrand() {
           <Link
             key={brand.nama}
             href={`/produk?brand=${encodeURIComponent(brand.nama)}`}
-            className={`group flex min-h-24 flex-col justify-between rounded-none border p-4 transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-md ${brand.tema}`}
+            className={`group flex min-h-24 flex-col justify-between rounded-none border p-4 shadow-[4px_4px_0px_0px_#171717] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717] ${brand.tema}`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-lg font-black italic tracking-tight">
