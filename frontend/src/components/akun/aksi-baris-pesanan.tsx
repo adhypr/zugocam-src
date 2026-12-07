@@ -1,0 +1,143 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { useBatalkanPesanan } from "@/features/pesanan/pesanan.hooks";
+
+interface AksiBarisPesananProps {
+  readonly orderNumber: string;
+  readonly status: string;
+}
+
+export function AksiBarisPesanan({
+  orderNumber,
+  status,
+}: AksiBarisPesananProps) {
+  const [konfirmasiBatal, setKonfirmasiBatal] = useState(false);
+  const batalkanMutation = useBatalkanPesanan();
+
+  const hrefDetail = `/pesanan/${encodeURIComponent(orderNumber)}`;
+  const hrefBayar = `/pembayaran/${encodeURIComponent(orderNumber)}?dari=pesanan`;
+  const hrefAdmin = `/kontak?pesanan=${encodeURIComponent(orderNumber)}`;
+
+  const belumBayar = status === "PENDING" || status === "PENDING_PAYMENT";
+  const sudahBayarBelumKirim =
+    status === "PAID" || status === "PROCESSING" || status === "READY_TO_SHIP";
+  const sudahDikirim =
+    status === "SHIPPED" || status === "DELIVERED" || status === "COMPLETED";
+
+  async function handleBatalkan() {
+    try {
+      await batalkanMutation.mutateAsync(orderNumber);
+      setKonfirmasiBatal(false);
+      toast.success(`Pesanan #${orderNumber} dibatalkan.`);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Gagal membatalkan pesanan. Hubungi admin untuk bantuan lebih lanjut.",
+      );
+    }
+  }
+
+  if (konfirmasiBatal) {
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <button
+          type="button"
+          disabled={batalkanMutation.isPending}
+          onClick={() => void handleBatalkan()}
+          className="inline-flex h-8 items-center rounded-none bg-red-600 px-2.5 text-[11px] font-black text-white transition hover:bg-red-700 disabled:opacity-50"
+        >
+          {batalkanMutation.isPending ? "..." : "Ya, Batalkan"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setKonfirmasiBatal(false)}
+          className="inline-flex h-8 items-center rounded-none border border-[#D4D4D4] bg-white px-2.5 text-[11px] font-bold text-[#171717]"
+        >
+          Batal
+        </button>
+      </div>
+    );
+  }
+
+  if (belumBayar) {
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <Link
+          href={hrefBayar}
+          className="inline-flex h-8 items-center justify-center rounded-none bg-[#FFD400] px-3 text-[11px] font-black text-[#171717] transition hover:bg-[#E5BE00]"
+        >
+          Bayar
+        </Link>
+        <button
+          type="button"
+          onClick={() => setKonfirmasiBatal(true)}
+          className="inline-flex h-8 items-center justify-center rounded-none border border-red-200 bg-red-50 px-3 text-[11px] font-bold text-red-700 transition hover:bg-red-600 hover:text-white"
+        >
+          Batalkan
+        </button>
+      </div>
+    );
+  }
+
+  if (sudahBayarBelumKirim) {
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <Link
+          href={hrefAdmin}
+          className="inline-flex h-8 items-center justify-center rounded-none border border-[#171717] bg-white px-2.5 text-[11px] font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
+        >
+          Hubungi Admin
+        </Link>
+        <button
+          type="button"
+          onClick={() => setKonfirmasiBatal(true)}
+          className="inline-flex h-8 items-center justify-center rounded-none border border-red-200 bg-red-50 px-2.5 text-[11px] font-bold text-red-700 transition hover:bg-red-600 hover:text-white"
+        >
+          Batalkan
+        </button>
+      </div>
+    );
+  }
+
+  if (sudahDikirim) {
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <Link
+          href={hrefAdmin}
+          className="inline-flex h-8 items-center justify-center rounded-none border border-[#171717] bg-white px-2.5 text-[11px] font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
+        >
+          Hubungi Admin
+        </Link>
+        <Link
+          href={hrefDetail}
+          className="inline-flex h-8 items-center justify-center rounded-none bg-[#FFD400] px-3 text-[11px] font-black text-[#171717] transition hover:bg-[#E5BE00]"
+        >
+          Lacak
+        </Link>
+      </div>
+    );
+  }
+
+  // Dibatalkan / Kedaluwarsa / Refund
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-1.5">
+      <Link
+        href={hrefAdmin}
+        className="inline-flex h-8 items-center justify-center rounded-none border border-[#171717] bg-white px-2.5 text-[11px] font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
+      >
+        Hubungi Admin
+      </Link>
+      <Link
+        href={hrefDetail}
+        className="inline-flex h-8 items-center justify-center rounded-none border border-[#D4D4D4] bg-white px-2.5 text-[11px] font-bold text-[#525252] transition hover:border-[#171717] hover:text-[#171717]"
+      >
+        Detail
+      </Link>
+    </div>
+  );
+}

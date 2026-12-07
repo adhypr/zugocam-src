@@ -21,6 +21,8 @@ import {
 import type { Pesanan } from "@/features/pesanan/pesanan.types";
 import { formatRupiah } from "@/lib/format-rupiah";
 
+import { AksiBarisPesanan } from "./aksi-baris-pesanan";
+
 export interface AktivitasAkunItem {
   readonly id: string;
   readonly jenis: "pesanan" | "pengiriman" | "ulasan" | "promo";
@@ -368,17 +370,17 @@ export function TabDashboardAkun({
                   const badge = getBadgeStatusPesanan(order.status);
                   const itemPertama = order.items[0];
                   const sisaItem = Math.max(0, order.items.length - 1);
-                  const isPending =
-                    (order.status as string) === "PENDING" ||
-                    order.status === "PENDING_PAYMENT";
-                  const hrefAksi = isPending
-                    ? `/pembayaran/${encodeURIComponent(order.orderNumber)}?dari=pesanan`
-                    : `/pesanan/${encodeURIComponent(order.orderNumber)}`;
 
                   return (
                     <tr key={order.id} className="hover:bg-[#FAFAFA]">
                       <td className="px-3.5 py-3 font-mono text-[11px] font-black text-[#171717]">
-                        #{order.orderNumber}
+                        <Link
+                          href={`/pesanan/${encodeURIComponent(order.orderNumber)}`}
+                          title="Lihat Detail & Invoice Pesanan"
+                          className="underline decoration-[#FFD400] decoration-2 underline-offset-2 hover:text-[#9A7D00]"
+                        >
+                          #{order.orderNumber}
+                        </Link>
                       </td>
                       <td className="px-3.5 py-3 text-[#525252]">
                         {formatTanggalPendek(order.createdAt)}
@@ -430,12 +432,10 @@ export function TabDashboardAkun({
                         </span>
                       </td>
                       <td className="px-3.5 py-3 text-center">
-                        <Link
-                          href={hrefAksi}
-                          className="inline-flex h-8 items-center justify-center rounded-none border border-[#171717] bg-white px-3 text-[11px] font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
-                        >
-                          {isPending ? "Bayar / Detail" : "Lihat Detail"}
-                        </Link>
+                        <AksiBarisPesanan
+                          orderNumber={order.orderNumber}
+                          status={order.status}
+                        />
                       </td>
                     </tr>
                   );

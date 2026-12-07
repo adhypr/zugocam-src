@@ -60,23 +60,25 @@ export default function LayoutAkunSaya({
   const logoutMutation = useLogout();
 
   const daftarAlamat = useMemo(
-    () => alamatQuery.data?.data ?? [],
+    () => (Array.isArray(alamatQuery.data?.data) ? alamatQuery.data.data : []),
     [alamatQuery.data?.data],
   );
   const pesananList = useMemo(
-    () => pesananQuery.data?.data ?? [],
+    () =>
+      Array.isArray(pesananQuery.data?.data) ? pesananQuery.data.data : [],
     [pesananQuery.data?.data],
   );
   const totalPesanan =
     pesananQuery.data?.meta?.totalItems ?? pesananList.length;
   const ulasanList = useMemo(
-    () => ulasanQuery.data?.data ?? [],
+    () => (Array.isArray(ulasanQuery.data?.data) ? ulasanQuery.data.data : []),
     [ulasanQuery.data?.data],
   );
-  const returList = useMemo(
-    () => returQuery.data?.data ?? [],
-    [returQuery.data?.data],
-  );
+  const returList = useMemo(() => {
+    const raw = returQuery.data?.data;
+    if (Array.isArray(raw)) return raw;
+    return Array.isArray(raw?.requests) ? raw.requests : [];
+  }, [returQuery.data?.data]);
   const promoAktif = useMemo(
     () => promoQuery.data?.[0] ?? null,
     [promoQuery.data],

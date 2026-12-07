@@ -25,6 +25,7 @@ import type { ProfilPengguna } from "@/features/pengguna/pengguna.types";
 import type { Pesanan } from "@/features/pesanan/pesanan.types";
 import { formatRupiah } from "@/lib/format-rupiah";
 
+import { AksiBarisPesanan } from "./aksi-baris-pesanan";
 import {
   getBadgeStatusPesanan,
   type AktivitasAkunItem,
@@ -148,17 +149,17 @@ export function TabPesananSaya({
               {daftarTerfilter.map((order) => {
                 const badge = getBadgeStatusPesanan(order.status);
                 const itemPertama = order.items[0];
-                const isPending =
-                  (order.status as string) === "PENDING" ||
-                  order.status === "PENDING_PAYMENT";
-                const hrefAksi = isPending
-                  ? `/pembayaran/${encodeURIComponent(order.orderNumber)}?dari=pesanan`
-                  : `/pesanan/${encodeURIComponent(order.orderNumber)}`;
 
                 return (
                   <tr key={order.id} className="hover:bg-[#FAFAFA]">
                     <td className="px-3.5 py-3 font-mono text-[11px] font-black text-[#171717]">
-                      #{order.orderNumber}
+                      <Link
+                        href={`/pesanan/${encodeURIComponent(order.orderNumber)}`}
+                        title="Lihat Detail & Invoice Pesanan"
+                        className="underline decoration-[#FFD400] decoration-2 underline-offset-2 hover:text-[#9A7D00]"
+                      >
+                        #{order.orderNumber}
+                      </Link>
                     </td>
                     <td className="px-3.5 py-3 text-[#525252]">
                       {formatTanggalPendek(order.createdAt)}
@@ -207,12 +208,10 @@ export function TabPesananSaya({
                       </span>
                     </td>
                     <td className="px-3.5 py-3 text-center">
-                      <Link
-                        href={hrefAksi}
-                        className="inline-flex h-8 items-center justify-center rounded-none border border-[#171717] bg-white px-3 text-[11px] font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
-                      >
-                        {isPending ? "Bayar Sekarang" : "Lihat Detail"}
-                      </Link>
+                      <AksiBarisPesanan
+                        orderNumber={order.orderNumber}
+                        status={order.status}
+                      />
                     </td>
                   </tr>
                 );
@@ -233,6 +232,8 @@ export function TabReviewSaya({
 }: {
   readonly ulasanList: UlasanSayaItem[];
 }) {
+  const daftarUlasan = Array.isArray(ulasanList) ? ulasanList : [];
+
   return (
     <div className="space-y-5">
       <div>
@@ -247,7 +248,7 @@ export function TabReviewSaya({
         </p>
       </div>
 
-      {ulasanList.length === 0 ? (
+      {daftarUlasan.length === 0 ? (
         <div className="rounded-none border border-dashed border-[#D4D4D4] bg-white px-6 py-12 text-center">
           <Star className="mx-auto size-10 text-[#9CA3AF]" />
           <p className="mt-3 text-xs font-black uppercase text-[#171717]">
@@ -260,7 +261,7 @@ export function TabReviewSaya({
         </div>
       ) : (
         <div className="space-y-3">
-          {ulasanList.map((item) => (
+          {daftarUlasan.map((item) => (
             <div
               key={item.id}
               className="rounded-none border border-[#D4D4D4] bg-white p-4"
@@ -334,6 +335,8 @@ export function TabReturSaya({
 }: {
   readonly returList: ReturSayaItem[];
 }) {
+  const daftarRetur = Array.isArray(returList) ? returList : [];
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -358,7 +361,7 @@ export function TabReturSaya({
         </Link>
       </div>
 
-      {returList.length === 0 ? (
+      {daftarRetur.length === 0 ? (
         <div className="rounded-none border border-dashed border-[#D4D4D4] bg-white px-6 py-12 text-center">
           <RotateCcw className="mx-auto size-10 text-[#9CA3AF]" />
           <p className="mt-3 text-xs font-black uppercase text-[#171717]">
@@ -378,7 +381,7 @@ export function TabReturSaya({
         </div>
       ) : (
         <div className="space-y-3">
-          {returList.map((item) => (
+          {daftarRetur.map((item) => (
             <div
               key={item.id}
               className="flex flex-wrap items-center justify-between gap-4 rounded-none border border-[#D4D4D4] bg-white p-4 text-xs"

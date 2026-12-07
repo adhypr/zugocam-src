@@ -3,15 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
 import {
   ArrowLeft,
   CalendarDays,
   MapPin,
   Package,
+  Printer,
   RefreshCw,
   ShieldCheck,
   Truck,
@@ -34,9 +33,7 @@ interface DetailPesananProps {
 }
 
 // Format tanggal dengan lokal Indonesia.
-function formatTanggal(
-  tanggal: string,
-): string {
+function formatTanggal(tanggal: string): string {
   return new Intl.DateTimeFormat("id-ID", {
     dateStyle: "long",
     timeStyle: "short",
@@ -44,9 +41,7 @@ function formatTanggal(
 }
 
 // Label metode pembayaran.
-function labelMetodePembayaran(
-  metode: string,
-): string {
+function labelMetodePembayaran(metode: string): string {
   switch (metode) {
     case "TRANSFER_MANUAL":
       return "Transfer bank";
@@ -61,20 +56,12 @@ function labelMetodePembayaran(
 }
 
 // Komponen detail satu pesanan.
-export function DetailPesanan({
-  reference,
-}: DetailPesananProps) {
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-  } = useDetailPesanan(reference);
+export function DetailPesanan({ reference }: DetailPesananProps) {
+  const { data, isLoading, isError, refetch } = useDetailPesanan(reference);
 
   const mutation = useBatalkanPesanan();
 
-  const [menungguKonfirmasi, setMenungguKonfirmasi] =
-    useState(false);
+  const [menungguKonfirmasi, setMenungguKonfirmasi] = useState(false);
 
   if (isLoading) {
     return (
@@ -95,8 +82,8 @@ export function DetailPesanan({
         </h2>
 
         <p className="mt-2 text-sm text-neutral-500">
-          Pastikan nomor pesanan benar dan pesanan
-          tersebut milik akun yang sedang login.
+          Pastikan nomor pesanan benar dan pesanan tersebut milik akun yang
+          sedang login.
         </p>
 
         <button
@@ -116,7 +103,7 @@ export function DetailPesanan({
   const order = data.data;
 
   const bolehDibatalkan =
-    order.status === "PENDING_PAYMENT";
+    order.status === "PENDING" || order.status === "PENDING_PAYMENT";
 
   const jumlahUnit = order.items.reduce(
     (total, item) => total + item.quantity,
@@ -128,31 +115,55 @@ export function DetailPesanan({
     setMenungguKonfirmasi(false);
 
     try {
-      await mutation.mutateAsync(order.id);
+      await mutation.mutateAsync(order.orderNumber);
 
-      toast.success(
-        "Pesanan berhasil dibatalkan. Stok telah dikembalikan.",
-      );
+      toast.success("Pesanan berhasil dibatalkan. Stok telah dikembalikan.");
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Pesanan gagal dibatalkan.",
+        error instanceof Error ? error.message : "Pesanan gagal dibatalkan.",
       );
     }
   }
 
+  const alamatGabungan =
+    order.shippingAddress as typeof order.shippingAddress & {
+      address?: string;
+    };
+  const barisAlamatLengkap = alamatGabungan.streetAddress
+    ? `${alamatGabungan.streetAddress}, ${alamatGabungan.district}, ${alamatGabungan.city}, ${alamatGabungan.province} ${alamatGabungan.postalCode}`
+    : (alamatGabungan.address ?? "-");
+
   return (
     <div className="space-y-5">
-      {/* Identitas dan status pesanan. */}
-      <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+      {/* Header Invoice & Aksi Cetak */}
+      <section className="rounded-none border border-[#E5E7EB] bg-white p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3.5">
+          <div className="flex items-center gap-2.5">
+            <span className="bg-[#FFD400] px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-[#171717]">
+              INVOICE RESMI
+            </span>
+            <span className="text-xs font-bold text-[#737373]">
+              ZUGOCAM OFFICIAL PRO GEAR
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex h-9 items-center gap-1.5 rounded-none border border-[#171717] bg-white px-3.5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#171717] hover:text-white print:hidden"
+          >
+            <Printer className="size-3.5" />
+            <span>Cetak / Simpan PDF Invoice</span>
+          </button>
+        </div>
+
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-              Nomor pesanan
+              Nomor pesanan / Invoice
             </p>
 
-            <h2 className="mt-1 break-all text-lg font-extrabold text-neutral-950">
+            <h2 className="mt-1 break-all font-mono text-lg font-black text-neutral-950">
               {order.orderNumber}
             </h2>
 
@@ -166,16 +177,24 @@ export function DetailPesanan({
         </div>
 
         {bolehDibatalkan && (
-          <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
-            <p className="text-sm font-bold text-amber-900">
-              Menunggu pembayaran
-            </p>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-none border border-amber-200 bg-amber-50 p-4">
+            <div>
+              <p className="text-sm font-bold text-amber-900">
+                Menunggu pembayaran
+              </p>
 
-            <p className="mt-1 text-xs leading-5 text-amber-800">
-              Pesanan belum dianggap lunas. Ikuti
-              instruksi pembayaran yang diberikan toko
-              setelah metode pembayaran tersedia.
-            </p>
+              <p className="mt-1 text-xs leading-5 text-amber-800">
+                Pesanan belum dianggap lunas. Selesaikan pembayaran sebelum
+                batas waktu agar pesanan segera diproses.
+              </p>
+            </div>
+
+            <Link
+              href={`/pembayaran/${encodeURIComponent(order.orderNumber)}?dari=pesanan`}
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
+            >
+              Bayar Sekarang
+            </Link>
           </div>
         )}
 
@@ -244,10 +263,7 @@ export function DetailPesanan({
 
         <div className="mt-5 divide-y divide-neutral-100">
           {order.items.map((item) => (
-            <div
-              key={item.id}
-              className="flex gap-3 py-4 first:pt-0 last:pb-0"
-            >
+            <div key={item.id} className="flex gap-3 py-4 first:pt-0 last:pb-0">
               <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-neutral-100">
                 {item.productImageUrl ? (
                   <Image
@@ -273,8 +289,7 @@ export function DetailPesanan({
                 </p>
 
                 <p className="mt-2 text-xs text-neutral-500">
-                  {item.quantity} ×{" "}
-                  {formatRupiah(Number(item.unitPrice))}
+                  {item.quantity} × {formatRupiah(Number(item.unitPrice))}
                 </p>
               </div>
 
@@ -296,7 +311,7 @@ export function DetailPesanan({
           </h2>
         </div>
 
-        <div className="mt-4 rounded-xl bg-neutral-50 p-4">
+        <div className="mt-4 rounded-none border border-[#E5E7EB] bg-[#F9FAFB] p-4">
           <p className="text-sm font-bold text-neutral-900">
             {order.shippingAddress.recipientName}
           </p>
@@ -306,13 +321,7 @@ export function DetailPesanan({
           </p>
 
           <p className="mt-3 text-xs leading-6 text-neutral-600">
-            {order.shippingAddress.streetAddress}
-            <br />
-            {order.shippingAddress.district},{" "}
-            {order.shippingAddress.city}
-            <br />
-            {order.shippingAddress.province},{" "}
-            {order.shippingAddress.postalCode}
+            {barisAlamatLengkap}
           </p>
         </div>
       </section>
@@ -329,9 +338,7 @@ export function DetailPesanan({
 
         <div className="mt-5 space-y-3">
           <div className="flex justify-between gap-3 text-sm">
-            <span className="text-neutral-500">
-              Subtotal
-            </span>
+            <span className="text-neutral-500">Subtotal</span>
 
             <span className="font-semibold tabular-nums text-neutral-900">
               {formatRupiah(Number(order.subtotal))}
@@ -339,9 +346,7 @@ export function DetailPesanan({
           </div>
 
           <div className="flex justify-between gap-3 text-sm">
-            <span className="text-neutral-500">
-              Ongkos kirim
-            </span>
+            <span className="text-neutral-500">Ongkos kirim</span>
 
             <span className="font-semibold text-neutral-900">
               {formatRupiah(Number(order.shippingTotal))}
@@ -349,14 +354,10 @@ export function DetailPesanan({
           </div>
 
           <div className="flex justify-between gap-3 text-sm">
-            <span className="text-neutral-500">
-              Metode pembayaran
-            </span>
+            <span className="text-neutral-500">Metode pembayaran</span>
 
             <span className="font-semibold text-neutral-900">
-              {labelMetodePembayaran(
-                order.paymentMethod,
-              )}
+              {labelMetodePembayaran(order.paymentMethod)}
             </span>
           </div>
 
@@ -384,13 +385,13 @@ export function DetailPesanan({
         )}
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link
-          href="/pesanan"
+          href="/akun/pesanan-saya"
           className="inline-flex items-center gap-2 text-xs font-bold text-neutral-600 transition hover:text-neutral-950"
         >
           <ArrowLeft className="size-4" />
-          Kembali ke daftar pesanan
+          Kembali ke pesanan saya
         </Link>
 
         <p className="flex items-center gap-1.5 text-[10px] text-neutral-400">

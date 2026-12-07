@@ -1,8 +1,6 @@
 "use client";
 
-import type {
-  StatusPesanan as JenisStatusPesanan,
-} from "@/features/pesanan/pesanan.types";
+import type { StatusPesanan as JenisStatusPesanan } from "@/features/pesanan/pesanan.types";
 
 // Informasi visual setiap status pesanan.
 const KONFIGURASI_STATUS: Record<
@@ -12,6 +10,11 @@ const KONFIGURASI_STATUS: Record<
     className: string;
   }
 > = {
+  PENDING: {
+    label: "Menunggu pembayaran",
+    className: "bg-amber-100 text-amber-800",
+  },
+
   PENDING_PAYMENT: {
     label: "Menunggu pembayaran",
     className: "bg-amber-100 text-amber-800",
@@ -42,6 +45,11 @@ const KONFIGURASI_STATUS: Record<
     className: "bg-green-100 text-green-800",
   },
 
+  COMPLETED: {
+    label: "Selesai",
+    className: "bg-green-100 text-green-800",
+  },
+
   CANCELLED: {
     label: "Dibatalkan",
     className: "bg-red-100 text-red-800",
@@ -64,15 +72,15 @@ interface StatusPesananProps {
 }
 
 // Badge status pesanan.
-export function StatusPesanan({
-  status,
-}: StatusPesananProps) {
-  const konfigurasi =
-    KONFIGURASI_STATUS[status];
+export function StatusPesanan({ status }: StatusPesananProps) {
+  const konfigurasi = KONFIGURASI_STATUS[status] ?? {
+    label: status,
+    className: "bg-neutral-100 text-neutral-700",
+  };
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-3 py-1.5 text-[10px] font-bold ${konfigurasi.className}`}
+      className={`inline-flex items-center rounded-none px-3 py-1.5 text-[10px] font-bold uppercase ${konfigurasi.className}`}
     >
       {konfigurasi.label}
     </span>

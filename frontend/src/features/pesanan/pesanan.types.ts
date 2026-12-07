@@ -1,17 +1,16 @@
 // Metode pembayaran yang tersedia pada checkout MVP.
-export type MetodePembayaran =
-  | "QRIS_MANUAL"
-  | "TRANSFER_MANUAL"
-  | "COD";
+export type MetodePembayaran = "QRIS_MANUAL" | "TRANSFER_MANUAL" | "COD";
 
 // Status perjalanan pesanan.
 export type StatusPesanan =
+  | "PENDING"
   | "PENDING_PAYMENT"
   | "PAID"
   | "PROCESSING"
   | "READY_TO_SHIP"
   | "SHIPPED"
   | "DELIVERED"
+  | "COMPLETED"
   | "CANCELLED"
   | "EXPIRED"
   | "REFUNDED";

@@ -50,7 +50,15 @@ export interface ReturSayaItem {
 interface DaftarReturSayaResponse {
   success: boolean;
   message?: string;
-  data: ReturSayaItem[];
+  data: {
+    requests: ReturSayaItem[];
+    pagination?: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    };
+  };
 }
 
 export function useUlasanSaya(enabled = true) {
