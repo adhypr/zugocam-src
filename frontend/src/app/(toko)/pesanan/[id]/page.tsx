@@ -4,10 +4,7 @@ import Link from "next/link";
 
 import { useParams } from "next/navigation";
 
-import {
-  ArrowLeft,
-  ClipboardList,
-} from "lucide-react";
+import { ArrowLeft, ClipboardList } from "lucide-react";
 
 import { DetailPesanan } from "@/components/pesanan/detail-pesanan";
 
@@ -24,11 +21,11 @@ export default function HalamanDetailPesanan() {
       <section className="border-b border-neutral-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <Link
-            href="/pesanan"
+            href="/akun/pesanan-saya"
             className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-500 transition hover:text-neutral-950"
           >
             <ArrowLeft className="size-4" />
-            Kembali ke pesanan
+            Kembali ke pesanan saya
           </Link>
 
           <div className="mt-6 flex items-center gap-3">

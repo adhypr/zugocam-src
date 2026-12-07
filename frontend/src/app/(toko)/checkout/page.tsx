@@ -355,7 +355,7 @@ export default function HalamanCheckout() {
         metodePembayaran === "TRANSFER_MANUAL"
           ? `?bank=${encodeURIComponent(bankVa)}`
           : "";
-      router.push(`/pembayaran/${encodeURIComponent(orderNumber)}${qs}`);
+      router.replace(`/pembayaran/${encodeURIComponent(orderNumber)}${qs}`);
     } catch (error) {
       const pesan =
         error instanceof Error

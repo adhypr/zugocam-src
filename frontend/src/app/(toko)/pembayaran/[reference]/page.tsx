@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import {
+  ArrowLeft,
   Building2,
   Camera,
   ChevronRight,
@@ -72,6 +73,7 @@ function KontenHalamanPembayaran() {
   const reference =
     typeof params.reference === "string" ? params.reference : "";
   const bankQuery = searchParams.get("bank");
+  const dariPesanan = searchParams.get("dari") === "pesanan";
 
   const orderQuery = useDetailPesanan(reference);
   const order = orderQuery.data?.data;
@@ -232,29 +234,60 @@ function KontenHalamanPembayaran() {
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] pb-16">
-      {/* Header Band Putih + Stepper */}
+      {/* Header Band Putih */}
       <section className="border-b border-[#E5E7EB] bg-white py-5">
         <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-1.5 text-xs text-[#737373]"
-          >
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 font-medium hover:text-[#171717]"
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1.5 text-xs text-[#737373]"
             >
-              <Home className="size-3.5" />
-              <span>Beranda</span>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 font-medium hover:text-[#171717]"
+              >
+                <Home className="size-3.5" />
+                <span>Beranda</span>
+              </Link>
+              <ChevronRight className="size-3.5 text-[#A3A3A3]" />
+              {dariPesanan ? (
+                <>
+                  <Link
+                    href="/akun"
+                    className="font-medium hover:text-[#171717]"
+                  >
+                    Akun Saya
+                  </Link>
+                  <ChevronRight className="size-3.5 text-[#A3A3A3]" />
+                  <Link
+                    href="/akun/pesanan-saya"
+                    className="font-medium hover:text-[#171717]"
+                  >
+                    Pesanan Saya
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href="/akun/pesanan-saya"
+                  className="font-medium hover:text-[#171717]"
+                >
+                  Pesanan Saya
+                </Link>
+              )}
+              <ChevronRight className="size-3.5 text-[#A3A3A3]" />
+              <span className="font-bold text-[#171717]">
+                {isBerhasil || isGagal ? "Hasil Pembayaran" : "Pembayaran"}
+              </span>
+            </nav>
+
+            <Link
+              href="/akun/pesanan-saya"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#525252] transition hover:text-[#171717]"
+            >
+              <ArrowLeft className="size-3.5" />
+              <span>Kembali ke Pesanan Saya</span>
             </Link>
-            <ChevronRight className="size-3.5 text-[#A3A3A3]" />
-            <Link href="/checkout" className="font-medium hover:text-[#171717]">
-              Checkout
-            </Link>
-            <ChevronRight className="size-3.5 text-[#A3A3A3]" />
-            <span className="font-bold text-[#171717]">
-              {isBerhasil || isGagal ? "Hasil Pembayaran" : "Pembayaran"}
-            </span>
-          </nav>
+          </div>
 
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -270,7 +303,9 @@ function KontenHalamanPembayaran() {
               </p>
             </div>
 
-            <StepperCheckout langkahAktif={isBerhasil || isGagal ? 5 : 4} />
+            {!dariPesanan && (
+              <StepperCheckout langkahAktif={isBerhasil || isGagal ? 5 : 4} />
+            )}
           </div>
         </div>
       </section>
@@ -599,6 +634,14 @@ function KontenHalamanPembayaran() {
                   >
                     <FileText className="size-4" />
                     <span>Lihat Detail Pesanan</span>
+                  </Link>
+
+                  <Link
+                    href="/akun/pesanan-saya"
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-none border border-[#D4D4D4] bg-white px-4 text-xs font-bold uppercase text-[#525252] transition hover:border-[#171717] hover:text-[#171717]"
+                  >
+                    <ArrowLeft className="size-4" />
+                    <span>Kembali ke Pesanan Saya</span>
                   </Link>
 
                   {!konfirmasiBatal ? (
