@@ -1,3 +1,5 @@
+import { formatLabelSpec, formatNilaiSpec } from "@/lib/spesifikasi-produk";
+
 interface InfoProdukDasar {
   readonly name: string;
   readonly categoryName: string;
@@ -9,23 +11,6 @@ interface InfoProdukDasar {
 interface SpesifikasiProdukProps {
   readonly specifications: Record<string, unknown> | null;
   readonly produkInfo?: InfoProdukDasar;
-}
-
-function formatLabelSpec(kunci: string): string {
-  return kunci
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .replace(/[_-]+/g, " ")
-    .replace(/\b\w/g, (huruf) => huruf.toUpperCase());
-}
-
-function formatNilaiSpec(nilai: unknown): string {
-  if (nilai === null || nilai === undefined) return "-";
-  if (typeof nilai === "boolean") return nilai ? "Ya" : "Tidak";
-  if (Array.isArray(nilai)) return nilai.join(", ");
-  if (typeof nilai === "string" || typeof nilai === "number") {
-    return String(nilai);
-  }
-  return JSON.stringify(nilai);
 }
 
 export function SpesifikasiProduk({

@@ -1,19 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
 
-import { ArrowLeftRight, Camera, X } from "lucide-react";
+import { ArrowLeftRight, X } from "lucide-react";
 
+import { TabelPerbandinganProduk } from "@/components/produk/tabel-perbandingan-produk";
+import { useAksiBelanja } from "@/features/keranjang/use-aksi-belanja";
 import { usePerbandinganStore } from "@/features/perbandingan/perbandingan.store";
-import { formatRupiah } from "@/lib/format-rupiah";
 
 /**
- * Bilah mengambang & modal perbandingan cepat untuk produk yang dicentang "Bandingkan".
+ * Bilah mengambang & modal perbandingan spesifikasi lengkap untuk produk yang dicentang "Bandingkan".
  */
 export function BarPerbandingan() {
   const { items, hapusProduk, kosongkan } = usePerbandinganStore();
+  const { tambahKeKeranjang } = useAksiBelanja();
   const [modalTerbuka, setModalTerbuka] = useState(false);
 
   if (items.length === 0) {
@@ -62,26 +62,26 @@ export function BarPerbandingan() {
         </div>
       </div>
 
-      {/* Modal Perbandingan */}
+      {/* Modal Perbandingan Lengkap */}
       {modalTerbuka && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-[1px]"
           role="dialog"
           aria-modal="true"
           aria-label="Perbandingan Produk"
           onClick={() => setModalTerbuka(false)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-4xl overflow-auto rounded-none border border-[#E5E7EB] bg-white shadow-2xl"
+            className="max-h-[90vh] w-full max-w-5xl overflow-auto rounded-none border-2 border-[#171717] bg-white shadow-[6px_6px_0px_0px_#171717]"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E5E7EB] bg-white px-6 py-4">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#171717] bg-[#171717] px-6 py-4 text-white">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-[#9A7D00]">
+                <p className="text-[10px] font-black uppercase tracking-widest text-[#FFD400]">
                   ZUGOCAM COMPARE
                 </p>
-                <h2 className="text-lg font-black text-[#171717]">
-                  Perbandingan Produk ({items.length})
+                <h2 className="text-lg font-black">
+                  Perbandingan Produk &amp; Spesifikasi ({items.length})
                 </h2>
               </div>
 
@@ -89,106 +89,19 @@ export function BarPerbandingan() {
                 type="button"
                 onClick={() => setModalTerbuka(false)}
                 aria-label="Tutup modal perbandingan"
-                className="flex size-8 items-center justify-center rounded-none text-gray-500 hover:bg-gray-100 hover:text-[#171717]"
+                className="flex size-8 items-center justify-center rounded-none border border-white/20 text-white transition hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="overflow-x-auto p-6">
-              <table className="w-full min-w-[560px] text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#E5E7EB]">
-                    <th className="w-36 pb-4 font-bold uppercase tracking-wider text-[#737987]">
-                      Produk
-                    </th>
-                    {items.map((item) => (
-                      <th
-                        key={item.id}
-                        className="min-w-44 px-3 pb-4 align-top"
-                      >
-                        <div className="relative mb-2 flex h-28 items-center justify-center rounded-none bg-[#F7F8FA] p-2">
-                          <button
-                            type="button"
-                            onClick={() => hapusProduk(item.id)}
-                            aria-label={`Hapus ${item.name} dari perbandingan`}
-                            className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-none bg-white text-gray-500 shadow hover:text-red-600"
-                          >
-                            <X size={12} />
-                          </button>
-
-                          {item.imageUrl ? (
-                            <Image
-                              src={item.imageUrl}
-                              alt={item.name}
-                              width={96}
-                              height={96}
-                              unoptimized
-                              className="h-24 w-auto object-contain"
-                            />
-                          ) : (
-                            <Camera size={34} className="text-gray-300" />
-                          )}
-                        </div>
-
-                        <Link
-                          href={`/produk/${encodeURIComponent(item.slug)}`}
-                          onClick={() => setModalTerbuka(false)}
-                          className="line-clamp-2 font-extrabold text-[#171717] hover:text-[#9A7D00]"
-                        >
-                          {item.name}
-                        </Link>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-[#F1F3F5]">
-                  <tr>
-                    <td className="py-3 font-bold text-[#737987]">Harga</td>
-                    {items.map((item) => (
-                      <td
-                        key={item.id}
-                        className="px-3 py-3 text-sm font-black text-[#171717]"
-                      >
-                        {formatRupiah(item.price)}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-bold text-[#737987]">Kategori</td>
-                    {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 font-semibold">
-                        {item.category.name}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-bold text-[#737987]">Brand</td>
-                    {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3">
-                        {item.brand ?? "-"}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-bold text-[#737987]">SKU</td>
-                    {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 font-mono">
-                        {item.sku}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-bold text-[#737987]">Stok</td>
-                    {items.map((item) => (
-                      <td key={item.id} className="px-3 py-3 font-bold">
-                        {item.stock > 0 ? `${item.stock} unit` : "Habis"}
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
+            <div className="p-6">
+              <TabelPerbandinganProduk
+                items={items}
+                onHapusItem={hapusProduk}
+                onNavigasiDetail={() => setModalTerbuka(false)}
+                onTambahKeranjang={(produk) => tambahKeKeranjang(produk, 1)}
+              />
             </div>
           </div>
         </div>

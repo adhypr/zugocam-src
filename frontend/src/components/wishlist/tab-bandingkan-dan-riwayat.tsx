@@ -7,11 +7,10 @@ import {
   ArrowRight,
   Camera,
   Clock,
-  ShoppingCart,
   Trash2,
 } from "lucide-react";
 
-import { toProdukKeranjang } from "@/features/keranjang/keranjang.utils";
+import { TabelPerbandinganProduk } from "@/components/produk/tabel-perbandingan-produk";
 import type { ProdukKeranjang } from "@/features/keranjang/keranjang.types";
 import type { Produk } from "@/features/produk/produk.types";
 import type { ItemTerakhirDilihat } from "@/features/produk/terakhir-dilihat.store";
@@ -80,146 +79,11 @@ export function TabBandingkan({
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-none border border-[#E5E7EB] bg-white">
-        <table className="w-full min-w-[640px] border-collapse text-left text-xs">
-          <thead>
-            <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB]">
-              <th className="w-40 border-r border-[#E5E7EB] px-4 py-3 font-black uppercase tracking-wider text-[#525252]">
-                Atribut
-              </th>
-              {items.map((item) => (
-                <th
-                  key={item.id}
-                  className="min-w-48 border-r border-[#E5E7EB] px-4 py-3 align-top last:border-r-0"
-                >
-                  <div className="relative mb-2.5 flex h-28 items-center justify-center border border-[#E5E7EB] bg-white p-2">
-                    <button
-                      type="button"
-                      onClick={() => onHapusItem(item.id)}
-                      aria-label={`Hapus ${item.name} dari perbandingan`}
-                      className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#525252] hover:border-red-300 hover:text-red-600"
-                    >
-                      <Trash2 className="size-3" />
-                    </button>
-                    {item.imageUrl ? (
-                      <Image
-                        src={item.imageUrl}
-                        alt={item.name}
-                        width={96}
-                        height={96}
-                        unoptimized
-                        className="h-24 w-auto object-contain"
-                      />
-                    ) : (
-                      <Camera size={32} className="text-[#C6CAD2]" />
-                    )}
-                  </div>
-                  <Link
-                    href={`/produk/${encodeURIComponent(item.slug)}`}
-                    className="line-clamp-2 text-xs font-black uppercase text-[#171717] hover:underline"
-                  >
-                    {item.name}
-                  </Link>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#E5E7EB]">
-            <tr>
-              <td className="border-r border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2.5 font-bold text-[#525252]">
-                Harga
-              </td>
-              {items.map((item) => (
-                <td
-                  key={item.id}
-                  className="border-r border-[#E5E7EB] px-4 py-2.5 text-sm font-black text-[#171717] last:border-r-0"
-                >
-                  {formatRupiah(item.price)}
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <td className="border-r border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2.5 font-bold text-[#525252]">
-                Kategori
-              </td>
-              {items.map((item) => (
-                <td
-                  key={item.id}
-                  className="border-r border-[#E5E7EB] px-4 py-2.5 font-semibold text-[#171717] last:border-r-0"
-                >
-                  {item.category.name}
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <td className="border-r border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2.5 font-bold text-[#525252]">
-                Brand
-              </td>
-              {items.map((item) => (
-                <td
-                  key={item.id}
-                  className="border-r border-[#E5E7EB] px-4 py-2.5 text-[#171717] last:border-r-0"
-                >
-                  {item.brand ?? "-"}
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <td className="border-r border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2.5 font-bold text-[#525252]">
-                SKU
-              </td>
-              {items.map((item) => (
-                <td
-                  key={item.id}
-                  className="border-r border-[#E5E7EB] px-4 py-2.5 font-mono text-[#525252] last:border-r-0"
-                >
-                  {item.sku}
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <td className="border-r border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2.5 font-bold text-[#525252]">
-                Stok
-              </td>
-              {items.map((item) => (
-                <td
-                  key={item.id}
-                  className="border-r border-[#E5E7EB] px-4 py-2.5 font-bold last:border-r-0"
-                >
-                  {item.stock > 0 ? (
-                    <span className="text-emerald-700">
-                      Tersedia ({item.stock})
-                    </span>
-                  ) : (
-                    <span className="text-red-600">Stok Habis</span>
-                  )}
-                </td>
-              ))}
-            </tr>
-            <tr>
-              <td className="border-r border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 font-bold text-[#525252]">
-                Aksi
-              </td>
-              {items.map((item) => (
-                <td
-                  key={item.id}
-                  className="border-r border-[#E5E7EB] px-4 py-3 last:border-r-0"
-                >
-                  <button
-                    type="button"
-                    disabled={item.stock < 1}
-                    onClick={() => onTambahKeranjang(toProdukKeranjang(item))}
-                    className="flex h-8 w-full items-center justify-center gap-1.5 rounded-none bg-[#FFD400] px-3 text-[11px] font-black uppercase text-[#171717] transition hover:bg-[#E5BE00] disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <ShoppingCart className="size-3.5" />
-                    Tambah ke Keranjang
-                  </button>
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <TabelPerbandinganProduk
+        items={items}
+        onHapusItem={onHapusItem}
+        onTambahKeranjang={onTambahKeranjang}
+      />
     </div>
   );
 }
