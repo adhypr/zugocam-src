@@ -12,6 +12,30 @@ export interface UlasanPublik {
   user: PenulisUlasan;
 }
 
+export interface UlasanSaya {
+  id: string;
+  rating: number;
+  title: string | null;
+  comment: string | null;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+  product: {
+    id: string;
+    name: string;
+    slug: string;
+    imageUrl: string | null;
+    isActive: boolean;
+  };
+  orderItem?: {
+    id: string;
+    order: {
+      orderNumber: string;
+      status: string;
+    };
+  } | null;
+}
+
 export interface RingkasanUlasanProduk {
   ratingDistribution: {
     1: number;
@@ -43,5 +67,44 @@ export interface DaftarUlasanProdukResponse {
     limit: number;
     total: number;
     totalPages: number;
+  };
+}
+
+export interface DaftarUlasanSayaResponse {
+  success: boolean;
+  message?: string;
+  data: UlasanSaya[];
+  meta?: {
+    page: number;
+    limit: number;
+    totalItems: number;
+    totalPages: number;
+  };
+}
+
+export interface BuatUlasanInput {
+  orderItemId: string;
+  rating: number;
+  title?: string | null;
+  comment: string;
+}
+
+export interface UbahUlasanInput {
+  rating?: number;
+  title?: string | null;
+  comment?: string;
+}
+
+export interface MutasiUlasanResponse {
+  success: boolean;
+  message: string;
+  data: UlasanSaya;
+}
+
+export interface HapusUlasanResponse {
+  success: boolean;
+  message: string;
+  data: {
+    id: string;
   };
 }

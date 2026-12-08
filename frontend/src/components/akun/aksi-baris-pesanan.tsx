@@ -105,6 +105,8 @@ export function AksiBarisPesanan({
   }
 
   if (sudahDikirim) {
+    const selesai = status === "COMPLETED";
+
     return (
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <Link
@@ -114,10 +116,10 @@ export function AksiBarisPesanan({
           Hubungi Admin
         </Link>
         <Link
-          href={hrefDetail}
+          href={selesai ? `${hrefDetail}#ulasan-pesanan` : hrefDetail}
           className="inline-flex h-8 items-center justify-center rounded-none bg-[#FFD400] px-3 text-[11px] font-black text-[#171717] transition hover:bg-[#E5BE00]"
         >
-          Lacak
+          {selesai ? "Beri Ulasan" : "Lacak"}
         </Link>
       </div>
     );

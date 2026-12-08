@@ -8,16 +8,25 @@ import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   CalendarDays,
+  CheckCircle2,
   MapPin,
   Package,
+  Pencil,
   Printer,
   RefreshCw,
   ShieldCheck,
+  Star,
   Truck,
 } from "lucide-react";
 
 import { toast } from "sonner";
 
+import {
+  ModalFormUlasan,
+  type TargetModalUlasan,
+} from "@/components/ulasan/modal-form-ulasan";
+import { useUlasanSaya } from "@/features/pengguna/akun-aktivitas.hooks";
+import type { UlasanSaya } from "@/features/ulasan/ulasan.types";
 import { formatRupiah } from "@/lib/format-rupiah";
 
 import {
@@ -62,7 +71,12 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
   const mutation = useBatalkanPesanan();
 
   const [menungguKonfirmasi, setMenungguKonfirmasi] = useState(false);
+  const [targetUlasan, setTargetUlasan] = useState<TargetModalUlasan | null>(
+    null,
+  );
 
+  const pesananSelesai = data?.data?.status === "COMPLETED";
+  const ulasanSayaQuery = useUlasanSaya(pesananSelesai);
   const nomorPesanan = data?.data?.orderNumber;
 
   useEffect(() => {
@@ -109,6 +123,18 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
   }
 
   const order = data.data;
+
+  const petaUlasanSaya = new Map<string, UlasanSaya>();
+  for (const ulasan of ulasanSayaQuery.data?.data ?? []) {
+    if (ulasan.orderItem?.id) {
+      petaUlasanSaya.set(ulasan.orderItem.id, ulasan);
+    }
+  }
+
+  const itemBisaDiulas = order.items.filter((item) => item.productId !== null);
+  const itemBelumDiulas = itemBisaDiulas.filter(
+    (item) => !petaUlasanSaya.has(item.id),
+  );
 
   const bolehDibatalkan =
     order.status === "PENDING" || order.status === "PENDING_PAYMENT";
@@ -184,6 +210,43 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
           <StatusPesanan status={order.status} />
         </div>
 
+        {pesananSelesai && itemBelumDiulas.length > 0 && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-none border border-[#171717] bg-[#FFFBEB] p-4 print:hidden">
+            <div>
+              <p className="flex items-center gap-1.5 text-sm font-black uppercase text-[#171717]">
+                <Star className="size-4 fill-[#FFD400] text-[#171717]" />
+                <span>
+                  Pesanan Selesai — {itemBelumDiulas.length} Produk Menunggu
+                  Ulasanmu
+                </span>
+              </p>
+              <p className="mt-1 text-xs leading-5 text-[#525252]">
+                Bagikan pengalamanmu memakai gear dari ZUGOCAM untuk membantu
+                fotografer lain.
+              </p>
+            </div>
+
+            <a
+              href="#ulasan-pesanan"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-none border border-[#171717] bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
+            >
+              Beri Rating Sekarang
+            </a>
+          </div>
+        )}
+
+        {pesananSelesai &&
+          itemBisaDiulas.length > 0 &&
+          itemBelumDiulas.length === 0 && (
+            <div className="mt-5 flex items-center gap-2 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 print:hidden">
+              <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+              <span>
+                Semua produk pada pesanan ini sudah kamu beri ulasan. Terima
+                kasih!
+              </span>
+            </div>
+          )}
+
         {bolehDibatalkan && (
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-none border border-amber-200 bg-amber-50 p-4">
             <div>
@@ -205,6 +268,43 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
             </Link>
           </div>
         )}
+
+        {pesananSelesai && itemBelumDiulas.length > 0 && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-none border border-[#171717] bg-[#FFFBEB] p-4 print:hidden">
+            <div>
+              <p className="flex items-center gap-1.5 text-sm font-black uppercase text-[#171717]">
+                <Star className="size-4 fill-[#FFD400] text-[#171717]" />
+                <span>
+                  Pesanan Selesai — {itemBelumDiulas.length} Produk Menunggu
+                  Ulasanmu
+                </span>
+              </p>
+              <p className="mt-1 text-xs leading-5 text-[#525252]">
+                Bagikan pengalamanmu memakai gear dari ZUGOCAM untuk membantu
+                fotografer lain.
+              </p>
+            </div>
+
+            <a
+              href="#ulasan-pesanan"
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-none border border-[#171717] bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
+            >
+              Beri Rating Sekarang
+            </a>
+          </div>
+        )}
+
+        {pesananSelesai &&
+          itemBisaDiulas.length > 0 &&
+          itemBelumDiulas.length === 0 && (
+            <div className="mt-5 flex items-center gap-2 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 print:hidden">
+              <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+              <span>
+                Semua produk pada pesanan ini sudah kamu beri ulasan. Terima
+                kasih!
+              </span>
+            </div>
+          )}
 
         {bolehDibatalkan && (
           <button
@@ -256,7 +356,10 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
       </section>
 
       {/* Item produk yang dipesan. */}
-      <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+      <section
+        id="ulasan-pesanan"
+        className="rounded-2xl border border-neutral-200 bg-white p-5"
+      >
         <div className="flex items-center gap-2">
           <Package className="size-5 text-neutral-500" />
 
@@ -270,43 +373,113 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
         </div>
 
         <div className="mt-5 divide-y divide-neutral-100">
-          {order.items.map((item) => (
-            <div key={item.id} className="flex gap-3 py-4 first:pt-0 last:pb-0">
-              <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-neutral-100">
-                {item.productImageUrl ? (
-                  <Image
-                    src={item.productImageUrl}
-                    alt={item.productName}
-                    fill
-                    sizes="64px"
-                    unoptimized
-                    className="object-contain p-1"
-                  />
-                ) : (
-                  <Package className="size-6 text-neutral-300" />
-                )}
+          {order.items.map((item) => {
+            const ulasanItem = petaUlasanSaya.get(item.id);
+
+            return (
+              <div
+                key={item.id}
+                className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between"
+              >
+                <div className="flex min-w-0 flex-1 gap-3">
+                  <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-neutral-100">
+                    {item.productImageUrl ? (
+                      <Image
+                        src={item.productImageUrl}
+                        alt={item.productName}
+                        fill
+                        sizes="64px"
+                        unoptimized
+                        className="object-contain p-1"
+                      />
+                    ) : (
+                      <Package className="size-6 text-neutral-300" />
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-neutral-900">
+                      {item.productName}
+                    </p>
+
+                    <p className="mt-1 text-[11px] text-neutral-400">
+                      SKU: {item.productSku}
+                    </p>
+
+                    <p className="mt-2 text-xs text-neutral-500">
+                      {item.quantity} × {formatRupiah(Number(item.unitPrice))}
+                    </p>
+
+                    {pesananSelesai && (
+                      <div className="mt-3 print:hidden">
+                        {ulasanItem ? (
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="inline-flex items-center gap-1 border border-[#171717] bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#15803D]">
+                              <Star className="size-3 fill-[#FFD400] text-[#171717]" />
+                              Diulas ({ulasanItem.rating}/5)
+                            </span>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setTargetUlasan({
+                                  mode: "ubah",
+                                  reviewId: ulasanItem.id,
+                                  orderNumber: order.orderNumber,
+                                  productName: item.productName,
+                                  productImageUrl: item.productImageUrl,
+                                  ratingAwal: ulasanItem.rating,
+                                  titleAwal: ulasanItem.title,
+                                  commentAwal: ulasanItem.comment,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded-none border border-[#171717] bg-white px-2.5 py-1 text-[11px] font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
+                            >
+                              <Pencil className="size-3" />
+                              <span>Edit Ulasan</span>
+                            </button>
+                          </div>
+                        ) : item.productId !== null ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setTargetUlasan({
+                                mode: "buat",
+                                orderItemId: item.id,
+                                orderNumber: order.orderNumber,
+                                productName: item.productName,
+                                productImageUrl: item.productImageUrl,
+                              })
+                            }
+                            className="inline-flex h-8 items-center gap-1.5 rounded-none border border-[#171717] bg-[#FFD400] px-3 text-[11px] font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
+                          >
+                            <Star className="size-3.5 fill-[#171717] text-[#171717]" />
+                            <span>Beri Rating &amp; Ulasan</span>
+                          </button>
+                        ) : (
+                          <span className="text-[11px] text-neutral-400">
+                            Produk tidak lagi aktif untuk diulas.
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <p className="shrink-0 text-right text-sm font-extrabold tabular-nums text-neutral-950">
+                  {formatRupiah(Number(item.lineTotal))}
+                </p>
               </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-neutral-900">
-                  {item.productName}
-                </p>
-
-                <p className="mt-1 text-[11px] text-neutral-400">
-                  SKU: {item.productSku}
-                </p>
-
-                <p className="mt-2 text-xs text-neutral-500">
-                  {item.quantity} × {formatRupiah(Number(item.unitPrice))}
-                </p>
-              </div>
-
-              <p className="shrink-0 text-sm font-extrabold tabular-nums text-neutral-950">
-                {formatRupiah(Number(item.lineTotal))}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
+
+        {(order.status === "SHIPPED" || order.status === "DELIVERED") && (
+          <p className="mt-4 border-t border-dashed border-neutral-200 pt-3 text-[11px] text-neutral-500 print:hidden">
+            Form rating &amp; ulasan produk aktif otomatis setelah status
+            pesanan diselesaikan (COMPLETED).
+          </p>
+        )}
       </section>
 
       {/* Informasi alamat. */}
@@ -407,6 +580,11 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
           Informasi pengiriman akan diperbarui toko.
         </p>
       </div>
+
+      <ModalFormUlasan
+        target={targetUlasan}
+        onTutup={() => setTargetUlasan(null)}
+      />
     </div>
   );
 }

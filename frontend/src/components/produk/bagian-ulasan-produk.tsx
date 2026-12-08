@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 
@@ -50,7 +51,7 @@ export function BagianUlasanProduk({
 
   return (
     <section id="ulasan-produk" className="space-y-3">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 bg-[#FFD400]" />
           <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
@@ -58,15 +59,25 @@ export function BagianUlasanProduk({
           </h2>
         </div>
 
-        {reviews.length > 1 && (
-          <button
-            type="button"
-            onClick={() => setTampilkanSemua((prev) => !prev)}
-            className="text-xs font-bold text-[#171717] transition hover:underline"
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/akun/review-saya"
+            className="inline-flex items-center gap-1 border border-[#171717] bg-[#FFD400] px-2.5 py-1 text-[11px] font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
           >
-            {tampilkanSemua ? "Tampilan Ringkas →" : "Lihat Semua Review →"}
-          </button>
-        )}
+            <Star className="size-3 fill-[#171717]" />
+            <span>Tulis Ulasan</span>
+          </Link>
+
+          {reviews.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setTampilkanSemua((prev) => !prev)}
+              className="text-xs font-bold text-[#171717] transition hover:underline"
+            >
+              {tampilkanSemua ? "Tampilan Ringkas →" : "Lihat Semua Review →"}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="rounded-none border border-[#E5E7EB] bg-white p-5">

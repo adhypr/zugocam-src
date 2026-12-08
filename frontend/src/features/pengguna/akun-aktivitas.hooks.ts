@@ -2,30 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { ambilUlasanSaya } from "@/features/ulasan/ulasan.api";
+import type { UlasanSaya } from "@/features/ulasan/ulasan.types";
 import { apiClient } from "@/lib/api-client";
 
-export interface UlasanSayaItem {
-  id: string;
-  rating: number;
-  title: string | null;
-  comment: string | null;
-  isPublished: boolean;
-  createdAt: string;
-  updatedAt: string;
-  product: {
-    id: string;
-    name: string;
-    slug: string;
-    imageUrl: string | null;
-    isActive: boolean;
-  };
-}
-
-interface DaftarUlasanSayaResponse {
-  success: boolean;
-  message?: string;
-  data: UlasanSayaItem[];
-}
+export type UlasanSayaItem = UlasanSaya;
 
 export interface ReturSayaItem {
   id: string;
@@ -64,8 +45,7 @@ interface DaftarReturSayaResponse {
 export function useUlasanSaya(enabled = true) {
   return useQuery({
     queryKey: ["ulasan", "saya"] as const,
-    queryFn: () =>
-      apiClient.get<DaftarUlasanSayaResponse>("/reviews/me?page=1&limit=20"),
+    queryFn: () => ambilUlasanSaya(1, 30),
     enabled,
     staleTime: 60_000,
     retry: false,

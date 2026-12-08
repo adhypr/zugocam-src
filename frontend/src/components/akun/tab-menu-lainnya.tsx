@@ -11,18 +11,26 @@ import {
   ChevronRight,
   LogOut,
   Package,
+  Pencil,
   RotateCcw,
   ShieldCheck,
   Star,
+  Trash2,
   Truck,
 } from "lucide-react";
+import { toast } from "sonner";
 
+import {
+  ModalFormUlasan,
+  type TargetModalUlasan,
+} from "@/components/ulasan/modal-form-ulasan";
 import type {
   ReturSayaItem,
   UlasanSayaItem,
 } from "@/features/pengguna/akun-aktivitas.hooks";
 import type { ProfilPengguna } from "@/features/pengguna/pengguna.types";
 import type { Pesanan } from "@/features/pesanan/pesanan.types";
+import { useHapusUlasan } from "@/features/ulasan/ulasan.hooks";
 import { formatRupiah } from "@/lib/format-rupiah";
 
 import { AksiBarisPesanan } from "./aksi-baris-pesanan";
@@ -227,15 +235,72 @@ export function TabPesananSaya({
 /* =========================================================
  * TAB REVIEW SAYA
  * ========================================================= */
+interface ItemMenungguUlasan {
+  readonly orderItemId: string;
+  readonly orderNumber: string;
+  readonly placedAt: string;
+  readonly productName: string;
+  readonly productImageUrl: string | null;
+  readonly quantity: number;
+}
+
 export function TabReviewSaya({
   ulasanList,
+  pesananList = [],
 }: {
   readonly ulasanList: UlasanSayaItem[];
+  readonly pesananList?: Pesanan[];
 }) {
   const daftarUlasan = Array.isArray(ulasanList) ? ulasanList : [];
+  const daftarPesanan = Array.isArray(pesananList) ? pesananList : [];
+
+  const [targetModal, setTargetModal] = useState<TargetModalUlasan | null>(
+    null,
+  );
+  const [konfirmasiHapusId, setKonfirmasiHapusId] = useState<string | null>(
+    null,
+  );
+  const hapusMutation = useHapusUlasan();
+
+  const orderItemSudahDiulas = new Set<string>();
+  for (const ulasan of daftarUlasan) {
+    if (ulasan.orderItem?.id) {
+      orderItemSudahDiulas.add(ulasan.orderItem.id);
+    }
+  }
+
+  const menungguUlasan: ItemMenungguUlasan[] = [];
+  for (const order of daftarPesanan) {
+    if (order.status !== "COMPLETED") continue;
+    for (const item of order.items) {
+      if (item.productId === null || orderItemSudahDiulas.has(item.id)) {
+        continue;
+      }
+      menungguUlasan.push({
+        orderItemId: item.id,
+        orderNumber: order.orderNumber,
+        placedAt: order.createdAt,
+        productName: item.productName,
+        productImageUrl: item.productImageUrl,
+        quantity: item.quantity,
+      });
+    }
+  }
+
+  async function handleHapusUlasan(reviewId: string) {
+    try {
+      await hapusMutation.mutateAsync(reviewId);
+      setKonfirmasiHapusId(null);
+      toast.success("Ulasan berhasil dihapus.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Gagal menghapus ulasan.",
+      );
+    }
+  }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
         <div className="flex items-center gap-2.5">
           <span className="h-7 w-1.5 bg-[#FFD400]" />
@@ -244,27 +309,113 @@ export function TabReviewSaya({
           </h1>
         </div>
         <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-          Daftar ulasan produk yang telah Anda publikasikan di ZUGOCAM.
+          Tulis rating untuk pesanan yang telah selesai atau kelola ulasan
+          produk Anda di ZUGOCAM.
         </p>
       </div>
 
+      {/* Bagian 1: Item Pesanan Selesai yang Menunggu Ulasan */}
+      {menungguUlasan.length > 0 && (
+        <section className="space-y-3 rounded-none border border-[#171717] bg-[#FFFBEB]/60 p-4 shadow-[4px_4px_0px_0px_#171717]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#171717]">
+              <Star className="size-4 fill-[#FFD400] text-[#171717]" />
+              <span>Menunggu Ulasan Kamu ({menungguUlasan.length})</span>
+            </h2>
+            <span className="bg-[#171717] px-2 py-0.5 text-[10px] font-black uppercase text-[#FFD400]">
+              Pesanan Selesai
+            </span>
+          </div>
+
+          <div className="space-y-2.5">
+            {menungguUlasan.map((item) => (
+              <div
+                key={item.orderItemId}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-[#171717] bg-white p-3.5"
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="relative flex size-12 shrink-0 items-center justify-center border border-[#E5E7EB] bg-[#F9FAFB]">
+                    {item.productImageUrl ? (
+                      <Image
+                        src={item.productImageUrl}
+                        alt={item.productName}
+                        fill
+                        sizes="48px"
+                        unoptimized
+                        className="object-contain p-1"
+                      />
+                    ) : (
+                      <Camera size={18} className="text-[#C6CAD2]" />
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-1 text-xs font-black uppercase text-[#171717]">
+                      {item.productName}
+                    </p>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#737373]">
+                      <Link
+                        href={`/pesanan/${encodeURIComponent(item.orderNumber)}`}
+                        className="font-mono font-bold text-[#171717] underline decoration-[#FFD400] decoration-2 underline-offset-2"
+                      >
+                        #{item.orderNumber}
+                      </Link>
+                      <span>• {item.quantity} unit</span>
+                      <span>• {formatTanggalPendek(item.placedAt)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTargetModal({
+                      mode: "buat",
+                      orderItemId: item.orderItemId,
+                      orderNumber: item.orderNumber,
+                      productName: item.productName,
+                      productImageUrl: item.productImageUrl,
+                    })
+                  }
+                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-none border border-[#171717] bg-[#FFD400] px-3.5 text-[11px] font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
+                >
+                  <Star className="size-3.5 fill-[#171717] text-[#171717]" />
+                  <span>Tulis Ulasan</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Bagian 2: Daftar Ulasan yang Sudah Terbit */}
       {daftarUlasan.length === 0 ? (
         <div className="rounded-none border border-dashed border-[#D4D4D4] bg-white px-6 py-12 text-center">
           <Star className="mx-auto size-10 text-[#9CA3AF]" />
           <p className="mt-3 text-xs font-black uppercase text-[#171717]">
-            Belum Ada Ulasan
+            Belum Ada Ulasan Terbit
           </p>
           <p className="mt-1 text-xs text-[#737373]">
-            Ulasan yang Anda tulis setelah menyelesaikan pesanan akan muncul di
-            sini.
+            {menungguUlasan.length > 0
+              ? "Pilih salah satu produk di atas untuk mulai memberikan rating & ulasan."
+              : "Ulasan yang Anda tulis setelah pesanan berstatus Selesai akan muncul di sini."}
           </p>
+          {menungguUlasan.length === 0 && (
+            <Link
+              href="/akun/pesanan-saya"
+              className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717]"
+            >
+              <span>Cek Pesanan Saya</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
+          )}
         </div>
       ) : (
         <div className="space-y-3">
           {daftarUlasan.map((item) => (
             <div
               key={item.id}
-              className="rounded-none border border-[#D4D4D4] bg-white p-4"
+              className="rounded-none border border-[#171717] bg-white p-4 shadow-[3px_3px_0px_0px_#171717]"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -289,17 +440,27 @@ export function TabReviewSaya({
                     >
                       {item.product.name}
                     </Link>
-                    <div className="mt-1 flex items-center gap-0.5">
-                      {[1, 2, 3, 4, 5].map((b) => (
-                        <Star
-                          key={b}
-                          className={`size-3.5 ${
-                            b <= item.rating
-                              ? "fill-[#FFD400] text-[#FFD400]"
-                              : "fill-[#E5E7EB] text-[#E5E7EB]"
-                          }`}
-                        />
-                      ))}
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <div className="flex items-center gap-0.5">
+                        {[1, 2, 3, 4, 5].map((b) => (
+                          <Star
+                            key={b}
+                            className={`size-3.5 ${
+                              b <= item.rating
+                                ? "fill-[#FFD400] text-[#FFD400]"
+                                : "fill-[#E5E7EB] text-[#E5E7EB]"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      {item.orderItem?.order.orderNumber ? (
+                        <Link
+                          href={`/pesanan/${encodeURIComponent(item.orderItem.order.orderNumber)}`}
+                          className="font-mono text-[10px] font-bold text-[#525252] underline decoration-[#FFD400]"
+                        >
+                          #{item.orderItem.order.orderNumber}
+                        </Link>
+                      ) : null}
                     </div>
                   </div>
                 </div>
@@ -319,10 +480,73 @@ export function TabReviewSaya({
                   {item.comment}
                 </p>
               )}
+
+              <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-[#E5E7EB] pt-3">
+                {konfirmasiHapusId === item.id ? (
+                  <>
+                    <span className="mr-1 text-[11px] font-semibold text-red-700">
+                      Hapus ulasan ini?
+                    </span>
+                    <button
+                      type="button"
+                      disabled={hapusMutation.isPending}
+                      onClick={() => void handleHapusUlasan(item.id)}
+                      className="h-7 rounded-none bg-red-600 px-2.5 text-[11px] font-black text-white transition hover:bg-red-700 disabled:opacity-50"
+                    >
+                      {hapusMutation.isPending ? "Menghapus..." : "Ya, Hapus"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setKonfirmasiHapusId(null)}
+                      className="h-7 rounded-none border border-[#D4D4D4] bg-white px-2.5 text-[11px] font-bold text-[#171717]"
+                    >
+                      Batal
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTargetModal({
+                          mode: "ubah",
+                          reviewId: item.id,
+                          ...(item.orderItem?.order.orderNumber
+                            ? { orderNumber: item.orderItem.order.orderNumber }
+                            : {}),
+                          productName: item.product.name,
+                          productImageUrl: item.product.imageUrl,
+                          ratingAwal: item.rating,
+                          titleAwal: item.title,
+                          commentAwal: item.comment,
+                        })
+                      }
+                      className="inline-flex h-7 items-center gap-1 rounded-none border border-[#171717] bg-white px-2.5 text-[11px] font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
+                    >
+                      <Pencil className="size-3" />
+                      <span>Edit</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setKonfirmasiHapusId(item.id)}
+                      className="inline-flex h-7 items-center gap-1 rounded-none border border-red-200 bg-red-50 px-2.5 text-[11px] font-bold text-red-700 transition hover:bg-red-600 hover:text-white"
+                    >
+                      <Trash2 className="size-3" />
+                      <span>Hapus</span>
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           ))}
         </div>
       )}
+
+      <ModalFormUlasan
+        target={targetModal}
+        onTutup={() => setTargetModal(null)}
+      />
     </div>
   );
 }
