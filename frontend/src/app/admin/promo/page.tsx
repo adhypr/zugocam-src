@@ -4,14 +4,17 @@ import { useState } from "react";
 
 import {
   AlertCircle,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   CirclePlus,
   Gift,
   Search,
+  Tag,
   X,
 } from "lucide-react";
 
+import { KartuStatistik } from "@/components/admin/kartu-statistik";
 import { FormulirPromo } from "../../../components/admin/promo/formulir-promo";
 
 import { TabelPromo } from "../../../components/admin/promo/tabel-promo";
@@ -109,247 +112,230 @@ export default function AdminPromoPage() {
   const totalPromo = data?.pagination.total ?? 0;
 
   return (
-    <main className="min-h-screen bg-neutral-50 p-4 dark:bg-neutral-950 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="h-7 w-1.5 bg-[#FFD400]" />
-              <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
-                Promo &amp; Voucher
-              </h1>
-            </div>
-
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-[#525252] sm:text-sm">
-              <Gift className="h-3.5 w-3.5 text-[#171717]" />
-              <span>
-                Kelola kode promo, diskon persentase, periode aktif, dan kuota
-                penggunaan.
-              </span>
-            </p>
+    <div className="space-y-6">
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <span className="h-7 w-1.5 bg-[#FFD400]" />
+            <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
+              Promo &amp; Voucher
+            </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={bukaFormBuat}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-none border border-[#171717] bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717] shadow-[3px_3px_0px_0px_#171717] transition hover:bg-[#E5BE00]"
-          >
-            <CirclePlus className="h-4 w-4 stroke-[2.5]" />
-            <span>Buat Promo</span>
-          </button>
-        </header>
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-[#525252] sm:text-sm">
+            <Gift className="h-3.5 w-3.5 text-[#171717]" />
+            <span>
+              Kelola kode promo, diskon persentase, periode aktif, dan kuota
+              penggunaan.
+            </span>
+          </p>
+        </div>
 
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-            <p className="text-sm text-neutral-500">Total Promo</p>
+        <button
+          type="button"
+          onClick={bukaFormBuat}
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-none border border-[#171717] bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717] shadow-[3px_3px_0px_0px_#171717] transition hover:bg-[#E5BE00]"
+        >
+          <CirclePlus className="h-4 w-4 stroke-[2.5]" />
+          <span>Buat Promo</span>
+        </button>
+      </header>
 
-            <div className="mt-2 flex items-center justify-between">
-              <span className="text-3xl font-black text-neutral-900 dark:text-white">
-                {daftarPromo.isLoading ? "—" : totalPromo}
-              </span>
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <KartuStatistik
+          title="Total Promo"
+          value={
+            daftarPromo.isLoading ? "—" : totalPromo.toLocaleString("id-ID")
+          }
+          description="Seluruh voucher & promo tercatat"
+          icon={Tag}
+        />
 
-              <div className="rounded-lg bg-amber-100 p-3 dark:bg-amber-950">
-                <Gift className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-              </div>
-            </div>
-          </div>
+        <KartuStatistik
+          title="Promo Aktif"
+          value={
+            data
+              ? data.items
+                  .filter((promo) => promo.isActive)
+                  .length.toLocaleString("id-ID")
+              : "—"
+          }
+          description="Aktif pada halaman ini"
+          icon={CheckCircle2}
+        />
 
-          <div className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-            <p className="text-sm text-neutral-500">Promo Aktif</p>
+        <KartuStatistik
+          title="Penggunaan Promo"
+          value={
+            data
+              ? data.items
+                  .reduce((total, promo) => total + promo.usedCount, 0)
+                  .toLocaleString("id-ID")
+              : "—"
+          }
+          description="Akumulasi pemakaian di halaman ini"
+          icon={Gift}
+        />
+      </section>
 
-            <div className="mt-2 flex items-center justify-between">
-              <span className="text-3xl font-black text-emerald-600">
-                {data?.items.filter((promo) => promo.isActive).length ?? "—"}
-              </span>
-
-              <div className="rounded-lg bg-emerald-100 p-3 dark:bg-emerald-950">
-                <Gift className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-              </div>
-            </div>
-
-            <p className="mt-2 text-xs text-neutral-500">
-              Pada halaman saat ini.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-            <p className="text-sm text-neutral-500">Penggunaan Promo</p>
-
-            <div className="mt-2 flex items-center justify-between">
-              <span className="text-3xl font-black text-neutral-900 dark:text-white">
-                {data
-                  ? data.items.reduce(
-                      (total, promo) => total + promo.usedCount,
-                      0,
-                    )
-                  : "—"}
-              </span>
-
-              <div className="rounded-lg bg-blue-100 p-3 dark:bg-blue-950">
-                <Gift className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-
-            <p className="mt-2 text-xs text-neutral-500">
-              Akumulasi pada halaman saat ini.
-            </p>
-          </div>
-        </section>
-
-        {formTerbuka && (
-          <section className="rounded-xl border border-amber-200 bg-white p-5 shadow-sm dark:border-amber-900 dark:bg-neutral-900 sm:p-6">
-            <div className="mb-6 flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-                  {promoTerpilih ? "Edit Promo" : "Buat Promo Baru"}
-                </h2>
-
-                <p className="mt-1 text-sm text-neutral-500">
-                  Lengkapi informasi promo di bawah ini.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={tutupForm}
-                disabled={sedangMenyimpan}
-                aria-label="Tutup formulir promo"
-                className="rounded-lg p-2 text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50 dark:hover:bg-neutral-800 dark:hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <FormulirPromo
-              key={promoTerpilih?.id ?? "promo-baru"}
-              promo={promoTerpilih}
-              isSubmitting={sedangMenyimpan}
-              onSubmit={simpanPromo}
-              onCancel={tutupForm}
-            />
-          </section>
-        )}
-
-        <section className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-5">
-          <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      {formTerbuka && (
+        <section className="rounded-none border-2 border-[#171717] bg-white p-5 shadow-[6px_6px_0px_0px_#171717] sm:p-6">
+          <div className="mb-6 flex items-start justify-between gap-3 border-b border-[#E5E7EB] pb-4">
             <div>
-              <h2 className="font-bold text-neutral-900 dark:text-white">
-                Daftar Promo
+              <p className="text-[10px] font-black uppercase tracking-widest text-[#9A7D00]">
+                FORMULIR VOUCHER
+              </p>
+              <h2 className="mt-0.5 text-lg font-black uppercase text-[#171717]">
+                {promoTerpilih ? "Edit Promo" : "Buat Promo Baru"}
               </h2>
 
-              <p className="mt-1 text-xs text-neutral-500">
-                Kelola semua penawaran promosi ZUGOCAM.
+              <p className="mt-1 text-xs text-[#525252]">
+                Lengkapi informasi kode voucher, nominal potongan, dan periode
+                berlaku.
               </p>
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(event) => {
-                    setSearch(event.target.value);
-                    setPage(1);
-                  }}
-                  placeholder="Cari kode atau nama promo..."
-                  className="w-full rounded-lg border border-neutral-300 bg-white py-2.5 pl-9 pr-3 text-sm outline-none transition placeholder:text-neutral-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:ring-amber-950 sm:w-72"
-                />
-              </div>
-
-              <select
-                value={status}
-                onChange={(event) => {
-                  setStatus(event.target.value as PromoStatusFilter);
-
-                  setPage(1);
-                }}
-                aria-label="Filter status promo"
-                className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-700 outline-none focus:border-amber-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300"
-              >
-                <option value="ALL">Semua Status</option>
-
-                <option value="ACTIVE">Aktif</option>
-
-                <option value="INACTIVE">Nonaktif</option>
-              </select>
-            </div>
+            <button
+              type="button"
+              onClick={tutupForm}
+              disabled={sedangMenyimpan}
+              aria-label="Tutup formulir promo"
+              className="flex size-8 items-center justify-center rounded-none border border-[#171717] bg-white text-[#171717] transition hover:bg-[#FFD400] disabled:opacity-50"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
-          {daftarPromo.isError ? (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center dark:border-rose-900 dark:bg-rose-950/20">
-              <AlertCircle className="mx-auto h-8 w-8 text-rose-600" />
-
-              <p className="mt-3 font-semibold text-rose-800 dark:text-rose-300">
-                Gagal mengambil daftar promo
-              </p>
-
-              <p className="mt-1 text-sm text-rose-700 dark:text-rose-400">
-                Periksa koneksi API dan hak akses administrator.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => void daftarPromo.refetch()}
-                className="mt-4 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
-              >
-                Coba Lagi
-              </button>
-            </div>
-          ) : (
-            <>
-              <TabelPromo
-                promos={data?.items ?? []}
-                isLoading={daftarPromo.isLoading}
-                isDeactivating={nonaktifkanPromo.isPending}
-                onEdit={bukaFormEdit}
-                onDeactivate={konfirmasiNonaktifkan}
-              />
-
-              <div className="mt-5 flex flex-col justify-between gap-3 border-t border-neutral-100 pt-4 dark:border-neutral-800 sm:flex-row sm:items-center">
-                <p className="text-xs text-neutral-500">
-                  Menampilkan {data?.items.length ?? 0} dari {totalPromo} promo
-                </p>
-
-                <div className="flex items-center justify-between gap-3 sm:justify-end">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPage((current) => Math.max(1, current - 1))
-                    }
-                    disabled={page <= 1 || daftarPromo.isFetching}
-                    className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-3 py-2 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                    Sebelumnya
-                  </button>
-
-                  <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                    {page} / {totalHalaman}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPage((current) => Math.min(totalHalaman, current + 1))
-                    }
-                    disabled={page >= totalHalaman || daftarPromo.isFetching}
-                    className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-3 py-2 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
-                  >
-                    Berikutnya
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            </>
-          )}
+          <FormulirPromo
+            key={promoTerpilih?.id ?? "promo-baru"}
+            promo={promoTerpilih}
+            isSubmitting={sedangMenyimpan}
+            onSubmit={simpanPromo}
+            onCancel={tutupForm}
+          />
         </section>
+      )}
 
-        <p className="text-center text-xs text-neutral-400">
-          ZUGOCAM Admin · Manajemen Promo
-        </p>
-      </div>
-    </main>
+      <section className="rounded-none border border-[#171717] bg-white p-4 shadow-[4px_4px_0px_0px_#171717] sm:p-5">
+        <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
+              Daftar Promo
+            </h2>
+
+            <p className="mt-0.5 text-xs text-[#525252]">
+              Kelola semua penawaran promosi ZUGOCAM.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
+
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
+                placeholder="Cari kode atau nama promo..."
+                className="h-10 w-full rounded-none border border-[#171717] bg-[#F9FAFB] pl-9 pr-3 text-xs font-medium text-[#171717] outline-none transition placeholder:text-[#9CA3AF] focus:bg-white sm:w-72"
+              />
+            </div>
+
+            <select
+              value={status}
+              onChange={(event) => {
+                setStatus(event.target.value as PromoStatusFilter);
+                setPage(1);
+              }}
+              aria-label="Filter status promo"
+              className="h-10 rounded-none border border-[#171717] bg-white px-3 text-xs font-bold text-[#171717] outline-none"
+            >
+              <option value="ALL">Status: Semua Status</option>
+              <option value="ACTIVE">Aktif</option>
+              <option value="INACTIVE">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+
+        {daftarPromo.isError ? (
+          <div className="rounded-none border border-red-300 bg-red-50 p-6 text-center">
+            <AlertCircle className="mx-auto h-8 w-8 text-red-600" />
+
+            <p className="mt-3 text-sm font-black uppercase text-red-800">
+              Gagal Mengambil Daftar Promo
+            </p>
+
+            <p className="mt-1 text-xs text-red-700">
+              {daftarPromo.error instanceof Error
+                ? daftarPromo.error.message
+                : "Periksa koneksi API dan hak akses administrator."}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => void daftarPromo.refetch()}
+              className="mt-4 rounded-none border border-[#171717] bg-[#FFD400] px-4 py-2 text-xs font-black uppercase text-[#171717] hover:bg-[#E5BE00]"
+            >
+              Coba Lagi
+            </button>
+          </div>
+        ) : (
+          <>
+            <TabelPromo
+              promos={data?.items ?? []}
+              isLoading={daftarPromo.isLoading}
+              isDeactivating={nonaktifkanPromo.isPending}
+              onEdit={bukaFormEdit}
+              onDeactivate={konfirmasiNonaktifkan}
+            />
+
+            <div className="mt-5 flex flex-col justify-between gap-3 border-t border-[#E5E7EB] pt-4 sm:flex-row sm:items-center">
+              <p className="text-xs text-[#525252]">
+                Menampilkan{" "}
+                <strong className="font-black text-[#171717]">
+                  {data?.items.length ?? 0}
+                </strong>{" "}
+                dari{" "}
+                <strong className="font-black text-[#171717]">
+                  {totalPromo}
+                </strong>{" "}
+                promo
+              </p>
+
+              <div className="flex items-center justify-between gap-2 sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  disabled={page <= 1 || daftarPromo.isFetching}
+                  className="inline-flex h-8 items-center gap-1 rounded-none border border-[#171717] bg-white px-3 text-xs font-bold text-[#171717] transition hover:bg-[#F4F5F7] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Sebelumnya
+                </button>
+
+                <span className="min-w-12 text-center font-mono text-xs font-black text-[#171717]">
+                  {page} / {totalHalaman}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPage((current) => Math.min(totalHalaman, current + 1))
+                  }
+                  disabled={page >= totalHalaman || daftarPromo.isFetching}
+                  className="inline-flex h-8 items-center gap-1 rounded-none border border-[#171717] bg-white px-3 text-xs font-bold text-[#171717] transition hover:bg-[#F4F5F7] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Berikutnya
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+    </div>
   );
 }

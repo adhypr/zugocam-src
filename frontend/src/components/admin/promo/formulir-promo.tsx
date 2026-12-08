@@ -1,24 +1,14 @@
 "use client";
 
-import {
-  zodResolver,
-} from "@hookform/resolvers/zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
-import {
-  useEffect,
-} from "react";
+import { useEffect } from "react";
 
-import {
-  useForm,
-} from "react-hook-form";
+import { useForm } from "react-hook-form";
 
 import { z } from "zod";
 
-import {
-  LoaderCircle,
-  Save,
-  X,
-} from "lucide-react";
+import { LoaderCircle, Save, X } from "lucide-react";
 
 import type {
   CreatePromoPayload,
@@ -50,19 +40,14 @@ const promoFormSchema = z
       .trim()
       .max(2000, "Deskripsi maksimal 2000 karakter."),
 
-    discountType: z.enum([
-      "PERCENTAGE",
-      "FIXED",
-    ]),
+    discountType: z.enum(["PERCENTAGE", "FIXED"]),
 
     discountValue: z
       .string()
       .trim()
       .min(1, "Nilai diskon wajib diisi.")
       .refine(
-        (value) =>
-          Number.isFinite(Number(value)) &&
-          Number(value) > 0,
+        (value) => Number.isFinite(Number(value)) && Number(value) > 0,
         "Nilai diskon harus lebih besar dari nol.",
       ),
 
@@ -71,9 +56,7 @@ const promoFormSchema = z
       .trim()
       .refine(
         (value) =>
-          value !== "" &&
-          Number.isFinite(Number(value)) &&
-          Number(value) >= 0,
+          value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0,
         "Minimum belanja tidak valid.",
       ),
 
@@ -82,9 +65,7 @@ const promoFormSchema = z
       .trim()
       .refine(
         (value) =>
-          value === "" ||
-          (Number.isFinite(Number(value)) &&
-            Number(value) > 0),
+          value === "" || (Number.isFinite(Number(value)) && Number(value) > 0),
         "Maksimum diskon harus lebih besar dari nol.",
       ),
 
@@ -94,18 +75,13 @@ const promoFormSchema = z
       .refine(
         (value) =>
           value === "" ||
-          (Number.isSafeInteger(Number(value)) &&
-            Number(value) > 0),
+          (Number.isSafeInteger(Number(value)) && Number(value) > 0),
         "Kuota harus berupa bilangan bulat positif.",
       ),
 
-    startsAt: z
-      .string()
-      .min(1, "Tanggal mulai wajib diisi."),
+    startsAt: z.string().min(1, "Tanggal mulai wajib diisi."),
 
-    endsAt: z
-      .string()
-      .min(1, "Tanggal berakhir wajib diisi."),
+    endsAt: z.string().min(1, "Tanggal berakhir wajib diisi."),
 
     imageUrl: z
       .string()
@@ -124,10 +100,7 @@ const promoFormSchema = z
   .superRefine((data, context) => {
     const nilaiDiskon = Number(data.discountValue);
 
-    if (
-      data.discountType === "PERCENTAGE" &&
-      nilaiDiskon > 100
-    ) {
+    if (data.discountType === "PERCENTAGE" && nilaiDiskon > 100) {
       context.addIssue({
         code: "custom",
         path: ["discountValue"],
@@ -135,15 +108,11 @@ const promoFormSchema = z
       });
     }
 
-    if (
-      data.discountType === "FIXED" &&
-      data.maxDiscount !== ""
-    ) {
+    if (data.discountType === "FIXED" && data.maxDiscount !== "") {
       context.addIssue({
         code: "custom",
         path: ["maxDiscount"],
-        message:
-          "Maksimum diskon tidak digunakan untuk diskon nominal tetap.",
+        message: "Maksimum diskon tidak digunakan untuk diskon nominal tetap.",
       });
     }
 
@@ -158,56 +127,40 @@ const promoFormSchema = z
       context.addIssue({
         code: "custom",
         path: ["endsAt"],
-        message:
-          "Tanggal berakhir harus setelah tanggal mulai.",
+        message: "Tanggal berakhir harus setelah tanggal mulai.",
       });
     }
   });
 
-type PromoFormValues = z.infer<
-  typeof promoFormSchema
->;
+type PromoFormValues = z.infer<typeof promoFormSchema>;
 
 interface FormulirPromoProps {
   promo?: PromoAdmin | null;
   isSubmitting?: boolean;
-  onSubmit: (
-    payload: CreatePromoPayload,
-  ) => Promise<void>;
+  onSubmit: (payload: CreatePromoPayload) => Promise<void>;
   onCancel: () => void;
 }
 
-function formatTanggalInput(
-  value?: string,
-): string {
-  const tanggal = value
-    ? new Date(value)
-    : new Date();
+function formatTanggalInput(value?: string): string {
+  const tanggal = value ? new Date(value) : new Date();
 
   if (!Number.isFinite(tanggal.getTime())) {
     return "";
   }
 
   const lokal = new Date(
-    tanggal.getTime() -
-      tanggal.getTimezoneOffset() * 60_000,
+    tanggal.getTime() - tanggal.getTimezoneOffset() * 60_000,
   );
 
   return lokal.toISOString().slice(0, 16);
 }
 
-function buatNilaiAwal(
-  promo?: PromoAdmin | null,
-): PromoFormValues {
-  const tanggalMulai = promo
-    ? promo.startsAt
-    : new Date().toISOString();
+function buatNilaiAwal(promo?: PromoAdmin | null): PromoFormValues {
+  const tanggalMulai = promo ? promo.startsAt : new Date().toISOString();
 
   const tanggalBerakhir = promo
     ? promo.endsAt
-    : new Date(
-        Date.now() + 7 * 24 * 60 * 60 * 1000,
-      ).toISOString();
+    : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
   return {
     code: promo?.code ?? "",
@@ -218,8 +171,7 @@ function buatNilaiAwal(
     minPurchase: promo?.minPurchase ?? "0",
     maxDiscount: promo?.maxDiscount ?? "",
     maxUsage:
-      promo?.maxUsage === null ||
-      promo?.maxUsage === undefined
+      promo?.maxUsage === null || promo?.maxUsage === undefined
         ? ""
         : String(promo.maxUsage),
     startsAt: formatTanggalInput(tanggalMulai),
@@ -246,9 +198,7 @@ export function FormulirPromo({
     form.reset(buatNilaiAwal(promo));
   }, [promo, form]);
 
-  async function handleSubmit(
-    values: PromoFormValues,
-  ): Promise<void> {
+  async function handleSubmit(values: PromoFormValues): Promise<void> {
     const payload: CreatePromoPayload = {
       code: values.code.trim().toUpperCase(),
       name: values.name.trim(),
@@ -257,14 +207,10 @@ export function FormulirPromo({
       discountValue: Number(values.discountValue),
       minPurchase: Number(values.minPurchase),
       maxDiscount:
-        values.discountType === "PERCENTAGE" &&
-        values.maxDiscount !== ""
+        values.discountType === "PERCENTAGE" && values.maxDiscount !== ""
           ? Number(values.maxDiscount)
           : null,
-      maxUsage:
-        values.maxUsage !== ""
-          ? Number(values.maxUsage)
-          : null,
+      maxUsage: values.maxUsage !== "" ? Number(values.maxUsage) : null,
       startsAt: new Date(values.startsAt).toISOString(),
       endsAt: new Date(values.endsAt).toISOString(),
       imageUrl: values.imageUrl.trim() || null,
@@ -274,26 +220,18 @@ export function FormulirPromo({
     await onSubmit(payload);
   }
 
-  const errorClass =
-    "mt-1 text-xs text-rose-600 dark:text-rose-400";
+  const errorClass = "mt-1 text-xs font-semibold text-red-600";
 
   const inputClass =
-    "mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:focus:ring-amber-950";
+    "mt-1 w-full rounded-none border border-[#171717] bg-white px-3 py-2 text-xs text-[#171717] outline-none transition placeholder:text-[#9CA3AF] focus:ring-2 focus:ring-[#FFD400]";
 
-  const labelClass =
-    "text-sm font-medium text-neutral-700 dark:text-neutral-300";
+  const labelClass = "text-xs font-black uppercase text-[#171717]";
 
   return (
-    <form
-      onSubmit={form.handleSubmit(handleSubmit)}
-      className="space-y-5"
-    >
+    <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label
-            htmlFor="promo-code"
-            className={labelClass}
-          >
+          <label htmlFor="promo-code" className={labelClass}>
             Kode promo
           </label>
 
@@ -306,17 +244,12 @@ export function FormulirPromo({
           />
 
           {form.formState.errors.code && (
-            <p className={errorClass}>
-              {form.formState.errors.code.message}
-            </p>
+            <p className={errorClass}>{form.formState.errors.code.message}</p>
           )}
         </div>
 
         <div>
-          <label
-            htmlFor="promo-name"
-            className={labelClass}
-          >
+          <label htmlFor="promo-name" className={labelClass}>
             Nama promo
           </label>
 
@@ -329,18 +262,13 @@ export function FormulirPromo({
           />
 
           {form.formState.errors.name && (
-            <p className={errorClass}>
-              {form.formState.errors.name.message}
-            </p>
+            <p className={errorClass}>{form.formState.errors.name.message}</p>
           )}
         </div>
       </div>
 
       <div>
-        <label
-          htmlFor="promo-description"
-          className={labelClass}
-        >
+        <label htmlFor="promo-description" className={labelClass}>
           Deskripsi
         </label>
 
@@ -362,10 +290,7 @@ export function FormulirPromo({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label
-            htmlFor="promo-discount-type"
-            className={labelClass}
-          >
+          <label htmlFor="promo-discount-type" className={labelClass}>
             Jenis diskon
           </label>
 
@@ -374,43 +299,26 @@ export function FormulirPromo({
             {...form.register("discountType")}
             className={inputClass}
           >
-            <option value="PERCENTAGE">
-              Persentase
-            </option>
+            <option value="PERCENTAGE">Persentase</option>
 
-            <option value="FIXED">
-              Nominal tetap
-            </option>
+            <option value="FIXED">Nominal tetap</option>
           </select>
         </div>
 
         <div>
-          <label
-            htmlFor="promo-discount-value"
-            className={labelClass}
-          >
+          <label htmlFor="promo-discount-value" className={labelClass}>
             Nilai diskon
-            {discountType === "PERCENTAGE"
-              ? " (%)"
-              : " (Rp)"}
+            {discountType === "PERCENTAGE" ? " (%)" : " (Rp)"}
           </label>
 
           <input
             id="promo-discount-value"
             type="number"
             min="0.01"
-            max={
-              discountType === "PERCENTAGE"
-                ? 100
-                : undefined
-            }
+            max={discountType === "PERCENTAGE" ? 100 : undefined}
             step="0.01"
             {...form.register("discountValue")}
-            placeholder={
-              discountType === "PERCENTAGE"
-                ? "20"
-                : "50000"
-            }
+            placeholder={discountType === "PERCENTAGE" ? "20" : "50000"}
             className={inputClass}
           />
 
@@ -424,10 +332,7 @@ export function FormulirPromo({
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label
-            htmlFor="promo-min-purchase"
-            className={labelClass}
-          >
+          <label htmlFor="promo-min-purchase" className={labelClass}>
             Minimum belanja (Rp)
           </label>
 
@@ -448,10 +353,7 @@ export function FormulirPromo({
         </div>
 
         <div>
-          <label
-            htmlFor="promo-max-discount"
-            className={labelClass}
-          >
+          <label htmlFor="promo-max-discount" className={labelClass}>
             Maksimum diskon (Rp)
           </label>
 
@@ -463,7 +365,7 @@ export function FormulirPromo({
             disabled={discountType === "FIXED"}
             {...form.register("maxDiscount")}
             placeholder="Tanpa batas"
-            className={`${inputClass} disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:opacity-60 dark:disabled:bg-neutral-800`}
+            className={`${inputClass} disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:opacity-60`}
           />
 
           {form.formState.errors.maxDiscount && (
@@ -474,10 +376,7 @@ export function FormulirPromo({
         </div>
 
         <div>
-          <label
-            htmlFor="promo-max-usage"
-            className={labelClass}
-          >
+          <label htmlFor="promo-max-usage" className={labelClass}>
             Kuota penggunaan
           </label>
 
@@ -501,10 +400,7 @@ export function FormulirPromo({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label
-            htmlFor="promo-starts-at"
-            className={labelClass}
-          >
+          <label htmlFor="promo-starts-at" className={labelClass}>
             Tanggal mulai
           </label>
 
@@ -523,10 +419,7 @@ export function FormulirPromo({
         </div>
 
         <div>
-          <label
-            htmlFor="promo-ends-at"
-            className={labelClass}
-          >
+          <label htmlFor="promo-ends-at" className={labelClass}>
             Tanggal berakhir
           </label>
 
@@ -538,18 +431,13 @@ export function FormulirPromo({
           />
 
           {form.formState.errors.endsAt && (
-            <p className={errorClass}>
-              {form.formState.errors.endsAt.message}
-            </p>
+            <p className={errorClass}>{form.formState.errors.endsAt.message}</p>
           )}
         </div>
       </div>
 
       <div>
-        <label
-          htmlFor="promo-image-url"
-          className={labelClass}
-        >
+        <label htmlFor="promo-image-url" className={labelClass}>
           URL gambar promo
         </label>
 
@@ -563,36 +451,34 @@ export function FormulirPromo({
         />
 
         {form.formState.errors.imageUrl && (
-          <p className={errorClass}>
-            {form.formState.errors.imageUrl.message}
-          </p>
+          <p className={errorClass}>{form.formState.errors.imageUrl.message}</p>
         )}
       </div>
 
-      <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-800">
+      <label className="flex cursor-pointer items-center gap-3 rounded-none border border-[#171717] bg-[#F9FAFB] p-3">
         <input
           type="checkbox"
           {...form.register("isActive")}
-          className="h-4 w-4 rounded border-neutral-300 accent-amber-500"
+          className="h-4 w-4 rounded-none border-[#171717] accent-[#171717]"
         />
 
         <span>
-          <span className="block text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+          <span className="block text-xs font-black uppercase text-[#171717]">
             Aktifkan promo
           </span>
 
-          <span className="block text-xs text-neutral-500">
+          <span className="block text-xs text-[#525252]">
             Promo dapat digunakan selama periode dan kuotanya masih berlaku.
           </span>
         </span>
       </label>
 
-      <div className="flex flex-wrap justify-end gap-3 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+      <div className="flex flex-wrap justify-end gap-3 border-t border-[#E5E7EB] pt-4">
         <button
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          className="inline-flex h-10 items-center gap-2 rounded-none border border-[#171717] bg-white px-4 text-xs font-bold uppercase text-[#171717] transition hover:bg-[#F4F5F7] disabled:opacity-50"
         >
           <X className="h-4 w-4" />
           Batal
@@ -601,7 +487,7 @@ export function FormulirPromo({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-5 py-2.5 text-sm font-bold text-neutral-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-10 items-center gap-2 rounded-none border border-[#171717] bg-[#FFD400] px-5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? (
             <LoaderCircle className="h-4 w-4 animate-spin" />
