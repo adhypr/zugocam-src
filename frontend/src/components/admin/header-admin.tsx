@@ -15,32 +15,11 @@ import {
 
 import { useProfilPengguna } from "@/features/pengguna/pengguna.hooks";
 
+import { ambilJudulHalamanAdmin } from "./admin-judul";
+
 interface HeaderAdminProps {
   readonly menuTerbuka?: boolean;
   readonly onToggleMenu?: () => void;
-}
-
-const JUDUL_HALAMAN: Record<string, string> = {
-  "/admin": "Dashboard Admin",
-  "/admin/produk": "Manajemen Produk",
-  "/admin/pesanan": "Manajemen Pesanan",
-  "/admin/artikel": "Kelola Artikel",
-  "/admin/pengguna": "Kelola Pelanggan",
-  "/admin/kategori": "Kategori Produk",
-  "/admin/promo": "Promo & Voucher",
-  "/admin/pengaturan": "Pengaturan Toko & Sistem",
-};
-
-function ambilJudulHalaman(pathname: string): string {
-  if (JUDUL_HALAMAN[pathname]) {
-    return JUDUL_HALAMAN[pathname];
-  }
-
-  if (pathname.startsWith("/admin/produk/")) return "Detail & Editor Produk";
-  if (pathname.startsWith("/admin/pesanan/")) return "Detail Pesanan";
-  if (pathname.startsWith("/admin/artikel/")) return "Editor Artikel";
-
-  return "Admin Back-Office";
 }
 
 export function HeaderAdmin({
@@ -53,7 +32,7 @@ export function HeaderAdmin({
   const [kataKunci, setKataKunci] = useState("");
 
   const profil = profilQuery.data?.data;
-  const judul = ambilJudulHalaman(pathname);
+  const judul = ambilJudulHalamanAdmin(pathname);
 
   function handleCari(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
