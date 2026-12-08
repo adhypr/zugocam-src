@@ -1,11 +1,8 @@
-
-import type {
-  FastifyPluginCallback,
-  FastifySchema,
-} from "fastify";
+import type { FastifyPluginCallback, FastifySchema } from "fastify";
 
 import autentikasiRoutes from "../modules/autentikasi/autentikasi.routes.js";
 import penggunaRoutes from "../modules/pengguna/pengguna.routes.js";
+import { penggunaAdminRoutesPlugin } from "../modules/pengguna/pengguna.admin.routes.js";
 
 import produkRoutes from "../modules/produk/produk.routes.js";
 import { produkAdminRoutesPlugin } from "../modules/produk/produk.admin.routes.js";
@@ -45,6 +42,8 @@ import promoAdminRoutes from "../modules/promo/promo.admin.routes.js";
 
 import dashboardRoutes from "../modules/dashboard/dashboard.routes.js";
 import artikelRoutes from "../modules/artikel/artikel.routes.js";
+import { artikelAdminRoutesPlugin } from "../modules/artikel/artikel.admin.routes.js";
+import { pengaturanAdminRoutesPlugin } from "../modules/pengaturan/pengaturan.routes.js";
 
 import faqRoutes from "../modules/faq/faq.routes.js";
 import { faqAdminRoutesPlugin } from "../modules/faq/faq.admin.routes.js";
@@ -123,7 +122,10 @@ const DAFTAR_ENDPOINT_API = {
   promotionManagement: "/api/v1/admin/promos",
 
   dashboard: "/api/v1/admin/dashboard",
+  userManagement: "/api/v1/admin/users",
   articles: "/api/v1/articles",
+  articleManagement: "/api/v1/admin/articles",
+  settings: "/api/v1/admin/settings",
 
   faqs: "/api/v1/faqs",
   faqManagement: "/api/v1/admin/faqs",
@@ -134,7 +136,7 @@ const DAFTAR_ENDPOINT_API = {
 
 // Jumlah kelompok modul bisnis yang didaftarkan.
 // Webhook pengiriman dihitung sebagai endpoint infrastruktur terpisah.
-const TOTAL_KELOMPOK_MODUL = 23;
+const TOTAL_KELOMPOK_MODUL = 24;
 
 // Schema informasi REST API.
 const schemaInformasiApi: SchemaDokumentasi = {
@@ -307,11 +309,7 @@ const schemaReadinessCheck: SchemaDokumentasi = {
 };
 
 // Registrasi seluruh endpoint utama ZUGOCAM.
-const routes: FastifyPluginCallback = (
-  fastify,
-  _options,
-  done,
-) => {
+const routes: FastifyPluginCallback = (fastify, _options, done) => {
   // 1. Informasi REST API.
   fastify.get(
     "/",
@@ -351,15 +349,11 @@ const routes: FastifyPluginCallback = (
     },
     async (request, reply) => {
       try {
-        const hasilPemeriksaan =
-          await fastify.prisma.$queryRaw<unknown[]>`
+        const hasilPemeriksaan = await fastify.prisma.$queryRaw<unknown[]>`
             SELECT 1
           `;
 
-        if (
-          !Array.isArray(hasilPemeriksaan) ||
-          hasilPemeriksaan.length === 0
-        ) {
+        if (!Array.isArray(hasilPemeriksaan) || hasilPemeriksaan.length === 0) {
           throw new Error(
             "Pemeriksaan koneksi database tidak menghasilkan data.",
           );
@@ -409,6 +403,10 @@ const routes: FastifyPluginCallback = (
   // 5. Modul pengguna.
   fastify.register(penggunaRoutes, {
     prefix: "/users",
+  });
+
+  fastify.register(penggunaAdminRoutesPlugin, {
+    prefix: "/admin/users",
   });
 
   // 6. Modul produk.
@@ -528,6 +526,10 @@ const routes: FastifyPluginCallback = (
     prefix: "/articles",
   });
 
+  fastify.register(artikelAdminRoutesPlugin, {
+    prefix: "/admin/articles",
+  });
+
   // 23. Modul FAQ.
   fastify.register(faqRoutes, {
     prefix: "/faqs",
@@ -554,6 +556,11 @@ const routes: FastifyPluginCallback = (
   // 26. Modul AI.
   fastify.register(aiRoutes, {
     prefix: "/ai",
+  });
+
+  // 27. Modul pengaturan administrator.
+  fastify.register(pengaturanAdminRoutesPlugin, {
+    prefix: "/admin/settings",
   });
 
   // Webhook pengiriman Biteship.

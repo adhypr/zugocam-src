@@ -1346,3 +1346,24 @@ model StockReservation {
   @@index([status, expiresAt])
   @@map("stock_reservations")
 }
+
+// ==========================================================
+// MODEL PENGATURAN TOKO
+// ==========================================================
+
+model StoreSetting {
+  id                   String   @id @default("default") @db.VarChar(30)
+  storeName            String   @db.VarChar(120)
+  storeTagline         String   @db.VarChar(200)
+  announcementText     String   @db.VarChar(300)
+  contactEmail         String   @db.VarChar(191)
+  contactPhone         String   @db.VarChar(40)
+  whatsappNumber       String   @db.VarChar(40)
+  storeAddress         String   @db.Text
+  operatingHours       String   @db.VarChar(160)
+  defaultShippingCost  Int      @default(25000)
+  freeShippingMinOrder Int      @default(2500000)
+  updatedAt            DateTime @updatedAt
+
+  @@map("store_settings")
+}
