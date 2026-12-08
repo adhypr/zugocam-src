@@ -285,7 +285,7 @@ export function InformasiKontak() {
 
       <section id="store-maps" className="bg-white pb-14 pt-2">
         <div className="container-zugocam">
-          <div className="relative overflow-hidden rounded-none border border-[#E5E7EB] bg-[#E5E7EB]">
+          <div className="relative overflow-hidden rounded-none border border-[#171717] bg-[#E5E7EB] shadow-[4px_4px_0px_0px_#171717]">
             {STORE_CONTACT.mapsEmbedUrl ? (
               <iframe
                 title="Lokasi Store ZUGOCAM"
@@ -319,7 +319,7 @@ export function InformasiKontak() {
               </div>
             )}
 
-            <div className="z-10 m-4 rounded-none border border-[#E5E7EB] bg-white p-5 shadow-xl sm:absolute sm:left-6 sm:top-1/2 sm:m-0 sm:w-72 sm:-translate-y-1/2">
+            <div className="z-10 m-4 rounded-none border border-[#171717] bg-white p-5 shadow-[4px_4px_0px_0px_#171717] sm:absolute sm:left-6 sm:top-1/2 sm:m-0 sm:w-72 sm:-translate-y-1/2">
               <div className="mb-3 flex size-10 items-center justify-center rounded-none bg-[#FFD400]">
                 <MapPin className="size-5 text-[#171717]" />
               </div>

@@ -88,12 +88,18 @@ export const STORE_CONTACT = {
   phoneValid: /^[1-9]\d{7,14}$/.test(PHONE_RAW),
   phoneDisplay: PHONE_DISPLAY,
   email: process.env.NEXT_PUBLIC_STORE_EMAIL?.trim() || "halo@zugocam.id",
-  address: process.env.NEXT_PUBLIC_STORE_ADDRESS?.trim() || "Indonesia",
+  address:
+    process.env.NEXT_PUBLIC_STORE_ADDRESS?.trim() ||
+    "Denpasar, Bali, Indonesia",
   hours:
     process.env.NEXT_PUBLIC_STORE_HOURS?.trim() ||
-    "Senin – Sabtu, 09.00 – 18.00 WIB",
-  mapsEmbedUrl: process.env.NEXT_PUBLIC_STORE_MAPS_EMBED_URL?.trim() ?? "",
-  mapsExternalUrl: process.env.NEXT_PUBLIC_STORE_MAPS_URL?.trim() ?? "",
+    "Senin – Sabtu, 09.00 – 18.00 WITA",
+  mapsEmbedUrl:
+    process.env.NEXT_PUBLIC_STORE_MAPS_EMBED_URL?.trim() ||
+    "https://maps.google.com/maps?q=-8.706035,115.219514&z=16&output=embed",
+  mapsExternalUrl:
+    process.env.NEXT_PUBLIC_STORE_MAPS_URL?.trim() ||
+    "https://maps.app.goo.gl/YCwhbS392CFqF7gU7",
   socialHandle: "@zugocam.id",
 } as const;
 
