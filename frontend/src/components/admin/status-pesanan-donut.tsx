@@ -15,12 +15,14 @@ export function StatusPesananDonut({
   orders,
   sedangMemuat = false,
 }: StatusPesananDonutProps) {
+  const daftarOrders = Array.isArray(orders) ? orders : [];
+
   let selesai = 0;
   let diproses = 0;
   let dikirim = 0;
   let dibatalkan = 0;
 
-  for (const order of orders) {
+  for (const order of daftarOrders) {
     const s = order.status;
     if (s === "COMPLETED" || s === "DELIVERED") {
       selesai += 1;
@@ -33,7 +35,7 @@ export function StatusPesananDonut({
     }
   }
 
-  const total = orders.length;
+  const total = daftarOrders.length;
   const segmen: readonly ItemDistribusi[] = [
     { label: "Selesai", count: selesai, color: "#16A34A" },
     { label: "Diproses / Menunggu", count: diproses, color: "#FFD400" },

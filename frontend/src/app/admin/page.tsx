@@ -53,7 +53,8 @@ export default function HalamanDashboardAdmin() {
     queryFn: () =>
       apiClient.get<{
         success: boolean;
-        data: Array<{ status: string }>;
+        data:
+          Array<{ status: string }> | { orders?: Array<{ status: string }> };
       }>("/admin/orders?page=1&limit=100"),
     enabled: Boolean(data?.data),
     staleTime: 60_000,
@@ -115,6 +116,13 @@ export default function HalamanDashboardAdmin() {
   }
 
   const statistik = dashboard.summary;
+
+  const rawDonut = pesananDonutQuery.data?.data;
+  const daftarPesananDonut = Array.isArray(rawDonut)
+    ? rawDonut
+    : Array.isArray(rawDonut?.orders)
+      ? rawDonut.orders
+      : [];
 
   return (
     <div className="space-y-6">
@@ -199,7 +207,7 @@ export default function HalamanDashboardAdmin() {
         />
 
         <StatusPesananDonut
-          orders={pesananDonutQuery.data?.data ?? []}
+          orders={daftarPesananDonut}
           sedangMemuat={pesananDonutQuery.isLoading}
         />
       </section>
