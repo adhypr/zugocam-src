@@ -64,25 +64,29 @@ export interface KebijakanRingkasItem {
   readonly href: string;
 }
 
-const WHATSAPP_RAW =
+const DEFAULT_WHATSAPP_RAW = "6281234567890";
+const DEFAULT_WHATSAPP_DISPLAY = "+62 812-3456-7890";
+
+const WHATSAPP_ENV_RAW =
   process.env.NEXT_PUBLIC_STORE_WHATSAPP?.replace(/\D/g, "") ?? "";
 
-const WHATSAPP_DISPLAY = process.env.NEXT_PUBLIC_STORE_WHATSAPP?.trim() ?? "";
+const WHATSAPP_RAW = WHATSAPP_ENV_RAW || DEFAULT_WHATSAPP_RAW;
+
+const WHATSAPP_DISPLAY =
+  process.env.NEXT_PUBLIC_STORE_WHATSAPP?.trim() || DEFAULT_WHATSAPP_DISPLAY;
 
 const PHONE_DISPLAY =
   process.env.NEXT_PUBLIC_STORE_PHONE?.trim() || WHATSAPP_DISPLAY;
 
-const PHONE_RAW = PHONE_DISPLAY.replace(/\D/g, "");
+const PHONE_RAW = PHONE_DISPLAY.replace(/\D/g, "") || WHATSAPP_RAW;
 
 export const STORE_CONTACT = {
   whatsappRaw: WHATSAPP_RAW,
   whatsappValid: /^[1-9]\d{7,14}$/.test(WHATSAPP_RAW),
-  whatsappDisplay:
-    WHATSAPP_DISPLAY ||
-    (WHATSAPP_RAW ? `+${WHATSAPP_RAW}` : "+62 812-3456-7890"),
+  whatsappDisplay: WHATSAPP_DISPLAY,
   phoneRaw: PHONE_RAW,
   phoneValid: /^[1-9]\d{7,14}$/.test(PHONE_RAW),
-  phoneDisplay: PHONE_DISPLAY || "+62 812-3456-7890",
+  phoneDisplay: PHONE_DISPLAY,
   email: process.env.NEXT_PUBLIC_STORE_EMAIL?.trim() || "halo@zugocam.id",
   address: process.env.NEXT_PUBLIC_STORE_ADDRESS?.trim() || "Indonesia",
   hours:

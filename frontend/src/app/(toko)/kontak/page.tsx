@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -52,14 +53,22 @@ export default function HalamanKontak() {
           </h1>
 
           <p className="mt-3.5 max-w-2xl text-xs leading-relaxed text-gray-300 sm:text-sm">
-            Mau tanya stok kamera, pre-order lensa, atau status pesanan? Hubungi
-            kami lewat WhatsApp untuk respon tercepat, atau kirim pesan lewat
-            form di bawah.
+            Mau tanya stok kamera, ketersediaan lensa, atau status pesanan?
+            Hubungi kami lewat WhatsApp untuk respon tercepat, atau kirim pesan
+            lewat form di bawah.
           </p>
         </div>
       </section>
 
-      <InformasiKontak />
+      <Suspense
+        fallback={
+          <div className="container-zugocam py-12 text-xs text-[#737987]">
+            Memuat informasi kontak...
+          </div>
+        }
+      >
+        <InformasiKontak />
+      </Suspense>
     </div>
   );
 }

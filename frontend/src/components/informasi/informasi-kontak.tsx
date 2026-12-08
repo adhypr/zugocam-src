@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 
 import {
   ArrowRight,
@@ -32,21 +33,26 @@ function buildWhatsAppMessage(params: {
   subjek: string;
   pesan: string;
 }): string {
-  return [
-    "Halo ZUGOCAM!",
-    `Nama: ${params.nama.trim()}`,
-    params.subjek.trim() ? `Subjek: ${params.subjek.trim()}` : null,
-    `Pesan: ${params.pesan.trim()}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const nama = params.nama.trim();
+  const subjek = params.subjek.trim();
+  const pesan = params.pesan.trim();
+
+  if (subjek) {
+    return `Halo, admin ZugoCam! Saya ${nama}, saya ${subjek}; adapun ${pesan}`;
+  }
+
+  return `Halo, admin ZugoCam! Saya ${nama}; adapun ${pesan}`;
 }
 
 function ContactInfoCard({ item }: { item: KartuKontak }) {
   const Icon = item.icon;
 
   const content = (
-    <div className="flex items-center gap-3.5 rounded-none border border-[#E5E7EB] bg-white px-4 py-3.5 transition-colors hover:border-[#FFD400]">
+    <div
+      className={`flex items-center gap-3.5 rounded-none border border-[#171717] bg-white px-4 py-3.5 shadow-[3px_3px_0px_0px_#171717] transition-colors ${
+        item.href ? "hover:bg-[#FFFBEB]" : ""
+      }`}
+    >
       <div
         className={`flex size-10 shrink-0 items-center justify-center rounded-none ${
           item.highlight
@@ -87,11 +93,24 @@ function ContactInfoCard({ item }: { item: KartuKontak }) {
  * serta area placement Google Maps toko.
  */
 export function InformasiKontak() {
+  const searchParams = useSearchParams();
+  const pesananParam = searchParams.get("pesanan")?.trim() ?? "";
+
   const [nama, setNama] = useState("");
-  const [subjek, setSubjek] = useState("");
+  const [subjek, setSubjek] = useState(() =>
+    pesananParam ? `ingin bertanya terkait pesanan #${pesananParam}` : "",
+  );
   const [pesan, setPesan] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
   const [parsedPreview, setParsedPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (pesananParam) {
+      setSubjek((prev) =>
+        prev.trim() ? prev : `ingin bertanya terkait pesanan #${pesananParam}`,
+      );
+    }
+  }, [pesananParam]);
 
   const kartuKontak: KartuKontak[] = [
     {
@@ -158,7 +177,7 @@ export function InformasiKontak() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-none border border-[#E5E7EB] bg-white p-6 sm:p-7">
+            <div className="rounded-none border border-[#171717] bg-white p-6 shadow-[4px_4px_0px_0px_#171717] sm:p-7">
               <h2 className="text-base font-black uppercase tracking-wide text-[#171717]">
                 Kirim Pesan
               </h2>
@@ -198,7 +217,7 @@ export function InformasiKontak() {
                     type="text"
                     value={subjek}
                     onChange={(event) => setSubjek(event.target.value)}
-                    placeholder="Mis. Tanya stok kamera / pre-order lensa"
+                    placeholder="Mis. ingin tanya stok kamera mirrorless"
                     className="w-full rounded-none border border-[#E5E7EB] px-3.5 py-2.5 text-xs text-[#171717] placeholder:text-[#858B96] transition-all focus:border-[#171717] focus:outline-none"
                   />
                 </div>
