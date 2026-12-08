@@ -16,7 +16,10 @@ import {
 import { toast } from "sonner";
 
 import { KartuStatistik } from "@/components/admin/kartu-statistik";
-import { FormulirStatusPesanan } from "@/components/admin/pesanan/formulir-status-pesanan";
+import {
+  FormulirStatusPesanan,
+  type DataResiPengiriman,
+} from "@/components/admin/pesanan/formulir-status-pesanan";
 import {
   TabelPesanan,
   type PesananAdmin,
@@ -48,6 +51,9 @@ function KontenAdminPesanan() {
   const [search, setSearch] = useState(queryUrl);
   const [statusFilter, setStatusFilter] = useState<string>("semua");
   const [selectedOrder, setSelectedOrder] = useState<PesananAdmin | null>(null);
+  const [resiMap, setResiMap] = useState<Record<string, DataResiPengiriman>>(
+    {},
+  );
 
   useEffect(() => {
     if (queryUrl) {
@@ -232,6 +238,7 @@ function KontenAdminPesanan() {
       ) : (
         <TabelPesanan
           items={filteredOrders}
+          resiMap={resiMap}
           isLoading={isLoading}
           onRefresh={() => void refetch()}
           onChangeStatus={setSelectedOrder}
@@ -261,9 +268,17 @@ function KontenAdminPesanan() {
             <FormulirStatusPesanan
               orderNumber={selectedOrder.orderNumber}
               currentStatus={selectedOrder.status}
+              resiTersimpan={resiMap[selectedOrder.orderNumber]}
               isSubmitting={statusMutation.isPending}
               onCancel={() => setSelectedOrder(null)}
-              onSubmit={async (status) => {
+              onSubmit={async (status, resi) => {
+                if (resi) {
+                  setResiMap((prev) => ({
+                    ...prev,
+                    [selectedOrder.orderNumber]: resi,
+                  }));
+                }
+
                 await statusMutation.mutateAsync({
                   orderNumber: selectedOrder.orderNumber,
                   status,

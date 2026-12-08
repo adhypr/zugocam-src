@@ -1,6 +1,8 @@
 "use client";
 
-import { CalendarDays, Eye, RefreshCw } from "lucide-react";
+import { CalendarDays, Eye, RefreshCw, Truck } from "lucide-react";
+
+import type { DataResiPengiriman } from "./formulir-status-pesanan";
 
 export type StatusPesananAdmin =
   | "PENDING"
@@ -27,6 +29,7 @@ export interface PesananAdmin {
 
 interface TabelPesananProps {
   readonly items: readonly PesananAdmin[];
+  readonly resiMap?: Readonly<Record<string, DataResiPengiriman>>;
   readonly isLoading?: boolean;
   readonly onChangeStatus: (pesanan: PesananAdmin) => void;
   readonly onRefresh?: () => void;
@@ -34,8 +37,8 @@ interface TabelPesananProps {
 
 function labelStatus(status: StatusPesananAdmin): string {
   const labels: Record<StatusPesananAdmin, string> = {
-    PENDING: "Menunggu",
-    PENDING_PAYMENT: "Menunggu Bayar",
+    PENDING: "Belum Bayar",
+    PENDING_PAYMENT: "Belum Bayar",
     PAID: "Lunas",
     PROCESSING: "Diproses",
     READY_TO_SHIP: "Siap Dikirim",
@@ -100,6 +103,7 @@ function formatTanggal(tanggal: string): string {
 
 export function TabelPesanan({
   items,
+  resiMap = {},
   isLoading = false,
   onChangeStatus,
   onRefresh,
@@ -158,49 +162,79 @@ export function TabelPesanan({
             </thead>
 
             <tbody className="divide-y divide-[#E5E7EB]">
-              {items.map((item) => (
-                <tr key={item.id} className="transition hover:bg-[#FAFAFA]">
-                  <td className="px-5 py-3.5 font-mono font-black text-[#171717]">
-                    #{item.orderNumber}
-                  </td>
+              {items.map((item) => {
+                const resi = resiMap[item.orderNumber];
+                const finalStatus =
+                  item.status === "COMPLETED" ||
+                  item.status === "DELIVERED" ||
+                  item.status === "CANCELLED" ||
+                  item.status === "EXPIRED";
 
-                  <td className="px-4 py-3.5 text-[#525252]">
-                    {formatTanggal(item.createdAt)}
-                  </td>
+                return (
+                  <tr key={item.id} className="transition hover:bg-[#FAFAFA]">
+                    <td className="px-5 py-3.5 font-mono font-black text-[#171717]">
+                      #{item.orderNumber}
+                    </td>
 
-                  <td className="px-4 py-3.5">
-                    <p className="font-bold text-[#171717]">
-                      {item.customerName}
-                    </p>
-                    <p className="text-[11px] text-[#737373]">
-                      {item.customerEmail}
-                    </p>
-                  </td>
+                    <td className="px-4 py-3.5 text-[#525252]">
+                      {formatTanggal(item.createdAt)}
+                    </td>
 
-                  <td className="px-4 py-3.5 font-black tabular-nums text-[#171717]">
-                    {formatRupiah(item.grandTotal)}
-                  </td>
+                    <td className="px-4 py-3.5">
+                      <p className="font-bold text-[#171717]">
+                        {item.customerName}
+                      </p>
+                      <p className="text-[11px] text-[#737373]">
+                        {item.customerEmail}
+                      </p>
+                    </td>
 
-                  <td className="px-4 py-3.5 text-center">
-                    <span
-                      className={`inline-block px-2.5 py-1 text-[10px] font-black uppercase ${warnaStatus(item.status)}`}
-                    >
-                      {labelStatus(item.status)}
-                    </span>
-                  </td>
+                    <td className="px-4 py-3.5 font-black tabular-nums text-[#171717]">
+                      {formatRupiah(item.grandTotal)}
+                    </td>
 
-                  <td className="px-5 py-3.5 text-right">
-                    <button
-                      type="button"
-                      onClick={() => onChangeStatus(item)}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-none border border-[#171717] bg-white px-3 text-[11px] font-black uppercase text-[#171717] transition hover:bg-[#FFD400]"
-                    >
-                      <Eye className="size-3.5" />
-                      <span>Ubah Status</span>
-                    </button>
-                  </td>
-                </tr>
-              ))}
+                    <td className="px-4 py-3.5 text-center">
+                      <span
+                        className={`inline-block px-2.5 py-1 text-[10px] font-black uppercase ${warnaStatus(item.status)}`}
+                      >
+                        {labelStatus(item.status)}
+                      </span>
+                      {resi ? (
+                        <p className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#525252]">
+                          <Truck className="size-3 text-[#171717]" />
+                          {resi.courier}: {resi.trackingNumber}
+                        </p>
+                      ) : null}
+                    </td>
+
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => onChangeStatus(item)}
+                        className={`inline-flex h-8 items-center gap-1.5 rounded-none border px-3 text-[11px] font-black uppercase transition ${
+                          finalStatus
+                            ? "border-[#D4D4D4] bg-[#F9FAFB] text-[#737373] hover:border-[#171717] hover:text-[#171717]"
+                            : "border-[#171717] bg-white text-[#171717] hover:bg-[#FFD400]"
+                        }`}
+                      >
+                        <Eye className="size-3.5" />
+                        <span>
+                          {item.status === "PENDING" ||
+                          item.status === "PENDING_PAYMENT"
+                            ? "Batalkan"
+                            : item.status === "PROCESSING" ||
+                                item.status === "PAID" ||
+                                item.status === "READY_TO_SHIP"
+                              ? "Kirim & Resi"
+                              : item.status === "SHIPPED"
+                                ? "Selesaikan"
+                                : "Detail"}
+                        </span>
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
