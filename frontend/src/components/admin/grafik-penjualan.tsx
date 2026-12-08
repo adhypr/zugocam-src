@@ -1,16 +1,10 @@
 "use client";
 
-import {
-  useMemo,
-} from "react";
+import { useMemo } from "react";
 
-import {
-  TrendingUp,
-} from "lucide-react";
+import { TrendingUp } from "lucide-react";
 
-import type {
-  TitikPenjualan,
-} from "@/features/dashboard/dashboard.types";
+import type { TitikPenjualan } from "@/features/dashboard/dashboard.types";
 
 // Properti grafik penjualan.
 interface GrafikPenjualanProps {
@@ -19,9 +13,7 @@ interface GrafikPenjualanProps {
 }
 
 // Format angka uang singkat untuk sumbu grafik.
-function formatAngkaSingkat(
-  nilai: number,
-): string {
+function formatAngkaSingkat(nilai: number): string {
   return new Intl.NumberFormat("id-ID", {
     notation: "compact",
     maximumFractionDigits: 1,
@@ -29,9 +21,7 @@ function formatAngkaSingkat(
 }
 
 // Format Rupiah untuk total.
-function formatRupiah(
-  nilai: number,
-): string {
+function formatRupiah(nilai: number): string {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
@@ -41,10 +31,7 @@ function formatRupiah(
 
 // Grafik penjualan berbasis SVG.
 // Tidak membutuhkan library grafik tambahan.
-export function GrafikPenjualan({
-  data,
-  totalRevenue,
-}: GrafikPenjualanProps) {
+export function GrafikPenjualan({ data, totalRevenue }: GrafikPenjualanProps) {
   const grafik = useMemo(() => {
     const width = 720;
     const height = 260;
@@ -54,34 +41,22 @@ export function GrafikPenjualan({
     const paddingTop = 18;
     const paddingBottom = 42;
 
-    const plotWidth =
-      width - paddingLeft - paddingRight;
+    const plotWidth = width - paddingLeft - paddingRight;
 
-    const plotHeight =
-      height - paddingTop - paddingBottom;
+    const plotHeight = height - paddingTop - paddingBottom;
 
-    const nilai = data.map(
-      (item) => item.revenue,
-    );
+    const nilai = data.map((item) => item.revenue);
 
-    const nilaiMaksimum = Math.max(
-      ...nilai,
-      1,
-    );
+    const nilaiMaksimum = Math.max(...nilai, 1);
 
     const titik = data.map((item, index) => {
       const x =
         data.length <= 1
           ? paddingLeft + plotWidth / 2
-          : paddingLeft +
-            (index / (data.length - 1)) *
-              plotWidth;
+          : paddingLeft + (index / (data.length - 1)) * plotWidth;
 
       const y =
-        paddingTop +
-        plotHeight -
-        (item.revenue / nilaiMaksimum) *
-          plotHeight;
+        paddingTop + plotHeight - (item.revenue / nilaiMaksimum) * plotHeight;
 
       return {
         x,
@@ -92,10 +67,7 @@ export function GrafikPenjualan({
     });
 
     const path = titik
-      .map(
-        (point, index) =>
-          `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`,
-      )
+      .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
       .join(" ");
 
     const titikPertama = titik[0];
@@ -123,33 +95,32 @@ export function GrafikPenjualan({
   const revenue = Number(totalRevenue);
 
   return (
-    <section className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className="rounded-none border border-[#171717] bg-white p-5 shadow-[4px_4px_0px_0px_#171717] sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E7EB] pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <div className="flex size-9 items-center justify-center rounded-lg bg-yellow-100 text-yellow-800">
+            <span className="flex size-8 items-center justify-center rounded-none border border-[#171717] bg-[#FFD400] text-[#171717]">
               <TrendingUp className="size-4" />
-            </div>
+            </span>
 
-            <h2 className="text-base font-extrabold text-neutral-950">
-              Grafik penjualan
+            <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
+              Grafik Pendapatan
             </h2>
           </div>
 
-          <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-            Total pendapatan periode ini
-          </p>
-
-          <p className="mt-1 text-2xl font-extrabold tracking-tight tabular-nums text-neutral-950">
-            {formatRupiah(
-              Number.isFinite(revenue) ? revenue : 0,
-            )}
+          <p className="mt-2 text-[11px] text-[#737373]">
+            {data.length} titik data pada periode terpilih
           </p>
         </div>
 
-        <span className="rounded-full bg-yellow-50 px-3 py-1.5 text-[10px] font-bold text-yellow-800">
-          {data.length} titik data
-        </span>
+        <div className="text-left sm:text-right">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#737373]">
+            Total Pendapatan
+          </p>
+          <p className="mt-0.5 text-xl font-black tracking-tight tabular-nums text-[#171717]">
+            {formatRupiah(Number.isFinite(revenue) ? revenue : 0)}
+          </p>
+        </div>
       </div>
 
       {data.length === 0 ? (
@@ -165,52 +136,38 @@ export function GrafikPenjualan({
             className="h-auto w-full overflow-visible"
           >
             {/* Garis bantu horizontal. */}
-            {Array.from(
-              { length: 4 },
-              (_, index) => {
-                const y =
-                  grafik.paddingTop +
-                  (grafik.plotHeight / 3) * index;
+            {Array.from({ length: 4 }, (_, index) => {
+              const y = grafik.paddingTop + (grafik.plotHeight / 3) * index;
 
-                const nilaiSumbu =
-                  grafik.nilaiMaksimum *
-                  (1 - index / 3);
+              const nilaiSumbu = grafik.nilaiMaksimum * (1 - index / 3);
 
-                return (
-                  <g key={index}>
-                    <line
-                      x1={grafik.paddingLeft}
-                      y1={y}
-                      x2={
-                        grafik.paddingLeft +
-                        grafik.plotWidth
-                      }
-                      y2={y}
-                      stroke="#E5E5E5"
-                      strokeDasharray="4 5"
-                    />
+              return (
+                <g key={index}>
+                  <line
+                    x1={grafik.paddingLeft}
+                    y1={y}
+                    x2={grafik.paddingLeft + grafik.plotWidth}
+                    y2={y}
+                    stroke="#E5E5E5"
+                    strokeDasharray="4 5"
+                  />
 
-                    <text
-                      x={grafik.paddingLeft - 9}
-                      y={y + 4}
-                      textAnchor="end"
-                      fill="#A3A3A3"
-                      fontSize="11"
-                    >
-                      {formatAngkaSingkat(nilaiSumbu)}
-                    </text>
-                  </g>
-                );
-              },
-            )}
+                  <text
+                    x={grafik.paddingLeft - 9}
+                    y={y + 4}
+                    textAnchor="end"
+                    fill="#A3A3A3"
+                    fontSize="11"
+                  >
+                    {formatAngkaSingkat(nilaiSumbu)}
+                  </text>
+                </g>
+              );
+            })}
 
             {/* Area di bawah garis. */}
             {grafik.area && (
-              <path
-                d={grafik.area}
-                fill="#FDE68A"
-                opacity="0.45"
-              />
+              <path d={grafik.area} fill="#FDE68A" opacity="0.45" />
             )}
 
             {/* Garis penjualan. */}
@@ -237,21 +194,13 @@ export function GrafikPenjualan({
                   strokeWidth="2"
                 />
 
-                {(
-                  index === 0 ||
+                {(index === 0 ||
                   index === grafik.titik.length - 1 ||
-                  index % Math.max(
-                    1,
-                    Math.ceil(grafik.titik.length / 6),
-                  ) === 0
-                ) && (
+                  index % Math.max(1, Math.ceil(grafik.titik.length / 6)) ===
+                    0) && (
                   <text
                     x={point.x}
-                    y={
-                      grafik.paddingTop +
-                      grafik.plotHeight +
-                      24
-                    }
+                    y={grafik.paddingTop + grafik.plotHeight + 24}
                     textAnchor="middle"
                     fill="#A3A3A3"
                     fontSize="10"
@@ -268,9 +217,7 @@ export function GrafikPenjualan({
       <div className="mt-4 flex items-center gap-2 text-[10px] text-neutral-400">
         <span className="size-2 rounded-full bg-yellow-600" />
 
-        <span>
-          Pendapatan dari pesanan yang sudah dibayar atau diproses
-        </span>
+        <span>Pendapatan dari pesanan yang sudah dibayar atau diproses</span>
       </div>
     </section>
   );

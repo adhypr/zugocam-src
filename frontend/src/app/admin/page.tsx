@@ -1,112 +1,98 @@
 "use client";
 
-import {
-  useState,
-} from "react";
-
-import Link from "next/link";
-
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   AlertCircle,
   ArrowRight,
+  Calendar,
   LoaderCircle,
   Package,
-  ShoppingBag,
-  TrendingUp,
+  ShoppingCart,
   Users,
   Wallet,
 } from "lucide-react";
 
-import {
-  useDashboard,
-} from "@/features/dashboard/dashboard.hooks";
-
-import type {
-  PeriodeDashboard,
-} from "@/features/dashboard/dashboard.types";
-
-import { KartuStatistik } from "@/components/admin/kartu-statistik";
-
 import { GrafikPenjualan } from "@/components/admin/grafik-penjualan";
-
+import { KartuStatistik } from "@/components/admin/kartu-statistik";
+import { StatusPesananDonut } from "@/components/admin/status-pesanan-donut";
 import { TabelPesananTerbaru } from "@/components/admin/tabel-pesanan-terbaru";
+import { TabelStokMenipis } from "@/components/admin/tabel-stok-menipis";
+import { useDashboard } from "@/features/dashboard/dashboard.hooks";
+import type { PeriodeDashboard } from "@/features/dashboard/dashboard.types";
+import { useDaftarProdukAdmin } from "@/features/produk/produk.hooks";
+import { apiClient } from "@/lib/api-client";
 
-// Format Rupiah untuk statistik.
-function formatRupiah(
-  nilai: string,
-): string {
+function formatRupiah(nilai: string): string {
   const jumlah = Number(nilai);
-
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
     maximumFractionDigits: 0,
-  }).format(
-    Number.isFinite(jumlah) ? jumlah : 0,
-  );
+  }).format(Number.isFinite(jumlah) ? jumlah : 0);
 }
 
-// Label periode dashboard.
-function labelPeriode(
-  period: PeriodeDashboard,
-): string {
-  const label: Record<
-    PeriodeDashboard,
-    string
-  > = {
+function labelPeriode(period: PeriodeDashboard): string {
+  const label: Record<PeriodeDashboard, string> = {
     "7d": "7 hari terakhir",
     "30d": "30 hari terakhir",
     "90d": "90 hari terakhir",
     "12m": "12 bulan terakhir",
   };
-
   return label[period];
 }
 
-// Halaman utama administrator.
 export default function HalamanDashboardAdmin() {
-  const [period, setPeriod] =
-    useState<PeriodeDashboard>("30d");
+  const [period, setPeriod] = useState<PeriodeDashboard>("30d");
 
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    refetch,
-    isFetching,
-  } = useDashboard(period);
+  const { data, isLoading, isError, error, refetch, isFetching } =
+    useDashboard(period);
+
+  const pesananDonutQuery = useQuery({
+    queryKey: ["admin", "orders", "donut-summary"],
+    queryFn: () =>
+      apiClient.get<{
+        success: boolean;
+        data: Array<{ status: string }>;
+      }>("/admin/orders?page=1&limit=100"),
+    enabled: Boolean(data?.data),
+    staleTime: 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+
+  const produkAdminQuery = useDaftarProdukAdmin({
+    page: 1,
+    limit: 100,
+  });
 
   const dashboard = data?.data;
 
-  // Tampilan loading.
   if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-neutral-500">
-          <LoaderCircle className="size-7 animate-spin text-yellow-600" />
-
-          <p className="text-xs font-semibold">
-            Memuat dashboard...
+        <div className="flex flex-col items-center gap-3 text-[#525252]">
+          <LoaderCircle className="size-7 animate-spin text-[#171717]" />
+          <p className="text-xs font-bold uppercase tracking-wider">
+            Memuat Dashboard Admin...
           </p>
         </div>
       </div>
     );
   }
 
-  // Tampilan ketika akses ditolak atau API gagal.
   if (isError || !dashboard) {
     return (
-      <section className="rounded-2xl border border-neutral-200 bg-white p-8 text-center">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+      <section className="rounded-none border border-[#171717] bg-white p-8 text-center shadow-[4px_4px_0px_0px_#171717]">
+        <div className="mx-auto flex size-14 items-center justify-center border border-[#171717] bg-red-50 text-red-600">
           <AlertCircle className="size-7" />
         </div>
 
-        <h2 className="mt-5 text-lg font-extrabold text-neutral-950">
+        <h2 className="mt-5 text-lg font-black uppercase text-[#171717]">
           Dashboard tidak dapat dimuat
         </h2>
 
-        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-neutral-500">
+        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#525252]">
           {error instanceof Error
             ? error.message
             : "Periksa koneksi backend dan hak akses akun administrator."}
@@ -114,17 +100,15 @@ export default function HalamanDashboardAdmin() {
 
         <button
           type="button"
-          onClick={() => {
-            void refetch();
-          }}
-          className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 text-xs font-bold text-neutral-950 hover:bg-yellow-300"
+          onClick={() => void refetch()}
+          className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-none border border-[#171717] bg-[#FFD400] px-5 text-xs font-black uppercase text-[#171717] hover:bg-[#E5BE00]"
         >
-          Muat ulang dashboard
+          Muat Ulang Dashboard
           <ArrowRight className="size-4" />
         </button>
 
-        <p className="mt-4 text-[10px] text-neutral-400">
-          Pastikan akun yang digunakan mempunyai role ADMIN.
+        <p className="mt-4 text-[11px] text-[#737373]">
+          Pastikan akun yang digunakan memiliki role ADMIN.
         </p>
       </section>
     );
@@ -133,181 +117,102 @@ export default function HalamanDashboardAdmin() {
   const statistik = dashboard.summary;
 
   return (
-    <div className="space-y-7">
-      {/* Judul dan filter periode. */}
+    <div className="space-y-6">
+      {/* Header Judul + Filter Periode */}
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">
-            Overview
-          </p>
-
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-neutral-950 sm:text-3xl">
-            Ringkasan toko
-          </h2>
-
-          <p className="mt-2 text-sm text-neutral-500">
-            Pantau kondisi operasional dan penjualan Zugocam.
+          <div className="flex items-center gap-2.5">
+            <span className="h-7 w-1.5 bg-[#FFD400]" />
+            <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
+              Dashboard Admin
+            </h1>
+          </div>
+          <p className="mt-1 text-xs text-[#525252] sm:text-sm">
+            Ringkasan performa toko, penjualan, pesanan, dan operasional
+            ZUGOCAM.
           </p>
         </div>
 
-        <label className="flex items-center gap-3 text-xs font-semibold text-neutral-600">
-          Periode
+        <div className="flex items-center gap-3">
+          {isFetching ? (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#737373]">
+              <LoaderCircle className="size-3.5 animate-spin" />
+              Memperbarui...
+            </span>
+          ) : null}
 
-          <select
-            value={period}
-            onChange={(event) => {
-              setPeriod(
-                event.target.value as PeriodeDashboard,
-              );
-            }}
-            className="h-10 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-semibold outline-none focus:border-yellow-400"
-          >
-            <option value="7d">
-              7 hari
-            </option>
-
-            <option value="30d">
-              30 hari
-            </option>
-
-            <option value="90d">
-              90 hari
-            </option>
-
-            <option value="12m">
-              12 bulan
-            </option>
-          </select>
-        </label>
+          <label className="flex items-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-2 text-xs font-bold text-[#171717] shadow-[2px_2px_0px_0px_#171717]">
+            <Calendar className="size-3.5 text-[#525252]" />
+            <span>Periode:</span>
+            <select
+              value={period}
+              onChange={(event) =>
+                setPeriod(event.target.value as PeriodeDashboard)
+              }
+              className="bg-transparent font-black uppercase text-[#171717] focus:outline-none"
+            >
+              <option value="7d">7 Hari</option>
+              <option value="30d">30 Hari</option>
+              <option value="90d">90 Hari</option>
+              <option value="12m">12 Bulan</option>
+            </select>
+          </label>
+        </div>
       </section>
 
-      {/* Indikator pembaruan. */}
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-neutral-400">
-          Statistik penjualan: {labelPeriode(period)}
-        </p>
-
-        {isFetching && (
-          <span className="inline-flex items-center gap-2 text-[10px] text-neutral-400">
-            <LoaderCircle className="size-3 animate-spin" />
-            Memperbarui data
-          </span>
-        )}
-      </div>
-
-      {/* Kartu statistik utama. */}
+      {/* 4 Kartu KPI Utama */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KartuStatistik
-          title="Pendapatan"
-          value={formatRupiah(
-            statistik.totalRevenue,
-          )}
-          description={labelPeriode(period)}
+          title="Total Pesanan"
+          value={statistik.totalOrders.toLocaleString("id-ID")}
+          description={`${statistik.pendingOrders} pesanan menunggu diproses`}
+          icon={ShoppingCart}
+        />
+
+        <KartuStatistik
+          title="Total Pendapatan"
+          value={formatRupiah(statistik.totalRevenue)}
+          description={`Periode ${labelPeriode(period)}`}
           icon={Wallet}
         />
 
         <KartuStatistik
-          title="Total pesanan"
-          value={statistik.totalOrders.toLocaleString("id-ID")}
-          description="Seluruh pesanan tersimpan"
-          icon={ShoppingBag}
-        />
-
-        <KartuStatistik
-          title="Pelanggan"
-          value={statistik.totalCustomers.toLocaleString("id-ID")}
-          description="Total akun pelanggan"
-          icon={Users}
-        />
-
-        <KartuStatistik
-          title="Produk aktif"
+          title="Produk Aktif"
           value={statistik.activeProducts.toLocaleString("id-ID")}
-          description="Produk aktif di katalog"
+          description={`${statistik.lowStockProducts} produk stok menipis`}
           icon={Package}
+        />
+
+        <KartuStatistik
+          title="Total Pelanggan"
+          value={statistik.totalCustomers.toLocaleString("id-ID")}
+          description="Akun pelanggan terdaftar"
+          icon={Users}
         />
       </section>
 
-      {/* Grafik penjualan. */}
-      <section>
+      {/* Grafik Pendapatan + Donut Status Pesanan */}
+      <section className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
         <GrafikPenjualan
           data={dashboard.sales}
           totalRevenue={statistik.totalRevenue}
         />
-      </section>
 
-      {/* Statistik operasional tambahan. */}
-      <section className="grid gap-4 md:grid-cols-2">
-        <article className="flex items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5">
-          <div>
-            <p className="text-xs font-semibold text-neutral-500">
-              Menunggu pembayaran
-            </p>
-
-            <p className="mt-2 text-2xl font-extrabold tabular-nums text-neutral-950">
-              {statistik.pendingOrders.toLocaleString("id-ID")}
-            </p>
-
-            <p className="mt-1 text-[10px] text-neutral-400">
-              Pesanan yang perlu dipantau
-            </p>
-          </div>
-
-          <div className="flex size-12 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
-            <ShoppingBag className="size-5" />
-          </div>
-        </article>
-
-        <article className="flex items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5">
-          <div>
-            <p className="text-xs font-semibold text-neutral-500">
-              Stok produk rendah
-            </p>
-
-            <p className="mt-2 text-2xl font-extrabold tabular-nums text-neutral-950">
-              {statistik.lowStockProducts.toLocaleString("id-ID")}
-            </p>
-
-            <p className="mt-1 text-[10px] text-neutral-400">
-              Produk aktif dengan stok maksimal 5 unit
-            </p>
-          </div>
-
-          <div className="flex size-12 items-center justify-center rounded-xl bg-red-100 text-red-700">
-            <Package className="size-5" />
-          </div>
-        </article>
-      </section>
-
-      {/* Tabel pesanan terbaru. */}
-      <section>
-        <TabelPesananTerbaru
-          data={dashboard.recentOrders}
+        <StatusPesananDonut
+          orders={pesananDonutQuery.data?.data ?? []}
+          sedangMemuat={pesananDonutQuery.isLoading}
         />
       </section>
 
-      {/* Informasi pembaruan data. */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-5">
-        <p className="text-[10px] text-neutral-400">
-          Data diambil langsung dari database Zugocam.
-        </p>
+      {/* Pesanan Terbaru + Stok Menipis */}
+      <section className="grid gap-5 lg:grid-cols-2">
+        <TabelPesananTerbaru data={dashboard.recentOrders} />
 
-        <p className="text-[10px] text-neutral-400">
-          Pembaruan:{" "}
-          {new Intl.DateTimeFormat("id-ID", {
-            dateStyle: "medium",
-            timeStyle: "short",
-          }).format(new Date(dashboard.generatedAt))}
-        </p>
-
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-[10px] font-bold text-neutral-600 hover:text-yellow-800"
-        >
-          Lihat toko
-          <TrendingUp className="size-3.5" />
-        </Link>
-      </div>
+        <TabelStokMenipis
+          products={produkAdminQuery.data?.data ?? []}
+          sedangMemuat={produkAdminQuery.isLoading}
+        />
+      </section>
     </div>
   );
 }

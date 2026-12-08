@@ -2,11 +2,7 @@
 
 import { useState } from "react";
 
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { FolderTree, Plus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -43,18 +39,13 @@ export default function AdminKategoriPage() {
   const kategoriQuery = useQuery({
     queryKey: kategoriAdminKey,
     queryFn: () =>
-      apiClient.get<ResponsKategoriAdmin>(
-        "/admin/categories?page=1&limit=100",
-      ),
+      apiClient.get<ResponsKategoriAdmin>("/admin/categories?page=1&limit=100"),
     staleTime: 30_000,
     retry: 1,
   });
 
   const simpanMutation = useMutation({
-    mutationFn: async (input: {
-      id?: string;
-      payload: KategoriFormInput;
-    }) => {
+    mutationFn: async (input: { id?: string; payload: KategoriFormInput }) => {
       const body = {
         name: input.payload.name,
         slug: input.payload.slug,
@@ -90,19 +81,16 @@ export default function AdminKategoriPage() {
 
     onError: (error) => {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Gagal menyimpan kategori.",
+        error instanceof Error ? error.message : "Gagal menyimpan kategori.",
       );
     },
   });
 
   const toggleStatusMutation = useMutation({
     mutationFn: (kategori: KategoriAdmin) =>
-      apiClient.patch(
-        `/admin/categories/${encodeURIComponent(kategori.id)}`,
-        { isActive: !kategori.isActive },
-      ),
+      apiClient.patch(`/admin/categories/${encodeURIComponent(kategori.id)}`, {
+        isActive: !kategori.isActive,
+      }),
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({
@@ -123,9 +111,7 @@ export default function AdminKategoriPage() {
 
   const hapusMutation = useMutation({
     mutationFn: (id: string) =>
-      apiClient.delete(
-        `/admin/categories/${encodeURIComponent(id)}`,
-      ),
+      apiClient.delete(`/admin/categories/${encodeURIComponent(id)}`),
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({
@@ -163,9 +149,7 @@ export default function AdminKategoriPage() {
 
   async function handleSubmit(payload: KategoriFormInput) {
     await simpanMutation.mutateAsync(
-      kategoriTerpilih
-        ? { id: kategoriTerpilih.id, payload }
-        : { payload },
+      kategoriTerpilih ? { id: kategoriTerpilih.id, payload } : { payload },
     );
   }
 
@@ -183,25 +167,30 @@ export default function AdminKategoriPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-yellow-700">
-            <FolderTree className="size-4" />
-            Manajemen Katalog
+          <div className="flex items-center gap-2.5">
+            <span className="h-7 w-1.5 bg-[#FFD400]" />
+            <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
+              Kategori Produk
+            </h1>
           </div>
-
-          <h1 className="mt-2 text-2xl font-black tracking-tight text-neutral-950">
-            Kategori Produk
-          </h1>
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-[#525252] sm:text-sm">
+            <FolderTree className="size-3.5 text-[#171717]" />
+            <span>
+              Kelola struktur kategori katalog kamera, lensa, dan aksesori
+              ZUGOCAM.
+            </span>
+          </p>
         </div>
 
         <button
           type="button"
           onClick={bukaFormBaru}
-          className="inline-flex h-11 items-center gap-2 rounded-xl bg-yellow-400 px-5 text-xs font-bold text-neutral-950 hover:bg-yellow-300"
+          className="inline-flex h-10 items-center gap-2 rounded-none border border-[#171717] bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717] shadow-[3px_3px_0px_0px_#171717] transition hover:bg-[#E5BE00]"
         >
-          <Plus className="size-4" />
-          Tambah kategori
+          <Plus className="size-4 stroke-[2.5]" />
+          <span>Tambah Kategori</span>
         </button>
       </div>
 

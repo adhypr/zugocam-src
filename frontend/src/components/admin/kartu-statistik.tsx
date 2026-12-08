@@ -1,14 +1,7 @@
 "use client";
 
-import type {
-  LucideIcon,
-} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-import {
-  ArrowUpRight,
-} from "lucide-react";
-
-// Properti kartu statistik.
 interface KartuStatistikProps {
   readonly title: string;
   readonly value: string;
@@ -16,7 +9,6 @@ interface KartuStatistikProps {
   readonly icon: LucideIcon;
 }
 
-// Kartu statistik ringkasan.
 export function KartuStatistik({
   title,
   value,
@@ -24,30 +16,26 @@ export function KartuStatistik({
   icon: Icon,
 }: KartuStatistikProps) {
   return (
-    <article className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-neutral-300 hover:shadow-sm">
+    <article className="rounded-none border border-[#171717] bg-white p-4 shadow-[4px_4px_0px_0px_#171717] transition-transform hover:-translate-y-0.5 sm:p-5">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold text-neutral-500">
+        <div className="min-w-0">
+          <p className="text-[11px] font-black uppercase tracking-wider text-[#525252]">
             {title}
           </p>
 
-          <p className="mt-3 text-2xl font-extrabold tracking-tight tabular-nums text-neutral-950 sm:text-3xl">
+          <p className="mt-2 truncate text-2xl font-black tracking-tight tabular-nums text-[#171717]">
             {value}
           </p>
         </div>
 
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-yellow-100 text-yellow-800">
-          <Icon className="size-5" />
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-none border border-[#171717] bg-[#FFD400] text-[#171717]">
+          <Icon className="size-5 stroke-[2.25]" />
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-neutral-100 pt-3">
-        <p className="text-[10px] leading-5 text-neutral-400">
-          {description}
-        </p>
-
-        <ArrowUpRight className="size-4 text-neutral-300" />
-      </div>
+      <p className="mt-3 border-t border-[#E5E7EB] pt-2.5 text-[11px] font-medium text-[#737373]">
+        {description}
+      </p>
     </article>
   );
 }

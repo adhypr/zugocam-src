@@ -1,18 +1,16 @@
 // Periode laporan dashboard.
-export type PeriodeDashboard =
-  | "7d"
-  | "30d"
-  | "90d"
-  | "12m";
+export type PeriodeDashboard = "7d" | "30d" | "90d" | "12m";
 
 // Status pesanan.
 export type StatusPesanan =
+  | "PENDING"
   | "PENDING_PAYMENT"
   | "PAID"
   | "PROCESSING"
   | "READY_TO_SHIP"
   | "SHIPPED"
   | "DELIVERED"
+  | "COMPLETED"
   | "CANCELLED"
   | "EXPIRED"
   | "REFUNDED";

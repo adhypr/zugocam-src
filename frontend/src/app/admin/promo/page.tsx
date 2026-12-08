@@ -1,8 +1,6 @@
 "use client";
 
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
 import {
   AlertCircle,
@@ -14,13 +12,9 @@ import {
   X,
 } from "lucide-react";
 
-import {
-  FormulirPromo,
-} from "../../../components/admin/promo/formulir-promo";
+import { FormulirPromo } from "../../../components/admin/promo/formulir-promo";
 
-import {
-  TabelPromo,
-} from "../../../components/admin/promo/tabel-promo";
+import { TabelPromo } from "../../../components/admin/promo/tabel-promo";
 
 import {
   useBuatPromo,
@@ -41,14 +35,11 @@ const BATAS_PER_HALAMAN = 10;
 export default function AdminPromoPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [status, setStatus] =
-    useState<PromoStatusFilter>("ALL");
+  const [status, setStatus] = useState<PromoStatusFilter>("ALL");
 
-  const [formTerbuka, setFormTerbuka] =
-    useState(false);
+  const [formTerbuka, setFormTerbuka] = useState(false);
 
-  const [promoTerpilih, setPromoTerpilih] =
-    useState<PromoAdmin | null>(null);
+  const [promoTerpilih, setPromoTerpilih] = useState<PromoAdmin | null>(null);
 
   const trimmedSearch = search.trim();
 
@@ -67,17 +58,14 @@ export default function AdminPromoPage() {
 
   const data = daftarPromo.data;
 
-  const sedangMenyimpan =
-    buatPromo.isPending || ubahPromo.isPending;
+  const sedangMenyimpan = buatPromo.isPending || ubahPromo.isPending;
 
   function bukaFormBuat(): void {
     setPromoTerpilih(null);
     setFormTerbuka(true);
   }
 
-  function bukaFormEdit(
-    promo: PromoAdmin,
-  ): void {
+  function bukaFormEdit(promo: PromoAdmin): void {
     setPromoTerpilih(promo);
     setFormTerbuka(true);
   }
@@ -87,9 +75,7 @@ export default function AdminPromoPage() {
     setFormTerbuka(false);
   }
 
-  async function simpanPromo(
-    payload: CreatePromoPayload,
-  ): Promise<void> {
+  async function simpanPromo(payload: CreatePromoPayload): Promise<void> {
     try {
       if (promoTerpilih) {
         await ubahPromo.mutateAsync({
@@ -106,9 +92,7 @@ export default function AdminPromoPage() {
     }
   }
 
-  function konfirmasiNonaktifkan(
-    promo: PromoAdmin,
-  ): void {
+  function konfirmasiNonaktifkan(promo: PromoAdmin): void {
     const disetujui = window.confirm(
       `Nonaktifkan promo "${promo.code}"?\n\nPromo ini tidak dapat digunakan pelanggan setelah dinonaktifkan.`,
     );
@@ -120,53 +104,48 @@ export default function AdminPromoPage() {
     nonaktifkanPromo.mutate(promo.id);
   }
 
-  const totalHalaman = Math.max(
-    1,
-    data?.pagination.totalPages ?? 1,
-  );
+  const totalHalaman = Math.max(1, data?.pagination.totalPages ?? 1);
 
   const totalPromo = data?.pagination.total ?? 0;
 
   return (
     <main className="min-h-screen bg-neutral-50 p-4 dark:bg-neutral-950 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
-        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-amber-600 dark:text-amber-400">
-              <Gift className="h-4 w-4" />
-              Manajemen Promosi
+            <div className="flex items-center gap-2.5">
+              <span className="h-7 w-1.5 bg-[#FFD400]" />
+              <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
+                Promo &amp; Voucher
+              </h1>
             </div>
 
-            <h1 className="mt-2 text-2xl font-black tracking-tight text-neutral-900 dark:text-white sm:text-3xl">
-              Promo & Diskon
-            </h1>
-
-            <p className="mt-2 text-sm text-neutral-500">
-              Kelola kode promo, diskon, periode, dan kuota penggunaan.
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-[#525252] sm:text-sm">
+              <Gift className="h-3.5 w-3.5 text-[#171717]" />
+              <span>
+                Kelola kode promo, diskon persentase, periode aktif, dan kuota
+                penggunaan.
+              </span>
             </p>
           </div>
 
           <button
             type="button"
             onClick={bukaFormBuat}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-neutral-950 shadow-sm transition hover:bg-amber-300"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-none border border-[#171717] bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717] shadow-[3px_3px_0px_0px_#171717] transition hover:bg-[#E5BE00]"
           >
-            <CirclePlus className="h-5 w-5" />
-            Buat Promo
+            <CirclePlus className="h-4 w-4 stroke-[2.5]" />
+            <span>Buat Promo</span>
           </button>
         </header>
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-            <p className="text-sm text-neutral-500">
-              Total Promo
-            </p>
+            <p className="text-sm text-neutral-500">Total Promo</p>
 
             <div className="mt-2 flex items-center justify-between">
               <span className="text-3xl font-black text-neutral-900 dark:text-white">
-                {daftarPromo.isLoading
-                  ? "—"
-                  : totalPromo}
+                {daftarPromo.isLoading ? "—" : totalPromo}
               </span>
 
               <div className="rounded-lg bg-amber-100 p-3 dark:bg-amber-950">
@@ -176,15 +155,11 @@ export default function AdminPromoPage() {
           </div>
 
           <div className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-            <p className="text-sm text-neutral-500">
-              Promo Aktif
-            </p>
+            <p className="text-sm text-neutral-500">Promo Aktif</p>
 
             <div className="mt-2 flex items-center justify-between">
               <span className="text-3xl font-black text-emerald-600">
-                {data?.items.filter(
-                  (promo) => promo.isActive,
-                ).length ?? "—"}
+                {data?.items.filter((promo) => promo.isActive).length ?? "—"}
               </span>
 
               <div className="rounded-lg bg-emerald-100 p-3 dark:bg-emerald-950">
@@ -198,16 +173,13 @@ export default function AdminPromoPage() {
           </div>
 
           <div className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-            <p className="text-sm text-neutral-500">
-              Penggunaan Promo
-            </p>
+            <p className="text-sm text-neutral-500">Penggunaan Promo</p>
 
             <div className="mt-2 flex items-center justify-between">
               <span className="text-3xl font-black text-neutral-900 dark:text-white">
                 {data
                   ? data.items.reduce(
-                      (total, promo) =>
-                        total + promo.usedCount,
+                      (total, promo) => total + promo.usedCount,
                       0,
                     )
                   : "—"}
@@ -229,9 +201,7 @@ export default function AdminPromoPage() {
             <div className="mb-6 flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-                  {promoTerpilih
-                    ? "Edit Promo"
-                    : "Buat Promo Baru"}
+                  {promoTerpilih ? "Edit Promo" : "Buat Promo Baru"}
                 </h2>
 
                 <p className="mt-1 text-sm text-neutral-500">
@@ -291,26 +261,18 @@ export default function AdminPromoPage() {
               <select
                 value={status}
                 onChange={(event) => {
-                  setStatus(
-                    event.target.value as PromoStatusFilter,
-                  );
+                  setStatus(event.target.value as PromoStatusFilter);
 
                   setPage(1);
                 }}
                 aria-label="Filter status promo"
                 className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-700 outline-none focus:border-amber-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300"
               >
-                <option value="ALL">
-                  Semua Status
-                </option>
+                <option value="ALL">Semua Status</option>
 
-                <option value="ACTIVE">
-                  Aktif
-                </option>
+                <option value="ACTIVE">Aktif</option>
 
-                <option value="INACTIVE">
-                  Nonaktif
-                </option>
+                <option value="INACTIVE">Nonaktif</option>
               </select>
             </div>
           </div>
@@ -340,31 +302,23 @@ export default function AdminPromoPage() {
               <TabelPromo
                 promos={data?.items ?? []}
                 isLoading={daftarPromo.isLoading}
-                isDeactivating={
-                  nonaktifkanPromo.isPending
-                }
+                isDeactivating={nonaktifkanPromo.isPending}
                 onEdit={bukaFormEdit}
                 onDeactivate={konfirmasiNonaktifkan}
               />
 
               <div className="mt-5 flex flex-col justify-between gap-3 border-t border-neutral-100 pt-4 dark:border-neutral-800 sm:flex-row sm:items-center">
                 <p className="text-xs text-neutral-500">
-                  Menampilkan {data?.items.length ?? 0}{" "}
-                  dari {totalPromo} promo
+                  Menampilkan {data?.items.length ?? 0} dari {totalPromo} promo
                 </p>
 
                 <div className="flex items-center justify-between gap-3 sm:justify-end">
                   <button
                     type="button"
                     onClick={() =>
-                      setPage((current) =>
-                        Math.max(1, current - 1),
-                      )
+                      setPage((current) => Math.max(1, current - 1))
                     }
-                    disabled={
-                      page <= 1 ||
-                      daftarPromo.isFetching
-                    }
+                    disabled={page <= 1 || daftarPromo.isFetching}
                     className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-3 py-2 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -378,17 +332,9 @@ export default function AdminPromoPage() {
                   <button
                     type="button"
                     onClick={() =>
-                      setPage((current) =>
-                        Math.min(
-                          totalHalaman,
-                          current + 1,
-                        ),
-                      )
+                      setPage((current) => Math.min(totalHalaman, current + 1))
                     }
-                    disabled={
-                      page >= totalHalaman ||
-                      daftarPromo.isFetching
-                    }
+                    disabled={page >= totalHalaman || daftarPromo.isFetching}
                     className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-3 py-2 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
                   >
                     Berikutnya

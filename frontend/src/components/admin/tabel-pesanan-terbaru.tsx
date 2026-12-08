@@ -1,36 +1,27 @@
 "use client";
 
 import Link from "next/link";
-
-import {
-  ArrowRight,
-  ClipboardList,
-} from "lucide-react";
+import { ArrowRight, ClipboardList } from "lucide-react";
 
 import type {
   PesananTerbaru,
   StatusPesanan,
 } from "@/features/dashboard/dashboard.types";
 
-// Properti tabel pesanan terbaru.
 interface TabelPesananTerbaruProps {
   readonly data: readonly PesananTerbaru[];
 }
 
-// Label status pesanan.
-function labelStatus(
-  status: StatusPesanan,
-): string {
-  const label: Record<
-    StatusPesanan,
-    string
-  > = {
-    PENDING_PAYMENT: "Menunggu pembayaran",
+function labelStatus(status: StatusPesanan): string {
+  const label: Record<StatusPesanan, string> = {
+    PENDING: "Menunggu",
+    PENDING_PAYMENT: "Menunggu Bayar",
     PAID: "Dibayar",
     PROCESSING: "Diproses",
-    READY_TO_SHIP: "Siap dikirim",
+    READY_TO_SHIP: "Siap Dikirim",
     SHIPPED: "Dikirim",
-    DELIVERED: "Selesai",
+    DELIVERED: "Terkirim",
+    COMPLETED: "Selesai",
     CANCELLED: "Dibatalkan",
     EXPIRED: "Kedaluwarsa",
     REFUNDED: "Dikembalikan",
@@ -39,22 +30,21 @@ function labelStatus(
   return label[status];
 }
 
-// Warna badge berdasarkan status.
-function warnaStatus(
-  status: StatusPesanan,
-): string {
+function warnaStatus(status: StatusPesanan): string {
   switch (status) {
     case "PAID":
     case "DELIVERED":
-      return "bg-green-100 text-green-800";
+    case "COMPLETED":
+      return "bg-emerald-100 text-emerald-800";
 
     case "PROCESSING":
     case "READY_TO_SHIP":
-      return "bg-blue-100 text-blue-800";
+      return "bg-[#FFD400] text-[#171717]";
 
     case "SHIPPED":
       return "bg-sky-100 text-sky-800";
 
+    case "PENDING":
     case "PENDING_PAYMENT":
       return "bg-amber-100 text-amber-800";
 
@@ -70,10 +60,7 @@ function warnaStatus(
   }
 }
 
-// Format uang.
-function formatRupiah(
-  nilai: string,
-): string {
+function formatRupiah(nilai: string): string {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
@@ -81,120 +68,73 @@ function formatRupiah(
   }).format(Number(nilai));
 }
 
-// Format tanggal pesanan.
-function formatTanggal(
-  tanggal: string,
-): string {
-  const nilaiTanggal = new Date(tanggal);
-
-  if (Number.isNaN(nilaiTanggal.getTime())) {
-    return "Tidak tersedia";
-  }
-
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(nilaiTanggal);
-}
-
-// Tabel daftar pesanan terbaru.
-export function TabelPesananTerbaru({
-  data,
-}: TabelPesananTerbaruProps) {
+export function TabelPesananTerbaru({ data }: TabelPesananTerbaruProps) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 px-5 py-5">
-        <div>
-          <h2 className="text-base font-extrabold text-neutral-950">
-            Pesanan terbaru
+    <section className="overflow-hidden rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4">
+        <div className="flex items-center gap-2">
+          <span className="h-5 w-1.5 bg-[#FFD400]" />
+          <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
+            Pesanan Terbaru
           </h2>
-
-          <p className="mt-1 text-xs text-neutral-500">
-            Aktivitas transaksi terkini.
-          </p>
         </div>
 
         <Link
           href="/admin/pesanan"
-          className="inline-flex items-center gap-2 text-xs font-bold text-neutral-600 transition hover:text-yellow-800"
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#171717] hover:underline"
         >
-          Lihat semua
-          <ArrowRight className="size-4" />
+          <span>Lihat Semua Pesanan</span>
+          <ArrowRight className="size-3.5" />
         </Link>
       </div>
 
       {data.length === 0 ? (
-        <div className="px-5 py-14 text-center">
+        <div className="px-5 py-12 text-center">
           <ClipboardList className="mx-auto size-8 text-neutral-300" />
-
-          <p className="mt-3 text-sm font-bold text-neutral-800">
-            Belum ada pesanan
+          <p className="mt-3 text-xs font-black uppercase text-[#171717]">
+            Belum Ada Pesanan
           </p>
-
-          <p className="mt-1 text-xs text-neutral-400">
+          <p className="mt-1 text-xs text-[#737373]">
             Pesanan yang masuk akan ditampilkan di sini.
           </p>
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-180 border-collapse text-left">
+          <table className="w-full min-w-[460px] border-collapse text-left text-xs">
             <thead>
-              <tr className="bg-neutral-50 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                <th className="px-5 py-3">
-                  Nomor pesanan
-                </th>
-
-                <th className="px-5 py-3">
-                  Pelanggan
-                </th>
-
-                <th className="px-5 py-3">
-                  Tanggal
-                </th>
-
-                <th className="px-5 py-3">
-                  Total
-                </th>
-
-                <th className="px-5 py-3">
-                  Status
-                </th>
+              <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-[10px] font-black uppercase tracking-wider text-[#525252]">
+                <th className="px-5 py-3">No. Pesanan</th>
+                <th className="px-4 py-3">Pelanggan</th>
+                <th className="px-4 py-3">Total</th>
+                <th className="px-5 py-3 text-right">Status</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-[#E5E7EB]">
               {data.map((item) => (
-                <tr
-                  key={item.id}
-                  className="transition hover:bg-neutral-50"
-                >
-                  <td className="px-5 py-4">
+                <tr key={item.id} className="transition hover:bg-[#FAFAFA]">
+                  <td className="px-5 py-3">
                     <Link
-                      href="/admin/pesanan"
-                      className="text-xs font-bold text-neutral-900 transition hover:text-yellow-800"
+                      href={`/admin/pesanan?search=${encodeURIComponent(item.orderNumber)}`}
+                      className="font-mono font-black text-[#171717] underline decoration-[#FFD400] decoration-2 underline-offset-2"
                     >
-                      {item.orderNumber}
+                      #{item.orderNumber}
                     </Link>
                   </td>
 
-                  <td className="px-5 py-4">
-                    <p className="max-w-44 truncate text-xs font-semibold text-neutral-800">
+                  <td className="px-4 py-3">
+                    <p className="max-w-40 truncate font-semibold text-[#404040]">
                       {item.customerName}
                     </p>
                   </td>
 
-                  <td className="px-5 py-4 text-xs text-neutral-500">
-                    {formatTanggal(item.createdAt)}
-                  </td>
-
-                  <td className="px-5 py-4 text-xs font-bold tabular-nums text-neutral-900">
+                  <td className="px-4 py-3 font-black tabular-nums text-[#171717]">
                     {formatRupiah(item.grandTotal)}
                   </td>
 
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-3 text-right">
                     <span
-                      className={`inline-flex whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-bold ${warnaStatus(item.status)}`}
+                      className={`inline-flex whitespace-nowrap px-2.5 py-1 text-[10px] font-black uppercase ${warnaStatus(item.status)}`}
                     >
                       {labelStatus(item.status)}
                     </span>

@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import {
   AlertCircle,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -11,10 +12,12 @@ import {
   RefreshCw,
   Search,
   Shield,
+  ShieldCheck,
   User,
   Users,
 } from "lucide-react";
 
+import { KartuStatistik } from "@/components/admin/kartu-statistik";
 import { ModalDetailPengguna } from "@/components/admin/pengguna/modal-detail-pengguna";
 import {
   useDaftarPenggunaAdmin,
@@ -75,22 +78,62 @@ export default function AdminPenggunaPage() {
     pagination.totalItems,
   );
 
+  const jumlahPelanggan = items.filter(
+    (item) => item.role === "CUSTOMER",
+  ).length;
+  const jumlahAdmin = items.filter(
+    (item) => item.role === "ADMIN" || item.role === "SUPER_ADMIN",
+  ).length;
+  const jumlahAktif = items.filter((item) => item.isActive).length;
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Header Halaman */}
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#9A7D00]">
-          ACCESS &amp; MEMBERS · /API/V1/ADMIN/USERS
+        <div className="flex items-center gap-2.5">
+          <span className="h-7 w-1.5 bg-[#FFD400]" />
+          <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
+            Kelola Pelanggan
+          </h1>
+        </div>
+        <p className="mt-1 text-xs text-[#525252] sm:text-sm">
+          Kelola data akun pelanggan, hak akses role, dan status keaktifan
+          pengguna ZUGOCAM.
         </p>
-        <h1 className="mt-1 text-2xl font-black tracking-tight text-[#171717]">
-          Kelola Pengguna &amp; Member
-        </h1>
+      </div>
+
+      {/* 4 Kartu Statistik Pelanggan */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KartuStatistik
+          title="Total Pengguna"
+          value={pagination.totalItems.toLocaleString("id-ID")}
+          description="Total akun terdaftar di sistem"
+          icon={Users}
+        />
+        <KartuStatistik
+          title="Pelanggan (Halaman Ini)"
+          value={jumlahPelanggan.toLocaleString("id-ID")}
+          description="Akun pembeli terverifikasi"
+          icon={User}
+        />
+        <KartuStatistik
+          title="Admin (Halaman Ini)"
+          value={jumlahAdmin.toLocaleString("id-ID")}
+          description="Pengelola back-office toko"
+          icon={ShieldCheck}
+        />
+        <KartuStatistik
+          title="Status Aktif"
+          value={jumlahAktif.toLocaleString("id-ID")}
+          description="Akun aktif pada halaman ini"
+          icon={CheckCircle2}
+        />
       </div>
 
       {/* Bar Pencarian & Filter */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-gray-200/80 bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-none border border-[#171717] bg-white p-4 shadow-[4px_4px_0px_0px_#171717] sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
           <input
             type="text"
             value={search}
@@ -99,7 +142,7 @@ export default function AdminPenggunaPage() {
               setPage(1);
             }}
             placeholder="Cari nama, email, atau nomor telepon..."
-            className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 text-sm text-[#171717] placeholder:text-gray-400 focus:border-[#FFD400] focus:outline-none"
+            className="h-10 w-full rounded-none border border-[#171717] bg-[#F9FAFB] pl-9 pr-4 text-xs font-medium text-[#171717] placeholder:text-[#9CA3AF] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -111,9 +154,9 @@ export default function AdminPenggunaPage() {
               setRole(event.target.value as "ALL" | "ADMIN" | "CUSTOMER");
               setPage(1);
             }}
-            className="h-10 rounded-xl border border-gray-200 bg-white px-3.5 text-xs font-semibold text-[#171717] focus:border-[#FFD400] focus:outline-none"
+            className="h-10 rounded-none border border-[#171717] bg-white px-3 text-xs font-bold text-[#171717] focus:outline-none"
           >
-            <option value="ALL">Semua Role</option>
+            <option value="ALL">Role: Semua Role</option>
             <option value="ADMIN">ADMIN</option>
             <option value="CUSTOMER">CUSTOMER</option>
           </select>
@@ -125,9 +168,9 @@ export default function AdminPenggunaPage() {
               setStatus(event.target.value as "ALL" | "ACTIVE" | "INACTIVE");
               setPage(1);
             }}
-            className="h-10 rounded-xl border border-gray-200 bg-white px-3.5 text-xs font-semibold text-[#171717] focus:border-[#FFD400] focus:outline-none"
+            className="h-10 rounded-none border border-[#171717] bg-white px-3 text-xs font-bold text-[#171717] focus:outline-none"
           >
-            <option value="ALL">Semua Status</option>
+            <option value="ALL">Status: Semua Status</option>
             <option value="ACTIVE">ACTIVE</option>
             <option value="INACTIVE">NONAKTIF</option>
           </select>
@@ -157,11 +200,11 @@ export default function AdminPenggunaPage() {
       )}
 
       {/* Tabel Pengguna */}
-      <div className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-2xs">
+      <div className="overflow-hidden rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717]">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[780px] text-left">
+          <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+              <tr className="border-b border-[#171717] bg-[#F4F5F7] text-[10px] font-black uppercase tracking-wider text-[#525252]">
                 <th className="px-5 py-3.5">Pengguna</th>
                 <th className="px-4 py-3.5">Telepon</th>
                 <th className="px-4 py-3.5">Role</th>

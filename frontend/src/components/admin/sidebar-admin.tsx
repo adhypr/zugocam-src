@@ -1,159 +1,200 @@
 "use client";
 
 import Link from "next/link";
-
+import { usePathname } from "next/navigation";
 import {
-  usePathname,
-} from "next/navigation";
-
-import {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  Newspaper,
-  Store,
-  Camera,
-  Users,
-  Settings,
   ChevronRight,
+  FolderTree,
+  LayoutDashboard,
+  Newspaper,
+  Package,
+  Settings,
+  ShoppingCart,
+  Store,
+  Tag,
+  Users,
 } from "lucide-react";
 
-// Navigasi utama administrator.
-const NAVIGASI_ADMIN = [
+interface SidebarAdminProps {
+  readonly terbukaMobile?: boolean;
+  readonly onTutupMobile?: () => void;
+}
+
+const MENU_UTAMA = [
   {
     label: "Dashboard",
     href: "/admin",
     icon: LayoutDashboard,
+    exact: true,
   },
   {
     label: "Produk",
     href: "/admin/produk",
     icon: Package,
+    exact: false,
   },
   {
     label: "Pesanan",
     href: "/admin/pesanan",
     icon: ShoppingCart,
+    exact: false,
   },
   {
     label: "Artikel",
     href: "/admin/artikel",
     icon: Newspaper,
+    exact: false,
   },
   {
     label: "Pelanggan",
     href: "/admin/pengguna",
     icon: Users,
+    exact: false,
   },
 ] as const;
 
-// Sidebar admin.
-export function SidebarAdmin() {
+const MENU_KATALOG_PROMO = [
+  {
+    label: "Kategori",
+    href: "/admin/kategori",
+    icon: FolderTree,
+    exact: false,
+  },
+  {
+    label: "Promo & Voucher",
+    href: "/admin/promo",
+    icon: Tag,
+    exact: false,
+  },
+] as const;
+
+function KontenNavigasi({
+  pathname,
+  onNavigate,
+}: {
+  readonly pathname: string;
+  readonly onNavigate?: () => void;
+}) {
+  function renderItem(item: {
+    readonly label: string;
+    readonly href: string;
+    readonly icon: typeof LayoutDashboard;
+    readonly exact: boolean;
+  }) {
+    const Icon = item.icon;
+    const aktif = item.exact
+      ? pathname === item.href
+      : pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        {...(onNavigate ? { onClick: onNavigate } : {})}
+        aria-current={aktif ? "page" : undefined}
+        className={`group flex h-10 items-center gap-3 rounded-none border px-3 text-xs transition ${
+          aktif
+            ? "border-[#171717] bg-[#FFD400] font-black text-[#171717] shadow-[2px_2px_0px_0px_#171717]"
+            : "border-transparent font-semibold text-[#525252] hover:border-[#E5E7EB] hover:bg-[#F9FAFB] hover:text-[#171717]"
+        }`}
+      >
+        <Icon
+          className={`size-4 shrink-0 ${
+            aktif
+              ? "text-[#171717]"
+              : "text-[#737373] group-hover:text-[#171717]"
+          }`}
+        />
+        <span className="flex-1 truncate">{item.label}</span>
+        {aktif ? <ChevronRight className="size-3.5 text-[#171717]" /> : null}
+      </Link>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col justify-between bg-white">
+      <nav aria-label="Navigasi Admin" className="space-y-6 p-4">
+        <div className="space-y-1">
+          <p className="mb-2 px-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#9CA3AF]">
+            Menu Utama
+          </p>
+          {MENU_UTAMA.map(renderItem)}
+        </div>
+
+        <div className="space-y-1 border-t border-[#E5E7EB] pt-4">
+          <p className="mb-2 px-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#9CA3AF]">
+            Katalog &amp; Promo
+          </p>
+          {MENU_KATALOG_PROMO.map(renderItem)}
+        </div>
+
+        <div className="space-y-1 border-t border-[#E5E7EB] pt-4">
+          <p className="mb-2 px-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#9CA3AF]">
+            Sistem
+          </p>
+          {renderItem({
+            label: "Pengaturan",
+            href: "/admin/pengaturan",
+            icon: Settings,
+            exact: false,
+          })}
+          <Link
+            href="/"
+            {...(onNavigate ? { onClick: onNavigate } : {})}
+            className="flex h-10 items-center gap-3 rounded-none border border-transparent px-3 text-xs font-semibold text-[#525252] transition hover:border-[#E5E7EB] hover:bg-[#F9FAFB] hover:text-[#171717]"
+          >
+            <Store className="size-4 shrink-0 text-[#737373]" />
+            <span>Kembali ke Toko</span>
+          </Link>
+        </div>
+      </nav>
+
+      <div className="border-t border-[#E5E7EB] p-4">
+        <div className="rounded-none border border-[#171717] bg-[#F9FAFB] p-3">
+          <p className="text-[10px] font-black uppercase tracking-wider text-[#9A7D00]">
+            ZUGOCAM BACK-OFFICE
+          </p>
+          <p className="mt-1 text-xs font-bold text-[#171717]">
+            Operasional Toko
+          </p>
+          <p className="mt-0.5 text-[10px] text-[#737373]">
+            Terhubung API v1 real-time
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function SidebarAdmin({
+  terbukaMobile = false,
+  onTutupMobile,
+}: SidebarAdminProps) {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-neutral-200 bg-white lg:flex">
-      {/* Identitas brand. */}
-      <div className="flex h-20 items-center gap-3 border-b border-neutral-100 px-6">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-yellow-400 text-neutral-950">
-          <Camera className="size-5" />
+    <>
+      {/* Sidebar Desktop */}
+      <aside className="hidden w-60 shrink-0 border-r border-[#E5E7EB] bg-white lg:block">
+        <div className="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto">
+          <KontenNavigasi pathname={pathname} />
         </div>
+      </aside>
 
-        <div>
-          <p className="text-lg font-black tracking-tight text-neutral-950">
-            ZUGOCAM
-          </p>
-
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-neutral-400">
-            Administration
-          </p>
-        </div>
-      </div>
-
-      {/* Navigasi. */}
-      <nav className="flex-1 space-y-1 overflow-y-auto px-4 py-6">
-        <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-400">
-          Workspace
-        </p>
-
-        {NAVIGASI_ADMIN.map((item) => {
-          const Icon = item.icon;
-
-          const aktif =
-            item.href === "/admin"
-              ? pathname === "/admin"
-              : pathname === item.href ||
-                pathname.startsWith(`${item.href}/`);
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={aktif ? "page" : undefined}
-              className={`group flex h-11 items-center gap-3 rounded-xl px-3 text-xs font-semibold transition ${
-                aktif
-                  ? "bg-yellow-100 text-neutral-950"
-                  : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950"
-              }`}
-            >
-              <Icon
-                className={`size-4 ${
-                  aktif
-                    ? "text-yellow-800"
-                    : "text-neutral-400 group-hover:text-neutral-700"
-                }`}
-              />
-
-              <span className="flex-1">
-                {item.label}
-              </span>
-
-              {aktif && (
-                <ChevronRight className="size-4 text-yellow-800" />
-              )}
-            </Link>
-          );
-        })}
-
-        <div className="my-6 border-t border-neutral-100" />
-
-        <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-400">
-          Pengaturan
-        </p>
-
-        <Link
-          href="/"
-          className="flex h-11 items-center gap-3 rounded-xl px-3 text-xs font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-950"
+      {/* Drawer Mobile */}
+      {terbukaMobile && onTutupMobile ? (
+        <div
+          className="fixed inset-0 z-50 flex bg-black/60 lg:hidden"
+          onClick={onTutupMobile}
         >
-          <Store className="size-4 text-neutral-400" />
-          Lihat toko
-        </Link>
-
-        <Link
-          href="/admin/pengaturan"
-          className="flex h-11 items-center gap-3 rounded-xl px-3 text-xs font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-950"
-        >
-          <Settings className="size-4 text-neutral-400" />
-          Pengaturan
-        </Link>
-      </nav>
-
-      {/* Identitas footer. */}
-      <div className="border-t border-neutral-100 p-4">
-        <div className="rounded-xl bg-neutral-50 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-            Zugocam Admin
-          </p>
-
-          <p className="mt-1 text-xs font-semibold text-neutral-800">
-            Management workspace
-          </p>
-
-          <p className="mt-1 text-[10px] text-neutral-400">
-            Dashboard operasional toko
-          </p>
+          <aside
+            className="h-full w-64 overflow-y-auto border-r-2 border-[#171717] bg-white"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <KontenNavigasi pathname={pathname} onNavigate={onTutupMobile} />
+          </aside>
         </div>
-      </div>
-    </aside>
+      ) : null}
+    </>
   );
 }

@@ -1,29 +1,32 @@
-import type {
-  ReactNode,
-} from "react";
+"use client";
 
-import { SidebarAdmin } from "@/components/admin/sidebar-admin";
+import { useState, type ReactNode } from "react";
 
 import { HeaderAdmin } from "@/components/admin/header-admin";
+import { SidebarAdmin } from "@/components/admin/sidebar-admin";
 
-// Properti layout admin.
 interface AdminLayoutProps {
   readonly children: ReactNode;
 }
 
-// Layout bersama seluruh halaman admin.
-export default function AdminLayout({
-  children,
-}: AdminLayoutProps) {
+export default function AdminLayout({ children }: AdminLayoutProps) {
+  const [menuMobileTerbuka, setMenuMobileTerbuka] = useState(false);
+
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <SidebarAdmin />
+    <div className="min-h-screen bg-[#F7F8FA] text-[#171717]">
+      <HeaderAdmin
+        menuTerbuka={menuMobileTerbuka}
+        onToggleMenu={() => setMenuMobileTerbuka((prev) => !prev)}
+      />
 
-      <div className="min-h-screen lg:pl-64">
-        <HeaderAdmin />
+      <div className="flex min-h-[calc(100vh-4rem)]">
+        <SidebarAdmin
+          terbukaMobile={menuMobileTerbuka}
+          onTutupMobile={() => setMenuMobileTerbuka(false)}
+        />
 
-        <main className="mx-auto w-full max-w-[1600px] px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-10">
-          {children}
+        <main className="min-w-0 flex-1 px-4 py-6 pb-20 sm:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
         </main>
       </div>
     </div>
