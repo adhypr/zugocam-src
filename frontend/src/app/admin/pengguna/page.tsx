@@ -19,6 +19,7 @@ import {
 
 import { KartuStatistik } from "@/components/admin/kartu-statistik";
 import { ModalDetailPengguna } from "@/components/admin/pengguna/modal-detail-pengguna";
+import { ApiError } from "@/lib/api-client";
 import {
   useDaftarPenggunaAdmin,
   useProfilPengguna,
@@ -183,9 +184,12 @@ export default function AdminPenggunaPage() {
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>
-              {penggunaQuery.error instanceof Error
-                ? penggunaQuery.error.message
-                : "Gagal memuat daftar pengguna."}
+              {penggunaQuery.error instanceof ApiError &&
+              penggunaQuery.error.status === 404
+                ? "Endpoint /api/v1/admin/users belum tersedia di server backend (404). Hubungi tim backend untuk mengaktifkan modul kelola pengguna."
+                : penggunaQuery.error instanceof Error
+                  ? penggunaQuery.error.message
+                  : "Gagal memuat daftar pengguna."}
             </span>
           </div>
           <button

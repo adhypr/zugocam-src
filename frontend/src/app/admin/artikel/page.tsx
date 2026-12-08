@@ -26,6 +26,7 @@ import {
   useHapusArtikelAdmin,
   useUbahArtikelAdmin,
 } from "@/features/artikel/artikel.hooks";
+import { ApiError } from "@/lib/api-client";
 import type {
   ArtikelAdmin,
   ArtikelAdminInput,
@@ -221,9 +222,11 @@ export default function AdminArtikelPage() {
           <div className="flex items-center gap-2">
             <AlertCircle className="size-4 shrink-0" />
             <span>
-              {error instanceof Error
-                ? error.message
-                : "Gagal memuat daftar artikel admin. Pastikan backend aktif dan akun memiliki role ADMIN."}
+              {error instanceof ApiError && error.status === 404
+                ? "Endpoint /api/v1/admin/articles belum tersedia di server backend (404). Hubungi tim backend untuk mengaktifkan modul admin artikel."
+                : error instanceof Error
+                  ? error.message
+                  : "Gagal memuat daftar artikel admin. Pastikan backend aktif dan akun memiliki role ADMIN."}
             </span>
           </div>
 

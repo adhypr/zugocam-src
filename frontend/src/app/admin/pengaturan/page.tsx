@@ -15,6 +15,7 @@ import { TabAkunAdmin } from "@/components/admin/pengaturan/tab-akun-admin";
 import { TabPengaturanToko } from "@/components/admin/pengaturan/tab-pengaturan-toko";
 import { TabSistemModul } from "@/components/admin/pengaturan/tab-sistem-modul";
 import { usePengaturanAdmin } from "@/features/pengaturan/pengaturan.hooks";
+import { ApiError } from "@/lib/api-client";
 
 type TabAktif = "toko" | "akun" | "sistem";
 
@@ -88,9 +89,12 @@ export default function AdminPengaturanPage() {
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>
-              {pengaturanQuery.error instanceof Error
-                ? pengaturanQuery.error.message
-                : "Gagal memuat data pengaturan dari server."}
+              {pengaturanQuery.error instanceof ApiError &&
+              pengaturanQuery.error.status === 404
+                ? 'Endpoint /api/v1/admin/settings belum tersedia di server backend (404). Tab "Pengguna & Keamanan" tetap dapat digunakan.'
+                : pengaturanQuery.error instanceof Error
+                  ? pengaturanQuery.error.message
+                  : "Gagal memuat data pengaturan dari server."}
             </span>
           </div>
           <button

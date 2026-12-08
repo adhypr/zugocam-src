@@ -239,6 +239,11 @@ function KontenAdminProduk() {
             <p className="text-sm font-black uppercase text-red-600">
               Gagal memuat data produk.
             </p>
+            <p className="mt-1 text-xs text-[#525252]">
+              {produkQuery.error instanceof Error
+                ? produkQuery.error.message
+                : "Periksa koneksi backend dan sesi admin."}
+            </p>
             <button
               type="button"
               onClick={() => void produkQuery.refetch()}
@@ -298,7 +303,7 @@ function KontenAdminProduk() {
                         </div>
                         <div className="min-w-0">
                           <Link
-                            href={`/admin/produk/${encodeURIComponent(item.id)}`}
+                            href={`/admin/produk/${encodeURIComponent(item.id)}/edit`}
                             className="line-clamp-1 font-black text-[#171717] hover:underline"
                           >
                             {item.name}
@@ -351,8 +356,9 @@ function KontenAdminProduk() {
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1.5">
                         <Link
-                          href={`/admin/produk/${encodeURIComponent(item.id)}`}
-                          title="Lihat detail"
+                          href={`/produk/${encodeURIComponent(item.slug)}`}
+                          target="_blank"
+                          title="Lihat di halaman toko"
                           className="flex size-8 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#525252] transition hover:border-[#171717] hover:text-[#171717]"
                         >
                           <Eye className="size-3.5" />

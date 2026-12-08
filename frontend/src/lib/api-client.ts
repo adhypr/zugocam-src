@@ -3,11 +3,14 @@ const API_URL = (
 ).replace(/\/+$/, "");
 
 interface ApiErrorResponse {
-  error?: {
-    code?: string;
-    message?: string;
-    details?: unknown;
-  };
+  message?: string;
+  error?:
+    | string
+    | {
+        code?: string;
+        message?: string;
+        details?: unknown;
+      };
 }
 
 export class ApiError extends Error {
@@ -81,12 +84,18 @@ export async function apiRequest<T>(
 
   if (!response.ok) {
     const payload = result as ApiErrorResponse;
+    const nestedError =
+      typeof payload?.error === "object" && payload.error !== null
+        ? payload.error
+        : undefined;
 
     throw new ApiError(
-      payload?.error?.message ?? "Terjadi kesalahan saat menghubungi server.",
+      nestedError?.message ??
+        payload?.message ??
+        "Terjadi kesalahan saat menghubungi server.",
       response.status,
-      payload?.error?.code,
-      payload?.error?.details,
+      nestedError?.code,
+      nestedError?.details,
     );
   }
 
