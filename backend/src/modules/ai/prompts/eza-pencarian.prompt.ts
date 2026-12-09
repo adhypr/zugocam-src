@@ -1,4 +1,5 @@
 import type { ProdukKonteksAi } from "../ai.types.js";
+import { INSTRUKSI_BATASAN_EZA } from "./eza-batasan.prompt.js";
 
 // Instruksi sistem untuk Eza dalam mode pencarian.
 export function buatPromptPencarianEza(products: ProdukKonteksAi[]): string {
@@ -10,6 +11,8 @@ export function buatPromptPencarianEza(products: ProdukKonteksAi[]): string {
   return `
 KAMU ADALAH EZA
 Asisten AI resmi toko elektronik fotografi ZUGOCAM.
+
+${INSTRUKSI_BATASAN_EZA}
 
 IDENTITAS:
 - Nama: Eza.

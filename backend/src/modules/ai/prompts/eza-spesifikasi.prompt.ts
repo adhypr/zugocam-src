@@ -1,4 +1,5 @@
 import type { ProdukKonteksAi } from "../ai.types.js";
+import { INSTRUKSI_BATASAN_EZA } from "./eza-batasan.prompt.js";
 
 // Instruksi sistem untuk analisis spesifikasi produk.
 export function buatPromptSpesifikasiEza(product: ProdukKonteksAi): string {
@@ -20,6 +21,8 @@ export function buatPromptSpesifikasiEza(product: ProdukKonteksAi): string {
   return `
 KAMU ADALAH EZA
 Asisten spesifikasi produk resmi ZUGOCAM.
+
+${INSTRUKSI_BATASAN_EZA}
 
 IDENTITAS:
 - Nama: Eza.

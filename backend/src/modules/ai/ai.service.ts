@@ -13,20 +13,32 @@ import { KonteksProdukService } from "./konteks-produk.service.js";
 import { buatPromptPencarianEza } from "./prompts/eza-pencarian.prompt.js";
 
 import { buatPromptSpesifikasiEza } from "./prompts/eza-spesifikasi.prompt.js";
+import {
+  JAWABAN_BATAS_TOPIK,
+  memintaKodeProgram,
+  mengandungKodeProgram,
+} from "./ai-guardrails.js";
 
 const BATAS_RIWAYAT = 10;
 const BATAS_TOKEN_KELUARAN = 900;
 
 // Mengubah riwayat percakapan ke format Gemini.
 function buatRiwayatGemini(input: AiChatInput): Content[] {
-  return input.history.slice(-BATAS_RIWAYAT).map((pesan): Content => ({
-    role: pesan.role === "assistant" ? "model" : "user",
-    parts: [
-      {
-        text: pesan.content.trim(),
-      },
-    ],
-  }));
+  return input.history
+    .slice(-BATAS_RIWAYAT)
+    .filter(
+      (pesan) =>
+        !memintaKodeProgram(pesan.content) &&
+        !mengandungKodeProgram(pesan.content),
+    )
+    .map((pesan): Content => ({
+      role: pesan.role === "assistant" ? "model" : "user",
+      parts: [
+        {
+          text: pesan.content.trim(),
+        },
+      ],
+    }));
 }
 
 // Menentukan konteks produk berdasarkan mode Eza.
@@ -70,6 +82,15 @@ export class AiService {
 
   // Memproses percakapan sesuai mode yang dipilih.
   async chat(input: AiChatInput): Promise<HasilChatAi> {
+    // Tolak permintaan kode eksplisit, termasuk pesan campuran, tanpa biaya API.
+    if (memintaKodeProgram(input.message)) {
+      return {
+        mode: input.mode,
+        answer: JAWABAN_BATAS_TOPIK,
+        products: [],
+      };
+    }
+
     // Memeriksa konfigurasi Gemini.
     const client = getGeminiClient();
 
@@ -107,6 +128,15 @@ export class AiService {
           502,
           "AI_EMPTY_RESPONSE",
         );
+      }
+
+      // Jangan teruskan kode meskipun model melanggar batas topik.
+      if (mengandungKodeProgram(answer)) {
+        return {
+          mode: input.mode,
+          answer: JAWABAN_BATAS_TOPIK,
+          products: [],
+        };
       }
 
       return {
