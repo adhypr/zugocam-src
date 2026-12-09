@@ -75,6 +75,27 @@ export function buildApp() {
   // Mengaktifkan layanan penyimpanan file.
   app.register(storagePlugin);
 
+  // Menyajikan file statis hasil unggahan agar dapat diakses lintas origin.
+  app.get<{ Params: { "*": string } }>("/uploads/*", async (request, reply) => {
+    const key = request.params["*"];
+    const stored = await app.storage.read(key);
+
+    if (!stored) {
+      return reply.code(404).send({
+        success: false,
+        message: "File tidak ditemukan.",
+        requestId: request.id,
+      });
+    }
+
+    reply.header("Content-Type", stored.mimeType);
+    reply.header("Content-Length", String(stored.size));
+    reply.header("Cache-Control", "public, max-age=31536000, immutable");
+    reply.header("Cross-Origin-Resource-Policy", "cross-origin");
+
+    return reply.code(200).send(stored.stream);
+  });
+
   // Mendaftarkan seluruh endpoint API.
   app.register(routes, {
     prefix: "/api/v1",

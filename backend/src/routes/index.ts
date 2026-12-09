@@ -44,6 +44,7 @@ import dashboardRoutes from "../modules/dashboard/dashboard.routes.js";
 import artikelRoutes from "../modules/artikel/artikel.routes.js";
 import { artikelAdminRoutesPlugin } from "../modules/artikel/artikel.admin.routes.js";
 import { pengaturanAdminRoutesPlugin } from "../modules/pengaturan/pengaturan.routes.js";
+import { uploadAdminRoutesPlugin } from "../modules/upload/upload.admin.routes.js";
 
 import faqRoutes from "../modules/faq/faq.routes.js";
 import { faqAdminRoutesPlugin } from "../modules/faq/faq.admin.routes.js";
@@ -561,6 +562,11 @@ const routes: FastifyPluginCallback = (fastify, _options, done) => {
   // 27. Modul pengaturan administrator.
   fastify.register(pengaturanAdminRoutesPlugin, {
     prefix: "/admin/settings",
+  });
+
+  // 28. Modul upload administrator.
+  fastify.register(uploadAdminRoutesPlugin, {
+    prefix: "/admin/uploads",
   });
 
   // Webhook pengiriman Biteship.
