@@ -26,9 +26,12 @@ fs.writeFileSync(
       rootDir: path.join(root, "src/i18n"),
       outDir: path.join(temporary, "build"),
     },
-    include: ["translate.ts", "language.store.ts", "text.tsx"].map((file) =>
-      path.join(root, "src/i18n", file),
-    ),
+    include: [
+      "translate.ts",
+      "language.store.ts",
+      "text.tsx",
+      "error-messages.ts",
+    ].map((file) => path.join(root, "src/i18n", file)),
   }),
 );
 const compilation = spawnSync(
@@ -48,6 +51,9 @@ const {
   pulihkanBahasaTersimpan,
 } = require(path.join(temporary, "build/language.store.js"));
 const { T } = require(path.join(temporary, "build/text.js"));
+const { lokalkanPesanErrorApi } = require(
+  path.join(temporary, "build/error-messages.js"),
+);
 const originalStorage = Object.getOwnPropertyDescriptor(
   globalThis,
   "localStorage",
@@ -179,4 +185,64 @@ test("FAQ frontend dapat ditemukan menggunakan kata kunci bahasa Inggris", () =>
       .toLowerCase()
       .includes("warranty"),
   );
+});
+
+test("pesan error API diterjemahkan sesuai bahasa aktif kecuali pada rute admin", () => {
+  useBahasaStore.getState().setBahasa("id");
+  assert.equal(
+    lokalkanPesanErrorApi({
+      message: "Email atau password tidak valid.",
+      status: 401,
+      code: "INVALID_CREDENTIALS",
+    }),
+    "Email atau password tidak valid.",
+  );
+
+  useBahasaStore.getState().setBahasa("en");
+  assert.equal(
+    lokalkanPesanErrorApi({
+      message: "Email atau password tidak valid.",
+      status: 401,
+      code: "INVALID_CREDENTIALS",
+    }),
+    "Invalid email or password.",
+  );
+
+  assert.equal(
+    lokalkanPesanErrorApi({
+      message: "Stok Sony A7 IV tidak mencukupi.",
+      status: 409,
+      code: "CHECKOUT_INSUFFICIENT_STOCK",
+    }),
+    "Insufficient stock for Sony A7 IV.",
+  );
+
+  assert.equal(
+    lokalkanPesanErrorApi({
+      message: "Kode internal tak dikenal dari server",
+      status: 429,
+      code: "UNKNOWN_CUSTOM_CODE",
+    }),
+    "Too many requests. Please wait a moment and try again.",
+  );
+
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  try {
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: { location: { pathname: "/admin/pesanan" } },
+    });
+    assert.equal(
+      lokalkanPesanErrorApi({
+        message: "Pesanan tidak ditemukan.",
+        status: 404,
+        code: "ORDER_NOT_FOUND",
+      }),
+      "Pesanan tidak ditemukan.",
+    );
+  } finally {
+    if (originalWindow)
+      Object.defineProperty(globalThis, "window", originalWindow);
+    else delete globalThis.window;
+  }
 });

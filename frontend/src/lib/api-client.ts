@@ -1,3 +1,5 @@
+import { lokalkanPesanErrorApi } from "@/i18n/error-messages";
+
 const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1"
 ).replace(/\/+$/, "");
@@ -89,10 +91,15 @@ export async function apiRequest<T>(
         ? payload.error
         : undefined;
 
+    const rawMessage = nestedError?.message ?? payload?.message;
+    const localizedMessage = lokalkanPesanErrorApi({
+      message: rawMessage,
+      status: response.status,
+      code: nestedError?.code,
+    });
+
     throw new ApiError(
-      nestedError?.message ??
-        payload?.message ??
-        "Terjadi kesalahan saat menghubungi server.",
+      localizedMessage,
       response.status,
       nestedError?.code,
       nestedError?.details,
