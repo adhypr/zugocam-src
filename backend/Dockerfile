@@ -4,7 +4,7 @@ WORKDIR /app
 
 # Install dependency terlebih dahulu agar layer cache Docker optimal.
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm install --no-audit --no-fund
 
 # Salin konfigurasi, skema/migrasi Prisma, dan source code backend.
 COPY prisma.config.js prisma.config.ts tsconfig.json tsconfig.build.json ./
