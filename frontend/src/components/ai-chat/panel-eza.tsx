@@ -1,22 +1,18 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useMemo } from "react";
 
-import {
-  Bot,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { Bot, RotateCcw, Sparkles, X } from "lucide-react";
 
 import { useKirimPesanEza } from "@/features/ai-chat/ai-chat.hooks";
+import {
+  kunciPercakapanEza,
+  PERCAKAPAN_KOSONG,
+  usePercakapanEzaStore,
+} from "@/features/ai-chat/ai-chat.store";
 
 import type {
   AiChatRequest,
-  AiHistoryMessage,
   AiMode,
   AiUiMessage,
 } from "@/features/ai-chat/ai-chat.types";
@@ -36,10 +32,7 @@ interface PanelEzaProps {
 }
 
 // Menentukan salam pembuka sesuai mode.
-function buatSalamPembuka(
-  mode: AiMode,
-  productName?: string,
-): string {
+function buatSalamPembuka(mode: AiMode, productName?: string): string {
   if (mode === "spesifikasi") {
     return `Halo! Aku Eza, asisten spesifikasi Zugocam. Aku siap membantu menjelaskan produk ${productName || "ini"}. Apa yang ingin kamu ketahui?`;
   }
@@ -54,26 +47,38 @@ export function PanelEza({
   productName,
   onClose,
 }: PanelEzaProps) {
-  const [draft, setDraft] = useState("");
-
-  const [messages, setMessages] = useState<
-    AiUiMessage[]
-  >(() => [
-    {
-      id: "welcome",
-      role: "assistant",
-      content: buatSalamPembuka(
-        mode,
-        productName,
-      ),
-    },
-  ]);
-
+  const key = kunciPercakapanEza(mode, productSlug);
+  const conversation = usePercakapanEzaStore(
+    (state) => state.sessions[key] ?? PERCAKAPAN_KOSONG,
+  );
+  const isPending = usePercakapanEzaStore((state) =>
+    Boolean(state.pending[key]),
+  );
+  const isHydrated = usePercakapanEzaStore((state) => state.isHydrated);
+  const ubahDraft = usePercakapanEzaStore((state) => state.ubahDraft);
+  const mulaiKirim = usePercakapanEzaStore((state) => state.mulaiKirim);
+  const selesaiKirim = usePercakapanEzaStore((state) => state.selesaiKirim);
+  const mulaiBaru = usePercakapanEzaStore((state) => state.mulaiBaru);
+  const messages = useMemo<AiUiMessage[]>(
+    () => [
+      {
+        id: "welcome",
+        role: "assistant",
+        content: buatSalamPembuka(mode, productName),
+      },
+      ...conversation.messages,
+    ],
+    [conversation.messages, mode, productName],
+  );
   const mutation = useKirimPesanEza();
 
-  const bottomRef = useRef<HTMLDivElement | null>(
-    null,
-  );
+  useEffect(() => {
+    if (!usePercakapanEzaStore.persist.hasHydrated()) {
+      void usePercakapanEzaStore.persist.rehydrate();
+    }
+  }, []);
+
+  const bottomRef = useRef<HTMLDivElement | null>(null);
 
   // Mengikuti pesan terbaru pada percakapan.
   useEffect(() => {
@@ -81,74 +86,36 @@ export function PanelEza({
       behavior: "smooth",
       block: "end",
     });
-  }, [messages, mutation.isPending]);
+  }, [messages, isPending]);
 
   // Mengirim pesan ke backend.
-  async function kirimPesan(
-    nilai: string,
-  ): Promise<void> {
+  async function kirimPesan(nilai: string): Promise<void> {
     const message = nilai.trim();
 
-    if (
-      message.length < 3 ||
-      mutation.isPending
-    ) {
-      return;
-    }
-
-    // Mengambil riwayat percakapan sebelumnya.
-    const history: AiHistoryMessage[] =
-      messages
-        .filter(
-          (item) => item.id !== "welcome",
-        )
-        .slice(-10)
-        .map((item) => ({
-          role: item.role,
-          content: item.content,
-        }));
-
-    // Menampilkan pesan pengguna lebih dahulu.
-    const pesanPengguna: AiUiMessage = {
-      id: `user-${Date.now()}`,
-      role: "user",
-      content: message,
-    };
-
-    setMessages((current) => [
-      ...current,
-      pesanPengguna,
-    ]);
-
-    setDraft("");
+    const request = mulaiKirim(key, message);
+    if (!request) return;
 
     // Membuat payload sesuai mode percakapan.
     const payload: AiChatRequest = {
       mode,
       message,
-      history,
+      history: request.history,
 
-      ...(mode === "spesifikasi" && productSlug
-        ? { productSlug }
-        : {}),
+      ...(mode === "spesifikasi" && productSlug ? { productSlug } : {}),
     };
 
     try {
-      const response =
-        await mutation.mutateAsync(payload);
+      const response = await mutation.mutateAsync(payload);
 
       // Menambahkan jawaban Eza beserta produk terkait.
       const pesanAsisten: AiUiMessage = {
-        id: `assistant-${Date.now()}`,
+        id: `assistant-${request.requestId}`,
         role: "assistant",
         content: response.data.answer,
         products: response.data.products,
       };
 
-      setMessages((current) => [
-        ...current,
-        pesanAsisten,
-      ]);
+      selesaiKirim(key, request.requestId, pesanAsisten);
     } catch (error) {
       // Memberikan pesan aman ketika request gagal.
       const pesanError =
@@ -156,14 +123,11 @@ export function PanelEza({
           ? error.message
           : "Maaf, Eza belum dapat merespons. Silakan coba kembali.";
 
-      setMessages((current) => [
-        ...current,
-        {
-          id: `error-${Date.now()}`,
-          role: "assistant",
-          content: pesanError,
-        },
-      ]);
+      selesaiKirim(key, request.requestId, {
+        id: `error-${request.requestId}`,
+        role: "assistant",
+        content: pesanError,
+      });
     }
   }
 
@@ -183,9 +147,7 @@ export function PanelEza({
 
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold">
-                Eza
-              </h2>
+              <h2 className="text-sm font-bold">Eza</h2>
 
               <span className="rounded-full bg-yellow-400/15 px-2 py-0.5 text-[9px] font-bold text-yellow-300">
                 AI ASSISTANT
@@ -200,14 +162,26 @@ export function PanelEza({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Tutup Eza"
-          className="flex size-9 items-center justify-center rounded-xl text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
-        >
-          <X className="size-5" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => mulaiBaru(key)}
+            disabled={!isHydrated}
+            aria-label="Mulai percakapan baru"
+            title="Mulai percakapan baru"
+            className="flex size-9 items-center justify-center rounded-xl text-neutral-400 transition hover:bg-neutral-800 hover:text-white disabled:opacity-50"
+          >
+            <RotateCcw className="size-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup Eza"
+            className="flex size-9 items-center justify-center rounded-xl text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
       </header>
 
       {/* Area percakapan. */}
@@ -218,19 +192,14 @@ export function PanelEza({
         <div className="flex items-center justify-center gap-2 text-[10px] text-neutral-400">
           <Sparkles className="size-3.5 text-yellow-500" />
 
-          <span>
-            Percakapan dengan Eza
-          </span>
+          <span>Percakapan dengan Eza</span>
         </div>
 
         {messages.map((message) => (
-          <PesanChat
-            key={message.id}
-            message={message}
-          />
+          <PesanChat key={message.id} message={message} />
         ))}
 
-        {mutation.isPending && (
+        {isPending && (
           <div className="flex items-center gap-2 rounded-xl bg-neutral-100 px-3 py-3 text-xs text-neutral-500">
             <span className="flex gap-1">
               <span className="size-1.5 animate-bounce rounded-full bg-yellow-500" />
@@ -238,21 +207,18 @@ export function PanelEza({
               <span className="size-1.5 animate-bounce rounded-full bg-yellow-500 [animation-delay:240ms]" />
             </span>
 
-            <span>
-              Eza sedang berpikir...
-            </span>
+            <span>Eza sedang berpikir...</span>
           </div>
         )}
 
-        {messages.length === 1 &&
-          !mutation.isPending && (
-            <SaranPertanyaan
-              mode={mode}
-              onSelect={(pertanyaan) => {
-                void kirimPesan(pertanyaan);
-              }}
-            />
-          )}
+        {messages.length === 1 && isHydrated && !isPending && (
+          <SaranPertanyaan
+            mode={mode}
+            onSelect={(pertanyaan) => {
+              void kirimPesan(pertanyaan);
+            }}
+          />
+        )}
 
         <div ref={bottomRef} />
       </div>
@@ -260,17 +226,17 @@ export function PanelEza({
       {/* Area input pesan. */}
       <footer className="border-t border-neutral-100 bg-white p-3">
         <InputChat
-          value={draft}
-          onChange={setDraft}
+          value={conversation.draft}
+          onChange={(draft) => ubahDraft(key, draft)}
           onSend={(nilai) => {
             void kirimPesan(nilai);
           }}
-          isLoading={mutation.isPending}
+          isLoading={isPending || !isHydrated}
         />
 
         <p className="mt-2 text-center text-[9px] leading-4 text-neutral-400">
-          Jawaban AI dapat keliru. Pastikan kembali informasi
-          penting pada detail produk.
+          Jawaban AI dapat keliru. Pastikan kembali informasi penting pada
+          detail produk.
         </p>
       </footer>
     </dialog>
