@@ -1,4 +1,8 @@
 "use client";
+import { getIntlLocale } from "@/i18n/language.store";
+import { useBahasa } from "@/i18n/language.store";
+
+import { T } from "@/i18n/text";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -34,7 +38,7 @@ function formatTanggalRingkas(iso: string | null | undefined): string {
   const tanggal = new Date(iso);
   if (Number.isNaN(tanggal.getTime())) return "-";
 
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getIntlLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -49,6 +53,8 @@ export function TampilanHasilPembayaran({
   labelMetode,
   referensiPembayaran,
 }: TampilanHasilPembayaranProps) {
+  useBahasa();
+
   const berhasil = jenis === "berhasil";
   const isCod = order.paymentMethod === "COD";
   const totalQty = order.items.reduce((acc, item) => acc + item.quantity, 0);
@@ -78,20 +84,24 @@ export function TampilanHasilPembayaran({
               berhasil ? "bg-[#FFD400] text-[#171717]" : "bg-red-600 text-white"
             }`}
           >
-            {berhasil
-              ? isCod
-                ? "Pesanan COD Berhasil Dibuat"
-                : "Pembayaran Berhasil"
-              : "Pembayaran Gagal / Dibatalkan"}
+            <T>
+              {berhasil
+                ? isCod
+                  ? "Pesanan COD Berhasil Dibuat"
+                  : "Pembayaran Berhasil"
+                : "Pembayaran Gagal / Dibatalkan"}
+            </T>
           </h1>
         </div>
 
         <p className="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-[#525252] sm:text-sm">
-          {berhasil
-            ? isCod
-              ? "Terima kasih! Pesanan Bayar di Tempat (COD) Anda telah tercatat. Siapkan pembayaran tunai saat kurir tiba di alamat tujuan."
-              : "Terima kasih! Pembayaran Anda telah berhasil dikonfirmasi. Pesanan Anda sedang diproses untuk dikirim."
-            : "Pesanan Anda dibatalkan atau melewati batas waktu pembayaran. Anda dapat memesan kembali produk di katalog ZUGOCAM."}
+          <T>
+            {berhasil
+              ? isCod
+                ? "Terima kasih! Pesanan Bayar di Tempat (COD) Anda telah tercatat. Siapkan pembayaran tunai saat kurir tiba di alamat tujuan."
+                : "Terima kasih! Pembayaran Anda telah berhasil dikonfirmasi. Pesanan Anda sedang diproses untuk dikirim."
+              : "Pesanan Anda dibatalkan atau melewati batas waktu pembayaran. Anda dapat memesan kembali produk di katalog ZUGOCAM."}
+          </T>
         </p>
 
         {/* 5-Kolom Info Pesanan */}
@@ -100,7 +110,7 @@ export function TampilanHasilPembayaran({
             <FileText className="mt-0.5 size-4 shrink-0 text-[#525252]" />
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-wide text-[#737373]">
-                Nomor Pesanan
+                <T>{"Nomor Pesanan"}</T>
               </p>
               <p className="mt-0.5 truncate font-mono text-xs font-black text-[#171717]">
                 {order.orderNumber}
@@ -112,7 +122,7 @@ export function TampilanHasilPembayaran({
             <ReceiptText className="mt-0.5 size-4 shrink-0 text-[#525252]" />
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-wide text-[#737373]">
-                Referensi Pembayaran
+                <T>{"Referensi Pembayaran"}</T>
               </p>
               <p className="mt-0.5 truncate font-mono text-xs font-black text-[#171717]">
                 {referensiPembayaran}
@@ -124,7 +134,7 @@ export function TampilanHasilPembayaran({
             <CreditCard className="mt-0.5 size-4 shrink-0 text-[#525252]" />
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-wide text-[#737373]">
-                Metode Pembayaran
+                <T>{"Metode Pembayaran"}</T>
               </p>
               <p className="mt-0.5 truncate text-xs font-black text-[#171717]">
                 {labelMetode}
@@ -136,7 +146,7 @@ export function TampilanHasilPembayaran({
             <Calendar className="mt-0.5 size-4 shrink-0 text-[#525252]" />
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-wide text-[#737373]">
-                Tanggal Transaksi
+                <T>{"Tanggal Transaksi"}</T>
               </p>
               <p className="mt-0.5 text-xs font-black text-[#171717]">
                 {formatTanggalRingkas(order.paidAt ?? order.createdAt)}
@@ -148,7 +158,7 @@ export function TampilanHasilPembayaran({
             <CreditCard className="mt-0.5 size-4 shrink-0 text-[#171717]" />
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-wide text-[#737373]">
-                Total Pembayaran
+                <T>{"Total Pembayaran"}</T>
               </p>
               <p className="mt-0.5 text-sm font-black text-[#171717]">
                 {formatRupiah(order.grandTotal)}
@@ -161,7 +171,7 @@ export function TampilanHasilPembayaran({
         <div className="mt-6 grid gap-4 text-left md:grid-cols-2">
           <div className="rounded-none border border-[#E5E7EB] bg-[#F9FAFB] p-4">
             <h2 className="text-xs font-black uppercase tracking-wide text-[#171717]">
-              Ringkasan Pesanan
+              <T>{"Ringkasan Pesanan"}</T>
             </h2>
             <div className="mt-3 flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
@@ -188,13 +198,17 @@ export function TampilanHasilPembayaran({
 
               <div className="text-right">
                 <p className="text-xs font-black text-[#171717]">
-                  {order.items.length} Produk ({totalQty} Item)
+                  {order.items.length}
+                  <T>{" Produk ("}</T>
+                  {totalQty} Item)
                 </p>
                 <Link
                   href={hrefDetailPesanan}
                   className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#171717] hover:underline"
                 >
-                  <span>Lihat Detail</span>
+                  <span>
+                    <T>{"Lihat Detail"}</T>
+                  </span>
                   <ArrowRight className="size-3" />
                 </Link>
               </div>
@@ -203,28 +217,34 @@ export function TampilanHasilPembayaran({
 
           <div className="rounded-none border border-[#E5E7EB] bg-[#F9FAFB] p-4">
             <h2 className="text-xs font-black uppercase tracking-wide text-[#171717]">
-              Status Pesanan
+              <T>{"Status Pesanan"}</T>
             </h2>
             <div className="mt-3">
               {berhasil ? (
                 <div className="inline-flex items-center gap-1.5 bg-emerald-100 px-3 py-1.5 text-xs font-black text-emerald-800">
                   <CheckCircle2 className="size-4" />
                   <span>
-                    {isCod
-                      ? "Pesanan COD Dikonfirmasi"
-                      : "Pembayaran Dikonfirmasi"}
+                    <T>
+                      {isCod
+                        ? "Pesanan COD Dikonfirmasi"
+                        : "Pembayaran Dikonfirmasi"}
+                    </T>
                   </span>
                 </div>
               ) : (
                 <div className="inline-flex items-center gap-1.5 bg-red-100 px-3 py-1.5 text-xs font-black text-red-700">
                   <XCircle className="size-4" />
-                  <span>Pesanan Dibatalkan / Kedaluwarsa</span>
+                  <span>
+                    <T>{"Pesanan Dibatalkan / Kedaluwarsa"}</T>
+                  </span>
                 </div>
               )}
               <p className="mt-2 text-xs text-[#525252]">
-                {berhasil
-                  ? "Pesanan sedang diproses oleh tim gudang ZUGOCAM untuk pengemasan aman."
-                  : "Stok produk telah dikembalikan. Silakan buat pesanan baru jika masih membutuhkan produk ini."}
+                <T>
+                  {berhasil
+                    ? "Pesanan sedang diproses oleh tim gudang ZUGOCAM untuk pengemasan aman."
+                    : "Stok produk telah dikembalikan. Silakan buat pesanan baru jika masih membutuhkan produk ini."}
+                </T>
               </p>
             </div>
           </div>
@@ -237,7 +257,9 @@ export function TampilanHasilPembayaran({
             className="inline-flex h-11 min-w-48 items-center justify-center gap-2 rounded-none bg-[#FFD400] px-6 text-xs font-black uppercase tracking-wider text-[#171717] transition hover:bg-[#E5BE00]"
           >
             <FileText className="size-4" />
-            <span>Lihat Pesanan</span>
+            <span>
+              <T>{"Lihat Pesanan"}</T>
+            </span>
             <ArrowRight className="size-4" />
           </Link>
 
@@ -246,7 +268,9 @@ export function TampilanHasilPembayaran({
             className="inline-flex h-11 min-w-48 items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-6 text-xs font-black uppercase tracking-wider text-[#171717] transition hover:bg-[#F9FAFB]"
           >
             <ShoppingCart className="size-4" />
-            <span>Lanjutkan Belanja</span>
+            <span>
+              <T>{"Lanjutkan Belanja"}</T>
+            </span>
           </Link>
         </div>
       </section>
@@ -257,7 +281,7 @@ export function TampilanHasilPembayaran({
           <div className="mb-4 flex items-center gap-2.5">
             <span className="h-5 w-1.5 bg-[#FFD400]" />
             <h2 className="text-xs font-black uppercase tracking-wider text-[#171717]">
-              Langkah Selanjutnya
+              <T>{"Langkah Selanjutnya"}</T>
             </h2>
           </div>
 
@@ -266,10 +290,10 @@ export function TampilanHasilPembayaran({
               <Package className="mt-0.5 size-5 shrink-0 text-[#171717]" />
               <div>
                 <p className="text-xs font-black text-[#171717]">
-                  1. Pesanan Diproses
+                  <T>{"1. Pesanan Diproses"}</T>
                 </p>
                 <p className="mt-0.5 text-[11px] text-[#525252]">
-                  Sedang disiapkan oleh tim ZUGOCAM.
+                  <T>{"Sedang disiapkan oleh tim ZUGOCAM."}</T>
                 </p>
               </div>
             </div>
@@ -277,9 +301,11 @@ export function TampilanHasilPembayaran({
             <div className="flex items-start gap-3 border border-[#E5E7EB] bg-white p-3.5">
               <PackageCheck className="mt-0.5 size-5 shrink-0 text-[#525252]" />
               <div>
-                <p className="text-xs font-black text-[#171717]">2. Dikemas</p>
+                <p className="text-xs font-black text-[#171717]">
+                  <T>{"2. Dikemas"}</T>
+                </p>
                 <p className="mt-0.5 text-[11px] text-[#525252]">
-                  Produk dikemas aman dengan pelindung ekstra.
+                  <T>{"Produk dikemas aman dengan pelindung ekstra."}</T>
                 </p>
               </div>
             </div>
@@ -287,9 +313,11 @@ export function TampilanHasilPembayaran({
             <div className="flex items-start gap-3 border border-[#E5E7EB] bg-white p-3.5">
               <Truck className="mt-0.5 size-5 shrink-0 text-[#525252]" />
               <div>
-                <p className="text-xs font-black text-[#171717]">3. Dikirim</p>
+                <p className="text-xs font-black text-[#171717]">
+                  <T>{"3. Dikirim"}</T>
+                </p>
                 <p className="mt-0.5 text-[11px] text-[#525252]">
-                  Pesanan dikirim ke alamat tujuan Anda.
+                  <T>{"Pesanan dikirim ke alamat tujuan Anda."}</T>
                 </p>
               </div>
             </div>
@@ -297,9 +325,11 @@ export function TampilanHasilPembayaran({
             <div className="flex items-start gap-3 border border-[#E5E7EB] bg-white p-3.5">
               <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#525252]" />
               <div>
-                <p className="text-xs font-black text-[#171717]">4. Selesai</p>
+                <p className="text-xs font-black text-[#171717]">
+                  <T>{"4. Selesai"}</T>
+                </p>
                 <p className="mt-0.5 text-[11px] text-[#525252]">
-                  Pesanan diterima dengan baik.
+                  <T>{"Pesanan diterima dengan baik."}</T>
                 </p>
               </div>
             </div>

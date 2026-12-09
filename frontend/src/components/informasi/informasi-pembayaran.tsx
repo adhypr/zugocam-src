@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import { Banknote, QrCode, Wallet, ShieldCheck } from "lucide-react";
 
 // Informasi metode pembayaran.
@@ -27,8 +29,11 @@ export function InformasiPembayaran() {
     <div className="space-y-8">
       <section className="max-w-2xl">
         <p className="text-sm leading-7 text-neutral-600">
-          Pilihan pembayaran yang bisa digunakan akan ditampilkan pada halaman
-          checkout. Ikuti instruksi yang terkait dengan nomor pesananmu.
+          <T>
+            {
+              "Pilihan pembayaran yang bisa digunakan akan ditampilkan pada halaman checkout. Ikuti instruksi yang terkait dengan nomor pesananmu."
+            }
+          </T>
         </p>
       </section>
 
@@ -46,11 +51,11 @@ export function InformasiPembayaran() {
               </div>
 
               <h2 className="mt-4 text-sm font-extrabold text-neutral-950">
-                {item.title}
+                <T>{item.title}</T>
               </h2>
 
               <p className="mt-2 text-xs leading-6 text-neutral-500">
-                {item.description}
+                <T>{item.description}</T>
               </p>
             </article>
           );
@@ -63,14 +68,15 @@ export function InformasiPembayaran() {
 
           <div>
             <h2 className="text-sm font-extrabold text-green-900">
-              Periksa instruksi sebelum membayar
+              <T>{"Periksa instruksi sebelum membayar"}</T>
             </h2>
 
             <p className="mt-2 text-xs leading-6 text-green-800">
-              Periksa nomor pesanan, nominal, dan tujuan pembayaran. Jangan
-              mengirim dana ke rekening atau kode QR dari sumber yang tidak
-              terverifikasi. Status lunas hanya mengikuti konfirmasi resmi dari
-              sistem pembayaran atau pihak toko.
+              <T>
+                {
+                  "Periksa nomor pesanan, nominal, dan tujuan pembayaran. Jangan mengirim dana ke rekening atau kode QR dari sumber yang tidak terverifikasi. Status lunas hanya mengikuti konfirmasi resmi dari sistem pembayaran atau pihak toko."
+                }
+              </T>
             </p>
           </div>
         </div>

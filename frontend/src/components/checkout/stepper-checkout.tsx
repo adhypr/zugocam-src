@@ -1,3 +1,8 @@
+"use client";
+
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
+
 import { Check } from "lucide-react";
 
 export type LangkahCheckout = 1 | 2 | 3 | 4 | 5;
@@ -19,9 +24,11 @@ export function StepperCheckout({
   langkahAktif,
   onKlikLangkah,
 }: StepperCheckoutProps) {
+  const { t } = useBahasa();
+
   return (
     <nav
-      aria-label="Tahapan checkout"
+      aria-label={t("Tahapan checkout")}
       className="flex flex-wrap items-center gap-2"
     >
       {DAFTAR_LANGKAH.map((langkah) => {
@@ -54,7 +61,9 @@ export function StepperCheckout({
                 langkah.nomor
               )}
             </span>
-            <span>{langkah.label}</span>
+            <span>
+              <T>{langkah.label}</T>
+            </span>
             {selesai && <Check className="size-3.5 text-[#171717]" />}
           </>
         );

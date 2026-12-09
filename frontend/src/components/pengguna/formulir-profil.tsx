@@ -1,29 +1,18 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
-import type {
-  SubmitEvent,
-} from "react";
+import type { SubmitEvent } from "react";
 
-import {
-  LoaderCircle,
-  Save,
-  UserRound,
-} from "lucide-react";
+import { LoaderCircle, Save, UserRound } from "lucide-react";
 
 import { toast } from "sonner";
 
-import {
-  useUbahProfilPengguna,
-} from "@/features/pengguna/pengguna.hooks";
+import { useUbahProfilPengguna } from "@/features/pengguna/pengguna.hooks";
 
-import type {
-  ProfilPengguna,
-} from "@/features/pengguna/pengguna.types";
+import type { ProfilPengguna } from "@/features/pengguna/pengguna.types";
 
 // Properti formulir profil.
 interface FormulirProfilProps {
@@ -31,14 +20,12 @@ interface FormulirProfilProps {
 }
 
 // Formulir pengaturan informasi dasar akun.
-export function FormulirProfil({
-  profil,
-}: FormulirProfilProps) {
+export function FormulirProfil({ profil }: FormulirProfilProps) {
+  const { t } = useBahasa();
+
   const [name, setName] = useState(profil.name);
 
-  const [phone, setPhone] = useState(
-    profil.phone ?? "",
-  );
+  const [phone, setPhone] = useState(profil.phone ?? "");
 
   const mutation = useUbahProfilPengguna();
 
@@ -46,30 +33,22 @@ export function FormulirProfil({
   useEffect(() => {
     setName(profil.name);
     setPhone(profil.phone ?? "");
-  }, [
-    profil.name,
-    profil.phone,
-  ]);
+  }, [profil.name, profil.phone]);
 
   // Menyimpan perubahan profil.
-  async function simpanProfil(
-    event: SubmitEvent<HTMLFormElement>,
-  ) {
+  async function simpanProfil(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const namaBersih = name.trim();
     const teleponBersih = phone.trim();
 
     if (namaBersih.length < 2) {
-      toast.error("Nama minimal 2 karakter.");
+      toast.error(t("Nama minimal 2 karakter."));
       return;
     }
 
-    if (
-      teleponBersih.length > 0 &&
-      teleponBersih.length < 8
-    ) {
-      toast.error("Nomor telepon minimal 8 karakter.");
+    if (teleponBersih.length > 0 && teleponBersih.length < 8) {
+      toast.error(t("Nomor telepon minimal 8 karakter."));
       return;
     }
 
@@ -79,12 +58,10 @@ export function FormulirProfil({
         phone: teleponBersih || null,
       });
 
-      toast.success(response.message);
+      toast.success(t(response.message));
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Profil gagal diperbarui.",
+        t(error instanceof Error ? error.message : "Profil gagal diperbarui."),
       );
     }
   }
@@ -98,11 +75,11 @@ export function FormulirProfil({
 
         <div>
           <h2 className="text-base font-extrabold text-neutral-950">
-            Informasi pribadi
+            <T>{"Informasi pribadi"}</T>
           </h2>
 
           <p className="mt-1 text-xs text-neutral-500">
-            Perbarui informasi dasar akunmu.
+            <T>{"Perbarui informasi dasar akunmu."}</T>
           </p>
         </div>
       </div>
@@ -115,7 +92,7 @@ export function FormulirProfil({
       >
         <label className="block space-y-2">
           <span className="text-xs font-semibold text-neutral-700">
-            Nama lengkap
+            <T>{"Nama lengkap"}</T>
           </span>
 
           <input
@@ -134,9 +111,7 @@ export function FormulirProfil({
         </label>
 
         <label className="block space-y-2">
-          <span className="text-xs font-semibold text-neutral-700">
-            Email
-          </span>
+          <span className="text-xs font-semibold text-neutral-700">Email</span>
 
           <input
             type="email"
@@ -149,7 +124,7 @@ export function FormulirProfil({
 
         <label className="block space-y-2">
           <span className="text-xs font-semibold text-neutral-700">
-            Nomor telepon
+            <T>{"Nomor telepon"}</T>
           </span>
 
           <input
@@ -175,12 +150,12 @@ export function FormulirProfil({
             {mutation.isPending ? (
               <>
                 <LoaderCircle className="size-4 animate-spin" />
-                Menyimpan...
+                <T>{"Menyimpan..."}</T>
               </>
             ) : (
               <>
                 <Save className="size-4" />
-                Simpan perubahan
+                <T>{"Simpan perubahan"}</T>
               </>
             )}
           </button>

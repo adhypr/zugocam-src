@@ -1,4 +1,8 @@
 "use client";
+import { getIntlLocale } from "@/i18n/language.store";
+
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -43,7 +47,7 @@ interface DetailPesananProps {
 
 // Format tanggal dengan lokal Indonesia.
 function formatTanggal(tanggal: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getIntlLocale(), {
     dateStyle: "long",
     timeStyle: "short",
   }).format(new Date(tanggal));
@@ -66,6 +70,8 @@ function labelMetodePembayaran(metode: string): string {
 
 // Komponen detail satu pesanan.
 export function DetailPesanan({ reference }: DetailPesananProps) {
+  const { t } = useBahasa();
+
   const { data, isLoading, isError, refetch } = useDetailPesanan(reference);
 
   const mutation = useBatalkanPesanan();
@@ -100,12 +106,15 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
         <Package className="mx-auto size-10 text-neutral-300" />
 
         <h2 className="mt-4 text-lg font-extrabold text-neutral-950">
-          Pesanan tidak ditemukan
+          <T>{"Pesanan tidak ditemukan"}</T>
         </h2>
 
         <p className="mt-2 text-sm text-neutral-500">
-          Pastikan nomor pesanan benar dan pesanan tersebut milik akun yang
-          sedang login.
+          <T>
+            {
+              "Pastikan nomor pesanan benar dan pesanan tersebut milik akun yang sedang login."
+            }
+          </T>
         </p>
 
         <button
@@ -116,7 +125,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
           className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-yellow-800"
         >
           <RefreshCw className="size-4" />
-          Muat ulang
+          <T>{"Muat ulang"}</T>
         </button>
       </div>
     );
@@ -151,10 +160,10 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
     try {
       await mutation.mutateAsync(order.orderNumber);
 
-      toast.success("Pesanan berhasil dibatalkan. Stok telah dikembalikan.");
+      toast.success(t("Pesanan berhasil dibatalkan. Stok telah dikembalikan."));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Pesanan gagal dibatalkan.",
+        t(error instanceof Error ? error.message : "Pesanan gagal dibatalkan."),
       );
     }
   }
@@ -174,7 +183,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3.5">
           <div className="flex items-center gap-2.5">
             <span className="bg-[#FFD400] px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-[#171717]">
-              INVOICE RESMI
+              <T>{"INVOICE RESMI"}</T>
             </span>
             <span className="text-xs font-bold text-[#737373]">
               ZUGOCAM OFFICIAL PRO GEAR
@@ -187,14 +196,16 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
             className="inline-flex h-9 items-center gap-1.5 rounded-none border border-[#171717] bg-white px-3.5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#171717] hover:text-white print:hidden"
           >
             <Printer className="size-3.5" />
-            <span>Cetak / Simpan PDF Invoice</span>
+            <span>
+              <T>{"Cetak / Simpan PDF Invoice"}</T>
+            </span>
           </button>
         </div>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-              Nomor pesanan / Invoice
+              <T>{"Nomor pesanan / Invoice"}</T>
             </p>
 
             <h2 className="mt-1 break-all font-mono text-lg font-black text-neutral-950">
@@ -216,13 +227,17 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
               <p className="flex items-center gap-1.5 text-sm font-black uppercase text-[#171717]">
                 <Star className="size-4 fill-[#FFD400] text-[#171717]" />
                 <span>
-                  Pesanan Selesai — {itemBelumDiulas.length} Produk Menunggu
-                  Ulasanmu
+                  <T>{"Pesanan Selesai — "}</T>
+                  {itemBelumDiulas.length}
+                  <T>{" Produk Menunggu Ulasanmu"}</T>
                 </span>
               </p>
               <p className="mt-1 text-xs leading-5 text-[#525252]">
-                Bagikan pengalamanmu memakai gear dari ZUGOCAM untuk membantu
-                fotografer lain.
+                <T>
+                  {
+                    "Bagikan pengalamanmu memakai gear dari ZUGOCAM untuk membantu fotografer lain."
+                  }
+                </T>
               </p>
             </div>
 
@@ -230,7 +245,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
               href="#ulasan-pesanan"
               className="inline-flex h-9 shrink-0 items-center justify-center rounded-none border border-[#171717] bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
             >
-              Beri Rating Sekarang
+              <T>{"Beri Rating Sekarang"}</T>
             </a>
           </div>
         )}
@@ -241,8 +256,11 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
             <div className="mt-5 flex items-center gap-2 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 print:hidden">
               <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
               <span>
-                Semua produk pada pesanan ini sudah kamu beri ulasan. Terima
-                kasih!
+                <T>
+                  {
+                    "Semua produk pada pesanan ini sudah kamu beri ulasan. Terima kasih!"
+                  }
+                </T>
               </span>
             </div>
           )}
@@ -251,12 +269,15 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-none border border-amber-200 bg-amber-50 p-4">
             <div>
               <p className="text-sm font-bold text-amber-900">
-                Menunggu pembayaran
+                <T>{"Menunggu pembayaran"}</T>
               </p>
 
               <p className="mt-1 text-xs leading-5 text-amber-800">
-                Pesanan belum dianggap lunas. Selesaikan pembayaran sebelum
-                batas waktu agar pesanan segera diproses.
+                <T>
+                  {
+                    "Pesanan belum dianggap lunas. Selesaikan pembayaran sebelum batas waktu agar pesanan segera diproses."
+                  }
+                </T>
               </p>
             </div>
 
@@ -264,7 +285,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
               href={`/pembayaran/${encodeURIComponent(order.orderNumber)}?dari=pesanan`}
               className="inline-flex h-9 shrink-0 items-center justify-center rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
             >
-              Bayar Sekarang
+              <T>{"Bayar Sekarang"}</T>
             </Link>
           </div>
         )}
@@ -275,13 +296,17 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
               <p className="flex items-center gap-1.5 text-sm font-black uppercase text-[#171717]">
                 <Star className="size-4 fill-[#FFD400] text-[#171717]" />
                 <span>
-                  Pesanan Selesai — {itemBelumDiulas.length} Produk Menunggu
-                  Ulasanmu
+                  <T>{"Pesanan Selesai — "}</T>
+                  {itemBelumDiulas.length}
+                  <T>{" Produk Menunggu Ulasanmu"}</T>
                 </span>
               </p>
               <p className="mt-1 text-xs leading-5 text-[#525252]">
-                Bagikan pengalamanmu memakai gear dari ZUGOCAM untuk membantu
-                fotografer lain.
+                <T>
+                  {
+                    "Bagikan pengalamanmu memakai gear dari ZUGOCAM untuk membantu fotografer lain."
+                  }
+                </T>
               </p>
             </div>
 
@@ -289,7 +314,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
               href="#ulasan-pesanan"
               className="inline-flex h-9 shrink-0 items-center justify-center rounded-none border border-[#171717] bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
             >
-              Beri Rating Sekarang
+              <T>{"Beri Rating Sekarang"}</T>
             </a>
           </div>
         )}
@@ -300,8 +325,11 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
             <div className="mt-5 flex items-center gap-2 rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800 print:hidden">
               <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
               <span>
-                Semua produk pada pesanan ini sudah kamu beri ulasan. Terima
-                kasih!
+                <T>
+                  {
+                    "Semua produk pada pesanan ini sudah kamu beri ulasan. Terima kasih!"
+                  }
+                </T>
               </span>
             </div>
           )}
@@ -315,18 +343,18 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
             }}
             className="mt-4 text-xs font-bold text-red-600 transition hover:text-red-800 disabled:opacity-50"
           >
-            Batalkan pesanan
+            <T>{"Batalkan pesanan"}</T>
           </button>
         )}
 
         {menungguKonfirmasi && (
           <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
             <p className="text-sm font-bold text-red-800">
-              Batalkan pesanan ini?
+              <T>{"Batalkan pesanan ini?"}</T>
             </p>
 
             <p className="mt-1 text-xs leading-5 text-red-700">
-              Tindakan ini tidak dapat dibatalkan kembali.
+              <T>{"Tindakan ini tidak dapat dibatalkan kembali."}</T>
             </p>
 
             <div className="mt-4 flex flex-wrap gap-2">
@@ -338,7 +366,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
                 disabled={mutation.isPending}
                 className="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-50"
               >
-                Ya, batalkan
+                <T>{"Ya, batalkan"}</T>
               </button>
 
               <button
@@ -348,7 +376,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
                 }}
                 className="rounded-lg border border-neutral-200 bg-white px-4 py-2 text-xs font-bold text-neutral-700"
               >
-                Kembali
+                <T>{"Kembali"}</T>
               </button>
             </div>
           </div>
@@ -364,7 +392,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
           <Package className="size-5 text-neutral-500" />
 
           <h2 className="text-base font-extrabold text-neutral-950">
-            Produk pesanan
+            <T>{"Produk pesanan"}</T>
           </h2>
 
           <span className="ml-auto text-xs text-neutral-400">
@@ -416,7 +444,8 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
                           <div className="flex flex-wrap items-center gap-2.5">
                             <span className="inline-flex items-center gap-1 border border-[#171717] bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#15803D]">
                               <Star className="size-3 fill-[#FFD400] text-[#171717]" />
-                              Diulas ({ulasanItem.rating}/5)
+                              <T>{"Diulas ("}</T>
+                              {ulasanItem.rating}/5)
                             </span>
 
                             <button
@@ -436,7 +465,9 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
                               className="inline-flex items-center gap-1 rounded-none border border-[#171717] bg-white px-2.5 py-1 text-[11px] font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
                             >
                               <Pencil className="size-3" />
-                              <span>Edit Ulasan</span>
+                              <span>
+                                <T>{"Edit Ulasan"}</T>
+                              </span>
                             </button>
                           </div>
                         ) : item.productId !== null ? (
@@ -454,11 +485,13 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
                             className="inline-flex h-8 items-center gap-1.5 rounded-none border border-[#171717] bg-[#FFD400] px-3 text-[11px] font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
                           >
                             <Star className="size-3.5 fill-[#171717] text-[#171717]" />
-                            <span>Beri Rating &amp; Ulasan</span>
+                            <span>
+                              <T>{"Beri Rating & Ulasan"}</T>
+                            </span>
                           </button>
                         ) : (
                           <span className="text-[11px] text-neutral-400">
-                            Produk tidak lagi aktif untuk diulas.
+                            <T>{"Produk tidak lagi aktif untuk diulas."}</T>
                           </span>
                         )}
                       </div>
@@ -476,8 +509,11 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
 
         {(order.status === "SHIPPED" || order.status === "DELIVERED") && (
           <p className="mt-4 border-t border-dashed border-neutral-200 pt-3 text-[11px] text-neutral-500 print:hidden">
-            Form rating &amp; ulasan produk aktif otomatis setelah status
-            pesanan diselesaikan (COMPLETED).
+            <T>
+              {
+                "Form rating & ulasan produk aktif otomatis setelah status pesanan diselesaikan (COMPLETED)."
+              }
+            </T>
           </p>
         )}
       </section>
@@ -488,7 +524,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
           <MapPin className="size-5 text-neutral-500" />
 
           <h2 className="text-base font-extrabold text-neutral-950">
-            Alamat pengiriman
+            <T>{"Alamat pengiriman"}</T>
           </h2>
         </div>
 
@@ -513,7 +549,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
           <ShieldCheck className="size-5 text-neutral-500" />
 
           <h2 className="text-base font-extrabold text-neutral-950">
-            Ringkasan pembayaran
+            <T>{"Ringkasan pembayaran"}</T>
           </h2>
         </div>
 
@@ -527,7 +563,9 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
           </div>
 
           <div className="flex justify-between gap-3 text-sm">
-            <span className="text-neutral-500">Ongkos kirim</span>
+            <span className="text-neutral-500">
+              <T>{"Ongkos kirim"}</T>
+            </span>
 
             <span className="font-semibold text-neutral-900">
               {formatRupiah(Number(order.shippingTotal))}
@@ -535,7 +573,9 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
           </div>
 
           <div className="flex justify-between gap-3 text-sm">
-            <span className="text-neutral-500">Metode pembayaran</span>
+            <span className="text-neutral-500">
+              <T>{"Metode pembayaran"}</T>
+            </span>
 
             <span className="font-semibold text-neutral-900">
               {labelMetodePembayaran(order.paymentMethod)}
@@ -544,7 +584,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
 
           <div className="flex justify-between gap-3 border-t border-dashed border-neutral-200 pt-4">
             <span className="text-sm font-bold text-neutral-900">
-              Total pembayaran
+              <T>{"Total pembayaran"}</T>
             </span>
 
             <span className="text-xl font-extrabold tabular-nums text-neutral-950">
@@ -556,7 +596,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
         {order.customerNote && (
           <div className="mt-5 rounded-xl bg-neutral-50 p-4">
             <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-              Catatan pesanan
+              <T>{"Catatan pesanan"}</T>
             </p>
 
             <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-neutral-600">
@@ -572,12 +612,12 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
           className="inline-flex items-center gap-2 text-xs font-bold text-neutral-600 transition hover:text-neutral-950"
         >
           <ArrowLeft className="size-4" />
-          Kembali ke pesanan saya
+          <T>{"Kembali ke pesanan saya"}</T>
         </Link>
 
         <p className="flex items-center gap-1.5 text-[10px] text-neutral-400">
           <Truck className="size-3.5" />
-          Informasi pengiriman akan diperbarui toko.
+          <T>{"Informasi pengiriman akan diperbarui toko."}</T>
         </p>
       </div>
 

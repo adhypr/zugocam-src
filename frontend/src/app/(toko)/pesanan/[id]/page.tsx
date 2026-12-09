@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Link from "next/link";
 
@@ -25,7 +26,7 @@ export default function HalamanDetailPesanan() {
             className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-500 transition hover:text-neutral-950"
           >
             <ArrowLeft className="size-4" />
-            Kembali ke pesanan saya
+            <T>{"Kembali ke pesanan saya"}</T>
           </Link>
 
           <div className="mt-6 flex items-center gap-3">
@@ -39,7 +40,7 @@ export default function HalamanDetailPesanan() {
               </p>
 
               <h1 className="mt-1 text-2xl font-extrabold text-neutral-950 sm:text-3xl">
-                Detail pesanan
+                <T>{"Detail pesanan"}</T>
               </h1>
             </div>
           </div>

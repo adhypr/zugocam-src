@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useEffect } from "react";
 import Image from "next/image";
@@ -21,6 +23,8 @@ import { formatRupiah } from "@/lib/format-rupiah";
  * Modal prompt login saat pengunjung tamu mencoba menambahkan produk ke keranjang.
  */
 export function ModalPromptMasuk() {
+  const { t } = useBahasa();
+
   const pathname = usePathname();
   const isOpen = usePromptMasukStore((state) => state.isOpen);
   const pendingItem = usePromptMasukStore((state) => state.pendingItem);
@@ -63,7 +67,7 @@ export function ModalPromptMasuk() {
         <button
           type="button"
           onClick={tutupPromptMasuk}
-          aria-label="Tutup dialog login"
+          aria-label={t("Tutup dialog login")}
           className="absolute right-4 top-4 flex size-8 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition-colors hover:bg-gray-200 hover:text-[#171717]"
         >
           <X className="size-4" />
@@ -77,13 +81,15 @@ export function ModalPromptMasuk() {
           id="prompt-masuk-judul"
           className="text-lg font-black text-[#171717]"
         >
-          Masuk untuk menambahkan ke keranjang
+          <T>{"Masuk untuk menambahkan ke keranjang"}</T>
         </h2>
 
         <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
-          Untuk menambahkan barang ke keranjang dan melanjutkan checkout,
-          silakan masuk ke akun ZUGOCAM terlebih dahulu. Setelah masuk, produk
-          ini otomatis masuk ke keranjangmu.
+          <T>
+            {
+              "Untuk menambahkan barang ke keranjang dan melanjutkan checkout, silakan masuk ke akun ZUGOCAM terlebih dahulu. Setelah masuk, produk ini otomatis masuk ke keranjangmu."
+            }
+          </T>
         </p>
 
         {produk && (
@@ -112,7 +118,8 @@ export function ModalPromptMasuk() {
               </p>
               {pendingItem && pendingItem.quantity > 1 && (
                 <p className="mt-0.5 text-[10px] font-semibold text-gray-500">
-                  Jumlah: {pendingItem.quantity} unit
+                  <T>{"Jumlah: "}</T>
+                  {pendingItem.quantity} unit
                 </p>
               )}
             </div>
@@ -126,7 +133,9 @@ export function ModalPromptMasuk() {
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[#FFD400] px-5 py-3 text-xs font-extrabold text-[#171717] shadow-xs transition-colors hover:bg-[#E9BD00]"
           >
             <ShoppingBag className="size-4" />
-            <span>Masuk ke Akun</span>
+            <span>
+              <T>{"Masuk ke Akun"}</T>
+            </span>
             <ArrowRight className="size-3.5" />
           </Link>
 
@@ -135,22 +144,24 @@ export function ModalPromptMasuk() {
             onClick={tutupPromptMasuk}
             className="flex w-full items-center justify-center rounded-full border border-gray-200 bg-white px-5 py-2.5 text-xs font-bold text-[#171717] transition-colors hover:bg-gray-50"
           >
-            Belum punya akun? Daftar Sekarang
+            <T>{"Belum punya akun? Daftar Sekarang"}</T>
           </Link>
         </div>
 
         <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
           <Heart className="size-3.5 text-[#C99700]" />
           <span>
-            Ingin simpan dulu? Kamu tetap bisa simpan ke{" "}
+            <T>{"Ingin simpan dulu? Kamu tetap bisa simpan ke"}</T>
+            <T> </T>
             <Link
               href="/wishlist"
               onClick={tutupPromptMasuk}
               className="font-bold text-[#171717] underline"
             >
               Wishlist
-            </Link>{" "}
-            tanpa login.
+            </Link>
+            <T> </T>
+            <T>{"tanpa login."}</T>
           </span>
         </div>
       </div>

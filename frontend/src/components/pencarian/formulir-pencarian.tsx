@@ -1,17 +1,12 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
-import {
-  useEffect,
-  useState,
-  type SubmitEvent,
-} from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 
 import { useRouter } from "next/navigation";
 
-import {
-  Search,
-  X,
-} from "lucide-react";
+import { Search, X } from "lucide-react";
 
 import { SaranPencarian } from "./saran-pencarian";
 
@@ -21,9 +16,9 @@ interface FormulirPencarianProps {
 }
 
 // Formulir pencarian dengan autocomplete.
-export function FormulirPencarian({
-  initialQuery,
-}: FormulirPencarianProps) {
+export function FormulirPencarian({ initialQuery }: FormulirPencarianProps) {
+  const { t } = useBahasa();
+
   const router = useRouter();
 
   const [query, setQuery] = useState(initialQuery);
@@ -46,15 +41,11 @@ export function FormulirPencarian({
       return;
     }
 
-    router.push(
-      `/pencarian?q=${encodeURIComponent(nilai)}`,
-    );
+    router.push(`/pencarian?q=${encodeURIComponent(nilai)}`);
   }
 
   // Menangani pengiriman formulir.
-  function handleSubmit(
-    event: SubmitEvent<HTMLFormElement>,
-  ) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     lakukanPencarian(query);
@@ -75,16 +66,16 @@ export function FormulirPencarian({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onFocus={() => setIsFocused(true)}
-          placeholder="Cari kamera, lensa, merek, atau model..."
+          placeholder={t("Cari kamera, lensa, merek, atau model...")}
           autoComplete="off"
-          aria-label="Cari produk"
+          aria-label={t("Cari produk")}
           className="h-12 min-w-0 flex-1 bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-400"
         />
 
         {query.length > 0 && (
           <button
             type="button"
-            aria-label="Hapus kata kunci"
+            aria-label={t("Hapus kata kunci")}
             onClick={() => {
               setQuery("");
               setIsFocused(true);
@@ -100,7 +91,7 @@ export function FormulirPencarian({
           className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-yellow-400 px-5 text-sm font-bold text-neutral-950 transition hover:bg-yellow-300"
         >
           <Search className="size-4" />
-          Cari
+          <T>{"Cari"}</T>
         </button>
       </form>
 
@@ -118,10 +109,7 @@ export function FormulirPencarian({
           }}
           className="absolute left-0 right-0 top-full mt-3 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xl"
         >
-          <SaranPencarian
-            query={query}
-            onSelect={lakukanPencarian}
-          />
+          <SaranPencarian query={query} onSelect={lakukanPencarian} />
         </div>
       )}
     </div>

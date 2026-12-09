@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -175,7 +177,7 @@ function SectionHeading({
       <div className="flex items-center gap-2.5">
         <span className="h-5 w-1.5 rounded-none bg-[#FFD400]" />
         <h2 className="text-base font-black uppercase tracking-wide text-[#171717] sm:text-lg">
-          {title}
+          <T>{title}</T>
         </h2>
       </div>
 
@@ -184,7 +186,9 @@ function SectionHeading({
           href={actionHref}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] transition-colors hover:text-[#9A7D00]"
         >
-          <span>{actionLabel}</span>
+          <span>
+            <T>{actionLabel}</T>
+          </span>
           <ArrowRight size={14} />
         </Link>
       )}
@@ -197,6 +201,8 @@ function SectionHeading({
  * topik populer, panduan kategori interaktif, preview FAQ, kanal kontak, dan ringkasan kebijakan.
  */
 export function PusatBantuanHub() {
+  const { t, bahasa } = useBahasa();
+
   const [inputCari, setInputCari] = useState("");
   const [kataKunci, setKataKunci] = useState("");
   const [navAktif, setNavAktif] = useState("hub");
@@ -217,22 +223,22 @@ export function PusatBantuanHub() {
     if (!q) return [];
     return KATEGORI_BANTUAN.filter(
       (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q) ||
-        item.steps.some((step) => step.toLowerCase().includes(q)),
+        t(item.title).toLowerCase().includes(q) ||
+        t(item.description).toLowerCase().includes(q) ||
+        item.steps.some((step) => t(step).toLowerCase().includes(q)),
     );
-  }, [kataKunci]);
+  }, [kataKunci, bahasa, t]);
 
   const hasilFaq = useMemo(() => {
     const q = kataKunci.trim().toLowerCase();
     if (!q) return [];
     return DAFTAR_FAQ.filter(
       (item) =>
-        item.question.toLowerCase().includes(q) ||
-        item.answer.toLowerCase().includes(q) ||
-        FAQ_LABEL_MAP[item.category].toLowerCase().includes(q),
+        t(item.question).toLowerCase().includes(q) ||
+        t(item.answer).toLowerCase().includes(q) ||
+        t(FAQ_LABEL_MAP[item.category]).toLowerCase().includes(q),
     );
-  }, [kataKunci]);
+  }, [kataKunci, bahasa, t]);
 
   const daftarFaqKategori = useMemo(
     () => DAFTAR_FAQ.filter((item) => item.category === faqKategoriAktif),
@@ -296,10 +302,14 @@ export function PusatBantuanHub() {
             className="inline-flex items-center gap-1.5 transition-colors hover:text-[#171717]"
           >
             <Home size={13} />
-            <span>Beranda</span>
+            <span>
+              <T>{"Beranda"}</T>
+            </span>
           </Link>
           <ChevronRight size={13} />
-          <span className="font-bold text-[#171717]">Pusat Bantuan</span>
+          <span className="font-bold text-[#171717]">
+            <T>{"Pusat Bantuan"}</T>
+          </span>
         </nav>
       </div>
 
@@ -313,18 +323,20 @@ export function PusatBantuanHub() {
               <div className="inline-flex items-center gap-2">
                 <span className="h-4 w-1 rounded-none bg-[#FFD400]" />
                 <span className="text-[11px] font-black uppercase tracking-widest text-[#171717]">
-                  Pusat Bantuan ZUGOCAM
+                  <T>{"Pusat Bantuan ZUGOCAM"}</T>
                 </span>
               </div>
 
               <h1 className="mt-2.5 text-3xl font-black uppercase tracking-tight text-[#171717] sm:text-4xl">
-                Butuh Bantuan?
+                <T>{"Butuh Bantuan?"}</T>
               </h1>
 
               <p className="mt-2 max-w-xl text-xs leading-relaxed text-[#525866] sm:text-sm">
-                Kami siap membantu Anda menemukan informasi belanja kamera &amp;
-                lensa, panduan pembayaran, pengiriman, hingga klaim garansi
-                resmi di ZUGOCAM.
+                <T>
+                  {
+                    "Kami siap membantu Anda menemukan informasi belanja kamera & lensa, panduan pembayaran, pengiriman, hingga klaim garansi resmi di ZUGOCAM."
+                  }
+                </T>
               </p>
 
               <form
@@ -337,7 +349,7 @@ export function PusatBantuanHub() {
                     className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737987]"
                   />
                   <label htmlFor="help-search-input" className="sr-only">
-                    Cari topik bantuan atau pertanyaan
+                    <T>{"Cari topik bantuan atau pertanyaan"}</T>
                   </label>
                   <input
                     id="help-search-input"
@@ -349,14 +361,16 @@ export function PusatBantuanHub() {
                       setKataKunci(next);
                       setSearchFaqTerbukaId(null);
                     }}
-                    placeholder="Cari bantuan, pembayaran, pengiriman, garansi, pesanan..."
+                    placeholder={t(
+                      "Cari bantuan, pembayaran, pengiriman, garansi, pesanan...",
+                    )}
                     className="h-11 w-full rounded-none border border-[#E5E7EB] bg-white pl-10 pr-9 text-xs text-[#171717] placeholder:text-[#858B96] focus:border-[#171717] focus:outline-none sm:border-r-0"
                   />
                   {inputCari && (
                     <button
                       type="button"
                       onClick={resetPencarian}
-                      aria-label="Hapus pencarian"
+                      aria-label={t("Hapus pencarian")}
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#737987] hover:text-[#171717]"
                     >
                       <X size={14} />
@@ -368,7 +382,7 @@ export function PusatBantuanHub() {
                   type="submit"
                   className="inline-flex h-11 shrink-0 items-center justify-center rounded-none border border-[#171717] bg-[#FFD400] px-7 text-xs font-black uppercase tracking-wider text-[#171717] transition-colors hover:bg-[#E9BD00]"
                 >
-                  Cari
+                  <T>{"Cari"}</T>
                 </button>
               </form>
             </div>
@@ -387,7 +401,9 @@ export function PusatBantuanHub() {
                 <div className="relative flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 rounded-none bg-[#FFD400] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#171717]">
                     <Headphones size={12} />
-                    <span>Support Resmi</span>
+                    <span>
+                      <T>{"Support Resmi"}</T>
+                    </span>
                   </span>
                   <Camera size={24} className="text-[#FFD400]" />
                 </div>
@@ -398,8 +414,11 @@ export function PusatBantuanHub() {
                     <span className="block text-[#FFD400]">HELP CENTER</span>
                   </p>
                   <p className="mt-1.5 text-[11px] leading-relaxed text-gray-300">
-                    Panduan lengkap gear kamera, status pesanan &amp; layanan
-                    purna jual resmi.
+                    <T>
+                      {
+                        "Panduan lengkap gear kamera, status pesanan & layanan purna jual resmi."
+                      }
+                    </T>
                   </p>
                 </div>
               </div>
@@ -415,18 +434,24 @@ export function PusatBantuanHub() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3.5">
               <div>
                 <p className="text-[11px] font-black uppercase tracking-wider text-[#9A7D00]">
-                  Hasil Pencarian Bantuan
+                  <T>{"Hasil Pencarian Bantuan"}</T>
                 </p>
                 <p className="mt-0.5 text-xs text-[#525866]">
-                  Ditemukan{" "}
+                  <T>{"Ditemukan"}</T>
+                  <T> </T>
                   <strong className="text-[#171717]">
-                    {hasilPanduan.length} panduan
-                  </strong>{" "}
-                  dan{" "}
+                    {hasilPanduan.length}
+                    <T>{" panduan"}</T>
+                  </strong>
+                  <T> </T>
+                  <T>{"dan"}</T>
+                  <T> </T>
                   <strong className="text-[#171717]">
                     {hasilFaq.length} FAQ
-                  </strong>{" "}
-                  untuk &ldquo;{kataKunci}&rdquo;
+                  </strong>
+                  <T> </T>
+                  <T>{"untuk “"}</T>
+                  {kataKunci}&rdquo;
                 </p>
               </div>
 
@@ -436,26 +461,35 @@ export function PusatBantuanHub() {
                 className="inline-flex items-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-bold text-[#171717] transition-colors hover:border-[#171717]"
               >
                 <X size={13} />
-                <span>Reset Pencarian</span>
+                <span>
+                  <T>{"Reset Pencarian"}</T>
+                </span>
               </button>
             </div>
 
             {hasilPanduan.length === 0 && hasilFaq.length === 0 ? (
               <div className="py-6 text-center">
                 <p className="text-xs font-bold text-[#171717]">
-                  Tidak ada panduan atau FAQ yang cocok dengan kata kunci
-                  tersebut.
+                  <T>
+                    {
+                      "Tidak ada panduan atau FAQ yang cocok dengan kata kunci tersebut."
+                    }
+                  </T>
                 </p>
                 <p className="mt-1 text-xs text-[#525866]">
-                  Coba kata kunci lain seperti &ldquo;garansi&rdquo;,
-                  &ldquo;qris&rdquo;, &ldquo;ongkir&rdquo;, atau hubungi tim
-                  kami langsung.
+                  <T>
+                    {
+                      "Coba kata kunci lain seperti “garansi”, “qris”, “ongkir”, atau hubungi tim kami langsung."
+                    }
+                  </T>
                 </p>
                 <Link
                   href="/kontak"
                   className="mt-4 inline-flex items-center gap-1.5 rounded-none bg-[#FFD400] px-4 py-2 text-xs font-black uppercase tracking-wider text-[#171717] hover:bg-[#E9BD00]"
                 >
-                  <span>Hubungi Support</span>
+                  <span>
+                    <T>{"Hubungi Support"}</T>
+                  </span>
                   <ArrowRight size={13} />
                 </Link>
               </div>
@@ -464,7 +498,7 @@ export function PusatBantuanHub() {
                 {hasilPanduan.length > 0 && (
                   <div>
                     <h3 className="mb-2.5 text-xs font-black uppercase tracking-wider text-[#171717]">
-                      Panduan Terkait
+                      <T>{"Panduan Terkait"}</T>
                     </h3>
                     <div className="space-y-2">
                       {hasilPanduan.map((item) => {
@@ -483,10 +517,10 @@ export function PusatBantuanHub() {
                               />
                               <div>
                                 <p className="text-xs font-extrabold text-[#171717]">
-                                  {item.title}
+                                  <T>{item.title}</T>
                                 </p>
                                 <p className="text-[11px] text-[#525866]">
-                                  {item.description}
+                                  <T>{item.description}</T>
                                 </p>
                               </div>
                             </div>
@@ -504,7 +538,7 @@ export function PusatBantuanHub() {
                 {hasilFaq.length > 0 && (
                   <div>
                     <h3 className="mb-2.5 text-xs font-black uppercase tracking-wider text-[#171717]">
-                      Pertanyaan FAQ Terkait
+                      <T>{"Pertanyaan FAQ Terkait"}</T>
                     </h3>
                     <div className="space-y-2">
                       {hasilFaq.map((item) => {
@@ -528,7 +562,9 @@ export function PusatBantuanHub() {
                                   : "text-[#171717] hover:bg-[#F7F8FA]"
                               }`}
                             >
-                              <span>{item.question}</span>
+                              <span>
+                                <T>{item.question}</T>
+                              </span>
                               {terbuka ? (
                                 <Minus size={14} className="shrink-0" />
                               ) : (
@@ -537,7 +573,7 @@ export function PusatBantuanHub() {
                             </button>
                             {terbuka && (
                               <div className="border-t border-[#E5E7EB] px-4 py-3 text-xs leading-relaxed text-[#525866]">
-                                {item.answer}
+                                <T>{item.answer}</T>
                               </div>
                             )}
                           </div>
@@ -568,7 +604,9 @@ export function PusatBantuanHub() {
               return (
                 <Link key={item.id} href={item.href} className={baseClass}>
                   <Icon size={14} />
-                  <span>{item.label}</span>
+                  <span>
+                    <T>{item.label}</T>
+                  </span>
                 </Link>
               );
             }
@@ -588,7 +626,9 @@ export function PusatBantuanHub() {
                 className={baseClass}
               >
                 <Icon size={14} />
-                <span>{item.label}</span>
+                <span>
+                  <T>{item.label}</T>
+                </span>
               </button>
             );
           })}
@@ -598,8 +638,8 @@ export function PusatBantuanHub() {
       {/* Topik Bantuan Populer */}
       <section className="container-zugocam mt-8">
         <SectionHeading
-          title="Topik Bantuan Populer"
-          actionLabel="Lihat Semua Panduan"
+          title={t("Topik Bantuan Populer")}
+          actionLabel={t("Lihat Semua Panduan")}
           actionHref="#panduan-bantuan"
         />
 
@@ -617,7 +657,7 @@ export function PusatBantuanHub() {
                   <Icon size={17} strokeWidth={1.8} />
                 </span>
                 <span className="text-xs font-extrabold leading-snug text-[#171717]">
-                  {topik.title}
+                  <T>{topik.title}</T>
                 </span>
               </button>
             );
@@ -627,7 +667,7 @@ export function PusatBantuanHub() {
 
       {/* Jelajahi Kategori Bantuan */}
       <section id="panduan-bantuan" className="container-zugocam mt-10">
-        <SectionHeading title="Jelajahi Kategori Bantuan" />
+        <SectionHeading title={t("Jelajahi Kategori Bantuan")} />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {KATEGORI_BANTUAN.map((kategori) => {
@@ -644,10 +684,10 @@ export function PusatBantuanHub() {
 
                   <div>
                     <h3 className="text-xs font-black uppercase tracking-wide text-[#171717]">
-                      {kategori.title}
+                      <T>{kategori.title}</T>
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#525866]">
-                      {kategori.description}
+                      <T>{kategori.description}</T>
                     </p>
                   </div>
                 </div>
@@ -657,7 +697,9 @@ export function PusatBantuanHub() {
                   onClick={() => setPanduanAktif(kategori)}
                   className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-none bg-[#FFD400] px-4 py-2 text-[11px] font-black uppercase tracking-wider text-[#171717] transition-colors hover:bg-[#E9BD00]"
                 >
-                  <span>Lihat Panduan</span>
+                  <span>
+                    <T>{"Lihat Panduan"}</T>
+                  </span>
                   <ArrowRight size={13} />
                 </button>
               </article>
@@ -669,8 +711,8 @@ export function PusatBantuanHub() {
       {/* Pertanyaan yang Sering Diajukan (FAQ) - 2 Kolom */}
       <section id="bagian-faq" className="container-zugocam mt-10">
         <SectionHeading
-          title="Pertanyaan yang Sering Diajukan (FAQ)"
-          actionLabel="Lihat Semua FAQ"
+          title={t("Pertanyaan yang Sering Diajukan (FAQ)")}
+          actionLabel={t("Lihat Semua FAQ")}
           actionHref="/faq"
         />
 
@@ -690,7 +732,9 @@ export function PusatBantuanHub() {
                       : "bg-white font-bold text-[#171717] hover:bg-[#F7F8FA]"
                   }`}
                 >
-                  <span>{kat.label}</span>
+                  <span>
+                    <T>{kat.label}</T>
+                  </span>
                   <ChevronRight size={14} />
                 </button>
               );
@@ -720,7 +764,9 @@ export function PusatBantuanHub() {
                         : "bg-white text-[#171717] hover:bg-[#F7F8FA]"
                     }`}
                   >
-                    <span>{item.question}</span>
+                    <span>
+                      <T>{item.question}</T>
+                    </span>
                     {terbuka ? (
                       <Minus size={15} className="shrink-0" />
                     ) : (
@@ -730,7 +776,7 @@ export function PusatBantuanHub() {
 
                   {terbuka && (
                     <div className="border-t border-[#E5E7EB] px-5 py-4 text-xs leading-relaxed text-[#525866]">
-                      {item.answer}
+                      <T>{item.answer}</T>
                     </div>
                   )}
                 </div>
@@ -745,10 +791,14 @@ export function PusatBantuanHub() {
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Kiri: Hubungi Kami */}
           <div className="lg:col-span-7">
-            <SectionHeading title="Hubungi Kami" />
+            <SectionHeading title={t("Hubungi Kami")} />
             <p className="-mt-2 mb-4 text-xs text-[#525866]">
-              Tim ZUGOCAM siap membantu pertanyaan produk, konsultasi lensa,
-              maupun kendala transaksi Anda ({STORE_CONTACT.hours}).
+              <T>
+                {
+                  "Tim ZUGOCAM siap membantu pertanyaan produk, konsultasi lensa, maupun kendala transaksi Anda ("
+                }
+              </T>
+              <T>{STORE_CONTACT.hours}</T>).
             </p>
 
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -762,14 +812,16 @@ export function PusatBantuanHub() {
                     Email
                   </p>
                   <p className="mt-1 truncate text-[11px] text-[#525866]">
-                    {STORE_CONTACT.email}
+                    <T>{STORE_CONTACT.email}</T>
                   </p>
                 </div>
                 <a
                   href={`mailto:${STORE_CONTACT.email}`}
                   className="mt-3 inline-flex w-full items-center justify-center gap-1 rounded-none bg-[#FFD400] px-2.5 py-2 text-[11px] font-black text-[#171717] transition-colors hover:bg-[#E9BD00]"
                 >
-                  <span>Kirim Email</span>
+                  <span>
+                    <T>{"Kirim Email"}</T>
+                  </span>
                   <ArrowRight size={12} />
                 </a>
               </div>
@@ -784,7 +836,7 @@ export function PusatBantuanHub() {
                     WhatsApp
                   </p>
                   <p className="mt-1 truncate text-[11px] text-[#525866]">
-                    {STORE_CONTACT.whatsappDisplay}
+                    <T>{STORE_CONTACT.whatsappDisplay}</T>
                   </p>
                 </div>
                 {STORE_CONTACT.whatsappValid ? (
@@ -794,7 +846,9 @@ export function PusatBantuanHub() {
                     rel="noopener noreferrer"
                     className="mt-3 inline-flex w-full items-center justify-center gap-1 rounded-none bg-[#FFD400] px-2.5 py-2 text-[11px] font-black text-[#171717] transition-colors hover:bg-[#E9BD00]"
                   >
-                    <span>Chat Sekarang</span>
+                    <span>
+                      <T>{"Chat Sekarang"}</T>
+                    </span>
                     <ArrowRight size={12} />
                   </a>
                 ) : (
@@ -802,7 +856,9 @@ export function PusatBantuanHub() {
                     href="/kontak"
                     className="mt-3 inline-flex w-full items-center justify-center gap-1 rounded-none bg-[#FFD400] px-2.5 py-2 text-[11px] font-black text-[#171717] transition-colors hover:bg-[#E9BD00]"
                   >
-                    <span>Chat Sekarang</span>
+                    <span>
+                      <T>{"Chat Sekarang"}</T>
+                    </span>
                     <ArrowRight size={12} />
                   </Link>
                 )}
@@ -815,10 +871,10 @@ export function PusatBantuanHub() {
                     <Phone size={17} />
                   </span>
                   <p className="mt-2.5 text-xs font-extrabold text-[#171717]">
-                    Telepon
+                    <T>{"Telepon"}</T>
                   </p>
                   <p className="mt-1 truncate text-[11px] text-[#525866]">
-                    {STORE_CONTACT.phoneDisplay}
+                    <T>{STORE_CONTACT.phoneDisplay}</T>
                   </p>
                 </div>
                 {STORE_CONTACT.phoneValid ? (
@@ -826,7 +882,9 @@ export function PusatBantuanHub() {
                     href={`tel:+${STORE_CONTACT.phoneRaw}`}
                     className="mt-3 inline-flex w-full items-center justify-center gap-1 rounded-none bg-[#FFD400] px-2.5 py-2 text-[11px] font-black text-[#171717] transition-colors hover:bg-[#E9BD00]"
                   >
-                    <span>Hubungi Kami</span>
+                    <span>
+                      <T>{"Hubungi Kami"}</T>
+                    </span>
                     <ArrowRight size={12} />
                   </a>
                 ) : (
@@ -834,7 +892,9 @@ export function PusatBantuanHub() {
                     href="/kontak"
                     className="mt-3 inline-flex w-full items-center justify-center gap-1 rounded-none bg-[#FFD400] px-2.5 py-2 text-[11px] font-black text-[#171717] transition-colors hover:bg-[#E9BD00]"
                   >
-                    <span>Hubungi Kami</span>
+                    <span>
+                      <T>{"Hubungi Kami"}</T>
+                    </span>
                     <ArrowRight size={12} />
                   </Link>
                 )}
@@ -847,17 +907,19 @@ export function PusatBantuanHub() {
                     <Share2 size={17} />
                   </span>
                   <p className="mt-2.5 text-xs font-extrabold text-[#171717]">
-                    Media Sosial
+                    <T>{"Media Sosial"}</T>
                   </p>
                   <p className="mt-1 truncate text-[11px] text-[#525866]">
-                    {STORE_CONTACT.socialHandle}
+                    <T>{STORE_CONTACT.socialHandle}</T>
                   </p>
                 </div>
                 <Link
                   href="/kontak"
                   className="mt-3 inline-flex w-full items-center justify-center gap-1 rounded-none bg-[#FFD400] px-2.5 py-2 text-[11px] font-black text-[#171717] transition-colors hover:bg-[#E9BD00]"
                 >
-                  <span>Lihat Kontak</span>
+                  <span>
+                    <T>{"Lihat Kontak"}</T>
+                  </span>
                   <ArrowRight size={12} />
                 </Link>
               </div>
@@ -866,10 +928,13 @@ export function PusatBantuanHub() {
 
           {/* Kanan: Ajukan Permintaan Bantuan */}
           <div className="lg:col-span-5">
-            <SectionHeading title="Ajukan Permintaan Bantuan" />
+            <SectionHeading title={t("Ajukan Permintaan Bantuan")} />
             <p className="-mt-2 mb-4 text-xs text-[#525866]">
-              Tidak menemukan jawaban yang Anda cari? Kirim pesan langsung ke
-              tim support kami atau pantau status pesanan Anda.
+              <T>
+                {
+                  "Tidak menemukan jawaban yang Anda cari? Kirim pesan langsung ke tim support kami atau pantau status pesanan Anda."
+                }
+              </T>
             </p>
 
             <div className="space-y-3 rounded-none border border-[#E5E7EB] bg-[#FAFAFB] p-5">
@@ -878,7 +943,9 @@ export function PusatBantuanHub() {
                 className="flex w-full items-center justify-center gap-2 rounded-none bg-[#FFD400] px-5 py-3 text-xs font-black uppercase tracking-wider text-[#171717] transition-colors hover:bg-[#E9BD00]"
               >
                 <MessageCircle size={15} />
-                <span>Hubungi Tim Support</span>
+                <span>
+                  <T>{"Hubungi Tim Support"}</T>
+                </span>
                 <ArrowRight size={14} />
               </Link>
 
@@ -887,7 +954,9 @@ export function PusatBantuanHub() {
                 className="flex w-full items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-5 py-3 text-xs font-black uppercase tracking-wider text-[#171717] transition-colors hover:bg-[#171717] hover:text-white"
               >
                 <Search size={15} />
-                <span>Lacak Status Pesanan</span>
+                <span>
+                  <T>{"Lacak Status Pesanan"}</T>
+                </span>
                 <ArrowRight size={14} />
               </Link>
 
@@ -896,7 +965,9 @@ export function PusatBantuanHub() {
                 className="flex w-full items-center justify-center gap-2 pt-1 text-[11px] font-bold text-[#525866] transition-colors hover:text-[#171717]"
               >
                 <Info size={13} />
-                <span>Kenali Jaminan &amp; Profil ZUGOCAM →</span>
+                <span>
+                  <T>{"Kenali Jaminan & Profil ZUGOCAM →"}</T>
+                </span>
               </Link>
             </div>
           </div>
@@ -906,8 +977,8 @@ export function PusatBantuanHub() {
       {/* Kebijakan Resmi ZUGOCAM */}
       <section id="bagian-kebijakan" className="container-zugocam mt-10">
         <SectionHeading
-          title="Kebijakan Resmi ZUGOCAM"
-          actionLabel="Lihat Semua Kebijakan"
+          title={t("Kebijakan Resmi ZUGOCAM")}
+          actionLabel={t("Lihat Semua Kebijakan")}
           actionHref="/kebijakan"
         />
 
@@ -925,10 +996,10 @@ export function PusatBantuanHub() {
                 </span>
                 <div className="min-w-0">
                   <h3 className="text-xs font-black text-[#171717]">
-                    {kebijakan.title}
+                    <T>{kebijakan.title}</T>
                   </h3>
                   <p className="mt-1 text-[11px] leading-relaxed text-[#525866]">
-                    {kebijakan.description}
+                    <T>{kebijakan.description}</T>
                   </p>
                 </div>
               </Link>
@@ -953,23 +1024,23 @@ export function PusatBantuanHub() {
             <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] pb-4">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-[#9A7D00]">
-                  Panduan Bantuan ZUGOCAM
+                  <T>{"Panduan Bantuan ZUGOCAM"}</T>
                 </p>
                 <h3
                   id="panduan-modal-title"
                   className="mt-1 text-lg font-black uppercase text-[#171717]"
                 >
-                  {panduanAktif.title}
+                  <T>{panduanAktif.title}</T>
                 </h3>
                 <p className="mt-1 text-xs text-[#525866]">
-                  {panduanAktif.description}
+                  <T>{panduanAktif.description}</T>
                 </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => setPanduanAktif(null)}
-                aria-label="Tutup panduan"
+                aria-label={t("Tutup panduan")}
                 className="flex size-8 shrink-0 items-center justify-center rounded-none border border-[#E5E7EB] text-[#171717] transition-colors hover:border-[#171717] hover:bg-[#FFD400]"
               >
                 <X size={16} />
@@ -985,14 +1056,18 @@ export function PusatBantuanHub() {
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-none bg-[#171717] text-[11px] font-black text-[#FFD400]">
                     {index + 1}
                   </span>
-                  <span className="pt-0.5 text-[#525866]">{step}</span>
+                  <span className="pt-0.5 text-[#525866]">
+                    <T>{step}</T>
+                  </span>
                 </li>
               ))}
             </ol>
 
             <div className="mt-5 flex items-start gap-2.5 rounded-none border border-[#FFD400] bg-[#FFFBEB] p-3.5 text-xs text-[#171717]">
               <Lightbulb size={16} className="mt-0.5 shrink-0 text-[#9A7D00]" />
-              <p className="leading-relaxed">{panduanAktif.tip}</p>
+              <p className="leading-relaxed">
+                <T>{panduanAktif.tip}</T>
+              </p>
             </div>
 
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
@@ -1001,7 +1076,9 @@ export function PusatBantuanHub() {
                 onClick={() => setPanduanAktif(null)}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-none bg-[#FFD400] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-[#171717] transition-colors hover:bg-[#E9BD00]"
               >
-                <span>{panduanAktif.actionLabel}</span>
+                <span>
+                  <T>{panduanAktif.actionLabel}</T>
+                </span>
                 <ArrowRight size={14} />
               </Link>
 
@@ -1016,7 +1093,9 @@ export function PusatBantuanHub() {
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-none border border-[#171717] bg-white px-4 py-2.5 text-xs font-black uppercase tracking-wider text-[#171717] transition-colors hover:bg-[#F4F5F7]"
               >
                 <HelpCircle size={14} />
-                <span>Lihat FAQ Terkait</span>
+                <span>
+                  <T>{"Lihat FAQ Terkait"}</T>
+                </span>
               </button>
             </div>
           </div>

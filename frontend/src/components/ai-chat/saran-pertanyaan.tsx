@@ -1,13 +1,10 @@
 "use client";
+import { T } from "@/i18n/text";
+import { t } from "@/i18n/language.store";
 
-import {
-  ArrowUpRight,
-  Lightbulb,
-} from "lucide-react";
+import { ArrowUpRight, Lightbulb } from "lucide-react";
 
-import type {
-  AiMode,
-} from "@/features/ai-chat/ai-chat.types";
+import type { AiMode } from "@/features/ai-chat/ai-chat.types";
 
 // Properti saran pertanyaan.
 interface SaranPertanyaanProps {
@@ -16,10 +13,7 @@ interface SaranPertanyaanProps {
 }
 
 // Saran pertanyaan berdasarkan mode Eza.
-export function SaranPertanyaan({
-  mode,
-  onSelect,
-}: SaranPertanyaanProps) {
+export function SaranPertanyaan({ mode, onSelect }: SaranPertanyaanProps) {
   const saranPencarian = [
     "Rekomendasikan kamera untuk pemula.",
     "Kamera yang bagus untuk video dan vlog?",
@@ -32,10 +26,7 @@ export function SaranPertanyaan({
     "Apakah produk ini cocok untuk pemula?",
   ];
 
-  const daftarSaran =
-    mode === "pencarian"
-      ? saranPencarian
-      : saranSpesifikasi;
+  const daftarSaran = mode === "pencarian" ? saranPencarian : saranSpesifikasi;
 
   return (
     <div className="space-y-2">
@@ -43,7 +34,7 @@ export function SaranPertanyaan({
         <Lightbulb className="size-3.5 text-yellow-600" />
 
         <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-          Coba tanyakan
+          <T>{"Coba tanyakan"}</T>
         </p>
       </div>
 
@@ -52,10 +43,12 @@ export function SaranPertanyaan({
           <button
             key={pertanyaan}
             type="button"
-            onClick={() => onSelect(pertanyaan)}
+            onClick={() => onSelect(t(pertanyaan))}
             className="flex items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-left text-xs leading-5 text-neutral-600 transition hover:border-yellow-400 hover:bg-yellow-50 hover:text-neutral-950"
           >
-            <span>{pertanyaan}</span>
+            <span>
+              <T>{pertanyaan}</T>
+            </span>
 
             <ArrowUpRight className="size-3.5 shrink-0 text-neutral-400" />
           </button>

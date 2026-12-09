@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -75,6 +77,8 @@ function SlideIcon({ type }: { readonly type: SlideHero["icon"] }) {
 }
 
 export function HeroSlider() {
+  const { t } = useBahasa();
+
   const [indeksAktif, setIndeksAktif] = useState(0);
   const slide = daftarSlide[indeksAktif] ?? daftarSlide[0];
 
@@ -100,7 +104,7 @@ export function HeroSlider() {
         <button
           type="button"
           onClick={slideSebelumnya}
-          aria-label="Slide sebelumnya"
+          aria-label={t("Slide sebelumnya")}
           className="absolute left-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-none border border-white/20 bg-[#262626]/90 text-white shadow-sm transition-colors hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
         >
           <ChevronLeft size={18} />
@@ -110,7 +114,7 @@ export function HeroSlider() {
         <button
           type="button"
           onClick={slideBerikutnya}
-          aria-label="Slide berikutnya"
+          aria-label={t("Slide berikutnya")}
           className="absolute right-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-none border border-white/20 bg-[#262626]/90 text-white shadow-sm transition-colors hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
         >
           <ChevronRight size={18} />
@@ -120,15 +124,15 @@ export function HeroSlider() {
           {/* Konten Kiri */}
           <div>
             <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#FFD400]">
-              {slide.eyebrow}
+              <T>{slide.eyebrow}</T>
             </p>
 
             <h1 className="mt-2 max-w-xl text-2xl font-black leading-[1.12] tracking-tight text-white sm:text-4xl">
-              {slide.judul}
+              <T>{slide.judul}</T>
             </h1>
 
             <p className="mt-3 max-w-lg text-xs leading-relaxed text-neutral-300 sm:text-sm">
-              {slide.deskripsi}
+              <T>{slide.deskripsi}</T>
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -136,7 +140,9 @@ export function HeroSlider() {
                 href={slide.hrefCta}
                 className="inline-flex h-10 items-center gap-2 rounded-none bg-[#FFD400] px-5 text-xs font-black uppercase tracking-wider text-[#171717] shadow-2xs transition-colors hover:bg-[#E9BD00]"
               >
-                <span>{slide.labelCta}</span>
+                <span>
+                  <T>{slide.labelCta}</T>
+                </span>
                 <ArrowRight size={15} />
               </Link>
 
@@ -144,7 +150,7 @@ export function HeroSlider() {
                 href="/pencarian"
                 className="inline-flex h-10 items-center gap-2 rounded-none border border-white/30 bg-white/5 px-4 text-xs font-extrabold text-white transition-colors hover:border-[#FFD400] hover:text-[#FFD400]"
               >
-                Tanya Asisten Eza
+                <T>{"Tanya Asisten Eza"}</T>
               </Link>
             </div>
 
@@ -155,7 +161,7 @@ export function HeroSlider() {
                   key={item.eyebrow}
                   type="button"
                   onClick={() => setIndeksAktif(idx)}
-                  aria-label={`Pilih slide ${idx + 1}`}
+                  aria-label={t(`Pilih slide ${idx + 1}`)}
                   className={`h-2 rounded-none transition-all ${
                     idx === indeksAktif
                       ? "w-6 bg-[#FFD400]"
@@ -170,17 +176,17 @@ export function HeroSlider() {
           <div className="relative flex min-h-[200px] flex-col items-center justify-center rounded-none border border-[#FFD400]/40 bg-[#0D0D0D] p-6 text-white shadow-lg">
             <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-none bg-[#FFD400] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#171717]">
               <ShieldCheck size={12} />
-              {slide.labelBadge}
+              <T>{slide.labelBadge}</T>
             </span>
 
             <SlideIcon type={slide.icon} />
 
             <div className="mt-4 w-full border-t border-white/15 pt-3 text-center">
               <p className="text-xs font-black tracking-wider text-[#FFD400]">
-                {slide.judulShowcase}
+                <T>{slide.judulShowcase}</T>
               </p>
               <p className="mt-0.5 text-[11px] text-gray-300">
-                {slide.subShowcase}
+                <T>{slide.subShowcase}</T>
               </p>
             </div>
           </div>

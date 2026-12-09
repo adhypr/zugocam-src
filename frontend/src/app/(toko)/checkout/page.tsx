@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -61,6 +63,8 @@ function salinAlamatKePesanan(item: AlamatPengguna): AlamatPesanan {
 }
 
 export default function HalamanCheckout() {
+  const { t } = useBahasa();
+
   const router = useRouter();
   const { data: user, isLoading: isAuthLoading } = usePenggunaAktif();
   const profilQuery = useProfilPengguna();
@@ -264,7 +268,7 @@ export default function HalamanCheckout() {
     const error = validasiDataPengiriman();
     if (error) {
       setErrorForm(error);
-      toast.error(error);
+      toast.error(t(error));
       return;
     }
     setErrorForm("");
@@ -274,14 +278,14 @@ export default function HalamanCheckout() {
 
   async function handleBuatPesanan() {
     if (!setujuSyarat) {
-      toast.error("Setujui Syarat & Ketentuan terlebih dahulu.");
+      toast.error(t("Setujui Syarat & Ketentuan terlebih dahulu."));
       return;
     }
 
     const error = validasiDataPengiriman();
     if (error) {
       setErrorForm(error);
-      toast.error(error);
+      toast.error(t(error));
       setFase("pengiriman");
       return;
     }
@@ -348,7 +352,7 @@ export default function HalamanCheckout() {
       }
       resetDraft();
 
-      toast.success("Pesanan berhasil dibuat! Lanjutkan pembayaran.");
+      toast.success(t("Pesanan berhasil dibuat! Lanjutkan pembayaran."));
 
       const orderNumber = response.data.orderNumber;
       const qs =
@@ -362,7 +366,7 @@ export default function HalamanCheckout() {
           ? error.message
           : "Pesanan belum berhasil dibuat.";
       setErrorForm(pesan);
-      toast.error(pesan);
+      toast.error(t(pesan));
     }
   }
 
@@ -370,7 +374,7 @@ export default function HalamanCheckout() {
     return (
       <main className="flex min-h-[60vh] items-center justify-center bg-[#F7F8FA] px-4">
         <p className="text-xs font-semibold text-[#525252]">
-          Menyiapkan halaman checkout...
+          <T>{"Menyiapkan halaman checkout..."}</T>
         </p>
       </main>
     );
@@ -384,24 +388,27 @@ export default function HalamanCheckout() {
             <LockKeyhole className="size-7" />
           </div>
           <h1 className="mt-5 text-lg font-black uppercase text-[#171717]">
-            Masuk Diperlukan untuk Checkout
+            <T>{"Masuk Diperlukan untuk Checkout"}</T>
           </h1>
           <p className="mt-2 text-xs leading-relaxed text-[#525252]">
-            Silakan masuk ke akun ZUGOCAM terlebih dahulu sebelum melanjutkan
-            proses pengiriman dan pembayaran.
+            <T>
+              {
+                "Silakan masuk ke akun ZUGOCAM terlebih dahulu sebelum melanjutkan proses pengiriman dan pembayaran."
+              }
+            </T>
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/masuk?next=%2Fcheckout"
               className="inline-flex h-10 items-center rounded-none bg-[#FFD400] px-5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
             >
-              Masuk ke Akun
+              <T>{"Masuk ke Akun"}</T>
             </Link>
             <Link
               href="/keranjang"
               className="inline-flex h-10 items-center rounded-none border border-[#171717] bg-white px-5 text-xs font-bold uppercase text-[#171717]"
             >
-              Kembali ke Keranjang
+              <T>{"Kembali ke Keranjang"}</T>
             </Link>
           </div>
         </div>
@@ -413,7 +420,7 @@ export default function HalamanCheckout() {
     return (
       <main className="flex min-h-[60vh] items-center justify-center bg-[#F7F8FA] px-4">
         <p className="text-xs font-semibold text-[#525252]">
-          Mengalihkan ke keranjang...
+          <T>{"Mengalihkan ke keranjang..."}</T>
         </p>
       </main>
     );
@@ -436,18 +443,20 @@ export default function HalamanCheckout() {
                 className="inline-flex items-center gap-1 font-medium hover:text-[#171717]"
               >
                 <Home className="size-3.5" />
-                <span>Beranda</span>
+                <span>
+                  <T>{"Beranda"}</T>
+                </span>
               </Link>
               <ChevronRight className="size-3.5 text-[#A3A3A3]" />
               <Link
                 href="/keranjang"
                 className="font-medium hover:text-[#171717]"
               >
-                Keranjang
+                <T>{"Keranjang"}</T>
               </Link>
               <ChevronRight className="size-3.5 text-[#A3A3A3]" />
               <span className="font-bold text-[#171717]">
-                {fase === "pengiriman" ? "Checkout" : "Review Pesanan"}
+                <T>{fase === "pengiriman" ? "Checkout" : "Review Pesanan"}</T>
               </span>
             </nav>
 
@@ -457,7 +466,9 @@ export default function HalamanCheckout() {
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#525252] transition hover:text-[#171717]"
               >
                 <ArrowLeft className="size-3.5" />
-                <span>Kembali ke Keranjang</span>
+                <span>
+                  <T>{"Kembali ke Keranjang"}</T>
+                </span>
               </Link>
             ) : (
               <button
@@ -469,7 +480,9 @@ export default function HalamanCheckout() {
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#525252] transition hover:text-[#171717]"
               >
                 <ArrowLeft className="size-3.5" />
-                <span>Kembali ke Pengiriman</span>
+                <span>
+                  <T>{"Kembali ke Pengiriman"}</T>
+                </span>
               </button>
             )}
           </div>
@@ -477,12 +490,14 @@ export default function HalamanCheckout() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717] sm:text-3xl">
-                {fase === "pengiriman" ? "Checkout" : "Review Pesanan"}
+                <T>{fase === "pengiriman" ? "Checkout" : "Review Pesanan"}</T>
               </h1>
               <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-                {fase === "pengiriman"
-                  ? "Lengkapi informasi pengiriman, pilih metode pengiriman dan pembayaran."
-                  : "Periksa kembali seluruh detail pesanan Anda sebelum membuat pesanan."}
+                <T>
+                  {fase === "pengiriman"
+                    ? "Lengkapi informasi pengiriman, pilih metode pengiriman dan pembayaran."
+                    : "Periksa kembali seluruh detail pesanan Anda sebelum membuat pesanan."}
+                </T>
               </p>
             </div>
 
@@ -508,7 +523,9 @@ export default function HalamanCheckout() {
             className="flex items-start gap-2.5 rounded-none border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700"
           >
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
-            <span>{errorForm}</span>
+            <span>
+              <T>{errorForm}</T>
+            </span>
           </div>
         )}
 

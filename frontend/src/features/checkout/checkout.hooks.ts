@@ -1,23 +1,17 @@
-import {
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+"use client";
+import { t } from "@/i18n/language.store";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { toast } from "sonner";
 
-import {
-  checkoutApi,
-} from "./checkout.api";
+import { checkoutApi } from "./checkout.api";
 
-import type {
-  CreateOrderPayload,
-} from "./checkout.types";
+import type { CreateOrderPayload } from "./checkout.types";
 
 export const checkoutQueryKeys = {
   all: ["checkout"] as const,
 
-  buatPesanan: () =>
-    [...checkoutQueryKeys.all, "buat-pesanan"] as const,
+  buatPesanan: () => [...checkoutQueryKeys.all, "buat-pesanan"] as const,
 };
 
 export function useBuatPesanan() {
@@ -26,9 +20,8 @@ export function useBuatPesanan() {
   return useMutation({
     mutationKey: checkoutQueryKeys.buatPesanan(),
 
-    mutationFn: (
-      payload: CreateOrderPayload,
-    ) => checkoutApi.buatPesanan(payload),
+    mutationFn: (payload: CreateOrderPayload) =>
+      checkoutApi.buatPesanan(payload),
 
     onSuccess: async (pesanan) => {
       // Memperbarui cache setelah pesanan berhasil dibuat.
@@ -54,15 +47,11 @@ export function useBuatPesanan() {
         }),
       ]);
 
-      toast.success(
-        `Pesanan ${pesanan.orderNumber} berhasil dibuat.`,
-      );
+      toast.success(t(`Pesanan ${pesanan.orderNumber} berhasil dibuat.`));
     },
 
     onError: (error: Error) => {
-      toast.error(
-        error.message || "Pesanan gagal dibuat.",
-      );
+      toast.error(t(error.message || "Pesanan gagal dibuat."));
     },
   });
 }

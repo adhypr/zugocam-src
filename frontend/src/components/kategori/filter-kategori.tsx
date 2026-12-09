@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import type { FormEvent } from "react";
 import { Search, X } from "lucide-react";
@@ -16,6 +18,8 @@ export function FilterKategori({
   onSearch,
   totalKategori,
 }: FilterKategoriProps) {
+  const { t } = useBahasa();
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onSearch();
@@ -32,12 +36,16 @@ export function FilterKategori({
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 bg-[#FFD400]" />
           <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
-            Pilih Kategori ({totalKategori})
+            <T>{"Pilih Kategori ("}</T>
+            {totalKategori})
           </h2>
         </div>
         <p className="mt-1 text-xs text-[#737373]">
-          Klik salah satu kartu kategori untuk langsung melihat daftar produknya
-          di bawah, atau cari nama kategori tertentu.
+          <T>
+            {
+              "Klik salah satu kartu kategori untuk langsung melihat daftar produknya di bawah, atau cari nama kategori tertentu."
+            }
+          </T>
         </p>
       </div>
 
@@ -48,19 +56,21 @@ export function FilterKategori({
       >
         <label className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-none border border-[#D4D4D4] bg-white px-3 transition-colors focus-within:border-[#171717]">
           <Search size={16} className="shrink-0 text-[#737373]" />
-          <span className="sr-only">Cari kategori</span>
+          <span className="sr-only">
+            <T>{"Cari kategori"}</T>
+          </span>
           <input
             type="search"
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            placeholder="Cari nama kategori..."
+            placeholder={t("Cari nama kategori...")}
             className="w-full bg-transparent text-xs text-[#171717] outline-none placeholder:text-[#9CA3AF]"
           />
           {value && (
             <button
               type="button"
               onClick={handleReset}
-              aria-label="Hapus pencarian"
+              aria-label={t("Hapus pencarian")}
               className="shrink-0 text-[#737373] hover:text-[#171717]"
             >
               <X size={15} />
@@ -72,7 +82,7 @@ export function FilterKategori({
           type="submit"
           className="h-10 shrink-0 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#E5BE00]"
         >
-          Cari
+          <T>{"Cari"}</T>
         </button>
       </form>
     </div>

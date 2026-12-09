@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -10,6 +12,7 @@ import { useDaftarKategori } from "@/features/kategori/kategori.hooks";
 
 import { AksiAkunToko } from "./aksi-akun-toko";
 import { PencarianGlobal } from "./pencarian-global";
+import { PilihanBahasa } from "./pilihan-bahasa";
 
 const daftarBrandMenu = [
   "Sony",
@@ -25,6 +28,8 @@ const MAKSIMAL_KATEGORI_DROPDOWN = 10;
 type DropdownAktif = "kategori" | "brand" | null;
 
 export function HeaderToko() {
+  const { t } = useBahasa();
+
   const pathname = usePathname();
   const navRef = useRef<HTMLElement | null>(null);
   const [menuTerbuka, setMenuTerbuka] = useState<DropdownAktif>(null);
@@ -82,7 +87,7 @@ export function HeaderToko() {
         {/* Brand Logo */}
         <Link
           href="/"
-          aria-label="ZUGOCAM Beranda"
+          aria-label={t("ZUGOCAM Beranda")}
           className="flex shrink-0 items-center gap-2.5"
         >
           <span className="flex size-9 items-center justify-center rounded-none bg-[#171717] text-[#FFD400]">
@@ -102,7 +107,7 @@ export function HeaderToko() {
         {/* Inline Menu Navigasi (Desktop) */}
         <nav
           ref={navRef}
-          aria-label="Navigasi utama"
+          aria-label={t("Navigasi utama")}
           className="hidden shrink-0 items-center gap-1 lg:flex"
         >
           <Link
@@ -113,7 +118,7 @@ export function HeaderToko() {
                 : "text-[#171717] hover:bg-[#F4F5F7]"
             }`}
           >
-            Beranda
+            <T>{"Beranda"}</T>
           </Link>
 
           <Link
@@ -124,7 +129,9 @@ export function HeaderToko() {
                 : "text-[#171717] hover:bg-[#F4F5F7]"
             }`}
           >
-            <span>Produk</span>
+            <span>
+              <T>{"Produk"}</T>
+            </span>
           </Link>
 
           {/* Dropdown Kategori */}
@@ -145,7 +152,9 @@ export function HeaderToko() {
                     : "text-[#171717] hover:bg-[#F4F5F7]"
               }`}
             >
-              <span>Kategori</span>
+              <span>
+                <T>{"Kategori"}</T>
+              </span>
               <ChevronDown
                 size={14}
                 className={`transition-transform ${
@@ -165,20 +174,22 @@ export function HeaderToko() {
                   onClick={() => setMenuTerbuka(null)}
                   className="flex items-center justify-between rounded-none px-3 py-2 text-xs font-extrabold text-[#171717] hover:bg-[#FFFBEB]"
                 >
-                  <span>Semua Kategori</span>
+                  <span>
+                    <T>{"Semua Kategori"}</T>
+                  </span>
                   <span className="text-[10px] font-bold text-[#9A7D00]">
-                    Katalog →
+                    <T>{"Katalog →"}</T>
                   </span>
                 </Link>
                 <div className="my-1 border-t border-[#F1F3F5]" />
 
                 {kategoriLoading ? (
                   <p className="px-3 py-2 text-xs text-[#858B96]">
-                    Memuat kategori...
+                    <T>{"Memuat kategori..."}</T>
                   </p>
                 ) : kategoriDropdown.length === 0 ? (
                   <p className="px-3 py-2 text-xs text-[#858B96]">
-                    Belum ada kategori aktif
+                    <T>{"Belum ada kategori aktif"}</T>
                   </p>
                 ) : (
                   <div
@@ -214,8 +225,9 @@ export function HeaderToko() {
                     >
                       +
                       {daftarKategoriDinamis.length -
-                        MAKSIMAL_KATEGORI_DROPDOWN}{" "}
-                      Kategori Lainnya →
+                        MAKSIMAL_KATEGORI_DROPDOWN}
+                      <T> </T>
+                      <T>{"Kategori Lainnya →"}</T>
                     </Link>
                   </>
                 )}
@@ -255,7 +267,7 @@ export function HeaderToko() {
                     onClick={() => setMenuTerbuka(null)}
                     className="block rounded-none px-3 py-2 text-xs font-semibold text-[#525866] transition-colors hover:bg-[#FFFBDB] hover:text-[#171717]"
                   >
-                    {brand}
+                    <T>{brand}</T>
                   </Link>
                 ))}
               </div>
@@ -270,7 +282,7 @@ export function HeaderToko() {
                 : "text-[#171717] hover:bg-[#F4F5F7]"
             }`}
           >
-            Promo
+            <T>{"Promo"}</T>
           </Link>
         </nav>
 
@@ -280,7 +292,10 @@ export function HeaderToko() {
         </div>
 
         {/* Wishlist, Akun, Keranjang */}
-        <AksiAkunToko />
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <PilihanBahasa />
+          <AksiAkunToko />
+        </div>
       </div>
     </header>
   );

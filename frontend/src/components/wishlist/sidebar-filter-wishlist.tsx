@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -40,6 +42,8 @@ export function SidebarFilterWishlist({
   onUbahFilter,
   onReset,
 }: SidebarFilterWishlistProps) {
+  const { t } = useBahasa();
+
   const [bukaKategori, setBukaKategori] = useState(true);
   const [bukaBrand, setBukaBrand] = useState(true);
   const [bukaStok, setBukaStok] = useState(true);
@@ -73,7 +77,7 @@ export function SidebarFilterWishlist({
     <aside className="rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717]">
       {/* Header Hitam */}
       <div className="bg-[#171717] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white">
-        Filter Favorit
+        <T>{"Filter Favorit"}</T>
       </div>
 
       <div className="divide-y divide-[#E5E7EB]">
@@ -84,7 +88,9 @@ export function SidebarFilterWishlist({
             onClick={() => setBukaKategori((prev) => !prev)}
             className="flex w-full items-center justify-between text-xs font-black text-[#171717]"
           >
-            <span>Kategori</span>
+            <span>
+              <T>{"Kategori"}</T>
+            </span>
             {bukaKategori ? (
               <ChevronUp className="size-3.5 text-[#525252]" />
             ) : (
@@ -105,7 +111,8 @@ export function SidebarFilterWishlist({
                   className="size-3.5 accent-[#171717]"
                 />
                 <span className="font-semibold">
-                  Semua Kategori ({hitungKetersediaan.semua})
+                  <T>{"Semua Kategori ("}</T>
+                  {hitungKetersediaan.semua})
                 </span>
               </label>
 
@@ -124,7 +131,7 @@ export function SidebarFilterWishlist({
                     className="size-3.5 accent-[#171717]"
                   />
                   <span className="truncate">
-                    {opsi.label} ({opsi.count})
+                    <T>{opsi.label}</T> ({opsi.count})
                   </span>
                 </label>
               ))}
@@ -158,7 +165,8 @@ export function SidebarFilterWishlist({
                   className="size-3.5 accent-[#171717]"
                 />
                 <span className="font-semibold">
-                  Semua Brand ({hitungKetersediaan.semua})
+                  <T>{"Semua Brand ("}</T>
+                  {hitungKetersediaan.semua})
                 </span>
               </label>
 
@@ -177,7 +185,7 @@ export function SidebarFilterWishlist({
                     className="size-3.5 accent-[#171717]"
                   />
                   <span className="truncate">
-                    {opsi.label} ({opsi.count})
+                    <T>{opsi.label}</T> ({opsi.count})
                   </span>
                 </label>
               ))}
@@ -192,7 +200,9 @@ export function SidebarFilterWishlist({
             onClick={() => setBukaStok((prev) => !prev)}
             className="flex w-full items-center justify-between text-xs font-black text-[#171717]"
           >
-            <span>Ketersediaan</span>
+            <span>
+              <T>{"Ketersediaan"}</T>
+            </span>
             {bukaStok ? (
               <ChevronUp className="size-3.5 text-[#525252]" />
             ) : (
@@ -240,7 +250,7 @@ export function SidebarFilterWishlist({
                     className="size-3.5 accent-[#171717]"
                   />
                   <span>
-                    {item.label} ({item.count})
+                    <T>{item.label}</T> ({item.count})
                   </span>
                 </label>
               ))}
@@ -255,7 +265,9 @@ export function SidebarFilterWishlist({
             onClick={() => setBukaHarga((prev) => !prev)}
             className="flex w-full items-center justify-between text-xs font-black text-[#171717]"
           >
-            <span>Rentang Harga</span>
+            <span>
+              <T>{"Rentang Harga"}</T>
+            </span>
             {bukaHarga ? (
               <ChevronUp className="size-3.5 text-[#525252]" />
             ) : (
@@ -278,7 +290,7 @@ export function SidebarFilterWishlist({
                 <input
                   type="text"
                   inputMode="numeric"
-                  placeholder="Rp Maks"
+                  placeholder={t("Rp Maks")}
                   value={draftMaxHarga}
                   onChange={(event) => setDraftMaxHarga(event.target.value)}
                   className="h-8 w-full min-w-0 rounded-none border border-[#D4D4D4] px-2 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
@@ -290,7 +302,7 @@ export function SidebarFilterWishlist({
                 onClick={terapkanRentangHarga}
                 className="h-9 w-full rounded-none bg-[#FFD400] text-xs font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#E5BE00]"
               >
-                Terapkan Filter
+                <T>{"Terapkan Filter"}</T>
               </button>
 
               {adaFilterAktif && (
@@ -299,7 +311,7 @@ export function SidebarFilterWishlist({
                   onClick={handleResetSemua}
                   className="h-8 w-full rounded-none border border-[#D4D4D4] bg-white text-[11px] font-bold uppercase text-[#525252] transition hover:border-[#171717] hover:text-[#171717]"
                 >
-                  Reset Filter
+                  <T>{"Reset Filter"}</T>
                 </button>
               )}
             </div>

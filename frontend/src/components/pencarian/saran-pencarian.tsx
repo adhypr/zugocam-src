@@ -1,11 +1,9 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Image from "next/image";
 
-import {
-  Search,
-  TrendingUp,
-} from "lucide-react";
+import { Search, TrendingUp } from "lucide-react";
 
 import { formatRupiah } from "@/lib/format-rupiah";
 
@@ -27,17 +25,10 @@ interface SaranPencarianProps {
 }
 
 // Menampilkan saran produk berdasarkan input pengguna.
-export function SaranPencarian({
-  query,
-  onSelect,
-}: SaranPencarianProps) {
+export function SaranPencarian({ query, onSelect }: SaranPencarianProps) {
   const kataKunci = query.trim();
 
-  const {
-    data,
-    isFetching,
-    isError,
-  } = useSaranPencarian(kataKunci);
+  const { data, isFetching, isError } = useSaranPencarian(kataKunci);
 
   // Menampilkan pencarian populer saat input kosong.
   if (kataKunci.length === 0) {
@@ -45,7 +36,7 @@ export function SaranPencarian({
       <div className="space-y-3 p-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-neutral-700">
           <TrendingUp className="size-4 text-yellow-600" />
-          Pencarian populer
+          <T>{"Pencarian populer"}</T>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -56,7 +47,7 @@ export function SaranPencarian({
               onClick={() => onSelect(item)}
               className="rounded-full border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-600 transition hover:border-yellow-400 hover:bg-yellow-50 hover:text-neutral-950"
             >
-              {item}
+              <T>{item}</T>
             </button>
           ))}
         </div>
@@ -68,7 +59,7 @@ export function SaranPencarian({
   if (kataKunci.length < 2) {
     return (
       <div className="px-4 py-3 text-sm text-neutral-500">
-        Masukkan minimal 2 karakter untuk melihat saran produk.
+        <T>{"Masukkan minimal 2 karakter untuk melihat saran produk."}</T>
       </div>
     );
   }
@@ -79,29 +70,27 @@ export function SaranPencarian({
     <div className="overflow-hidden">
       <div className="border-b border-neutral-100 px-4 py-3">
         <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
-          Saran produk
+          <T>{"Saran produk"}</T>
         </p>
       </div>
 
       {isFetching && (
         <div className="px-4 py-4 text-sm text-neutral-500">
-          Mencari produk...
+          <T>{"Mencari produk..."}</T>
         </div>
       )}
 
       {isError && (
         <div className="px-4 py-4 text-sm text-red-600">
-          Saran pencarian belum dapat dimuat.
+          <T>{"Saran pencarian belum dapat dimuat."}</T>
         </div>
       )}
 
-      {!isFetching &&
-        !isError &&
-        daftarSaran.length === 0 && (
-          <div className="px-4 py-4 text-sm text-neutral-500">
-            Belum ada produk yang cocok dengan kata kunci ini.
-          </div>
-        )}
+      {!isFetching && !isError && daftarSaran.length === 0 && (
+        <div className="px-4 py-4 text-sm text-neutral-500">
+          <T>{"Belum ada produk yang cocok dengan kata kunci ini."}</T>
+        </div>
+      )}
 
       {!isFetching && !isError && daftarSaran.length > 0 && (
         <div className="divide-y divide-neutral-100">

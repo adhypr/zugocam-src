@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +15,8 @@ interface RekomendasiKoleksiProps {
 }
 
 export function RekomendasiKoleksi({ wishlistIds }: RekomendasiKoleksiProps) {
+  const { t } = useBahasa();
+
   const { data, isLoading } = useDaftarProduk({
     limit: 12,
     page: 1,
@@ -35,7 +39,7 @@ export function RekomendasiKoleksi({ wishlistIds }: RekomendasiKoleksiProps) {
           <div className="flex items-center gap-2.5">
             <span className="h-5 w-1.5 bg-[#FFD400]" />
             <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
-              Rekomendasi Untuk Koleksi Anda
+              <T>{"Rekomendasi Untuk Koleksi Anda"}</T>
             </h2>
           </div>
         </div>
@@ -69,7 +73,7 @@ export function RekomendasiKoleksi({ wishlistIds }: RekomendasiKoleksiProps) {
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 bg-[#FFD400]" />
           <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
-            Rekomendasi Untuk Koleksi Anda
+            <T>{"Rekomendasi Untuk Koleksi Anda"}</T>
           </h2>
         </div>
 
@@ -77,7 +81,7 @@ export function RekomendasiKoleksi({ wishlistIds }: RekomendasiKoleksiProps) {
           href="/produk"
           className="text-xs font-bold text-[#171717] transition hover:underline"
         >
-          Lihat Semua Rekomendasi →
+          <T>{"Lihat Semua Rekomendasi →"}</T>
         </Link>
       </div>
 
@@ -86,7 +90,7 @@ export function RekomendasiKoleksi({ wishlistIds }: RekomendasiKoleksiProps) {
           type="button"
           onClick={() => setOffset((prev) => Math.max(0, prev - 1))}
           disabled={offsetValid === 0}
-          aria-label="Rekomendasi sebelumnya"
+          aria-label={t("Rekomendasi sebelumnya")}
           className="flex h-20 w-7 shrink-0 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#525252] transition hover:border-[#171717] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronLeft className="size-4" />
@@ -130,7 +134,7 @@ export function RekomendasiKoleksi({ wishlistIds }: RekomendasiKoleksiProps) {
           type="button"
           onClick={() => setOffset((prev) => Math.min(maxOffset, prev + 1))}
           disabled={offsetValid >= maxOffset}
-          aria-label="Rekomendasi berikutnya"
+          aria-label={t("Rekomendasi berikutnya")}
           className="flex h-20 w-7 shrink-0 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#525252] transition hover:border-[#171717] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronRight className="size-4" />

@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -60,7 +61,7 @@ export function KartuKategori({
       {/* Indikator aktif di sudut kanan atas */}
       {aktif && (
         <span className="absolute right-0 top-0 bg-[#FFD400] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#171717]">
-          Dipilih
+          <T>{"Dipilih"}</T>
         </span>
       )}
 
@@ -89,8 +90,9 @@ export function KartuKategori({
               {kategori.name}
             </h3>
             <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#737373]">
-              {kategori.description ??
-                "Jelajahi koleksi gear fotografi pilihan ZUGOCAM."}
+              {kategori.description ?? (
+                <T>{"Jelajahi koleksi gear fotografi pilihan ZUGOCAM."}</T>
+              )}
             </p>
           </div>
         </div>
@@ -104,7 +106,8 @@ export function KartuKategori({
               : "bg-[#F4F5F7] text-[#171717]"
           }`}
         >
-          {kategori.productsCount} Produk
+          {kategori.productsCount}
+          <T>{" Produk"}</T>
         </span>
 
         <Link
@@ -112,7 +115,9 @@ export function KartuKategori({
           onClick={(event) => event.stopPropagation()}
           className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#525252] transition hover:text-[#171717] hover:underline"
         >
-          <span>Katalog</span>
+          <span>
+            <T>{"Katalog"}</T>
+          </span>
           <ArrowRight className="size-3" />
         </Link>
       </div>

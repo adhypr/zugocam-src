@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Link from "next/link";
 
@@ -11,6 +13,8 @@ import { useAksiBelanja } from "@/features/keranjang/use-aksi-belanja";
  * Tombol akun, wishlist (guest & login), dan keranjang (login-only badge) di header toko.
  */
 export function AksiAkunToko() {
+  const { t } = useBahasa();
+
   const { user, isAuthenticated, wishlistItems, keranjangItems } =
     useAksiBelanja();
 
@@ -25,16 +29,18 @@ export function AksiAkunToko() {
       <Link
         href={isAuthenticated ? "/akun" : "/masuk"}
         className="group flex items-center gap-2"
-        aria-label={isAuthenticated ? "Halaman akun" : "Masuk ke akun"}
+        aria-label={t(isAuthenticated ? "Halaman akun" : "Masuk ke akun")}
       >
         <span className="flex size-9 items-center justify-center rounded-none border border-[#E5E7EB] bg-[#F7F8FA] text-[#171717] transition-colors group-hover:border-[#FFD400] group-hover:bg-[#FFF5B8]">
           <UserRound size={18} />
         </span>
 
         <span className="hidden flex-col text-[11px] leading-tight sm:flex">
-          <span className="text-[#737987]">Akun</span>
+          <span className="text-[#737987]">
+            <T>{"Akun"}</T>
+          </span>
           <span className="max-w-22 truncate font-bold text-[#171717]">
-            {isAuthenticated ? namaDepan : "Masuk"}
+            {isAuthenticated ? namaDepan : <T>{"Masuk"}</T>}
           </span>
         </span>
       </Link>
@@ -54,7 +60,9 @@ export function AksiAkunToko() {
         </span>
 
         <span className="hidden flex-col text-[11px] leading-tight sm:flex">
-          <span className="text-[#737987]">Favorit</span>
+          <span className="text-[#737987]">
+            <T>{"Favorit"}</T>
+          </span>
           <span className="font-bold text-[#171717]">Wishlist</span>
         </span>
       </Link>
@@ -62,7 +70,7 @@ export function AksiAkunToko() {
       <Link
         href="/keranjang"
         className="group flex items-center gap-2"
-        aria-label="Keranjang belanja"
+        aria-label={t("Keranjang belanja")}
       >
         <span className="relative flex size-9 items-center justify-center rounded-none border border-[#E5E7EB] bg-[#F7F8FA] text-[#171717] transition-colors group-hover:border-[#FFD400] group-hover:bg-[#FFF5B8]">
           <ShoppingBag size={18} />
@@ -74,8 +82,12 @@ export function AksiAkunToko() {
         </span>
 
         <span className="hidden flex-col text-[11px] leading-tight sm:flex">
-          <span className="text-[#737987]">Belanja</span>
-          <span className="font-bold text-[#171717]">Keranjang</span>
+          <span className="text-[#737987]">
+            <T>{"Belanja"}</T>
+          </span>
+          <span className="font-bold text-[#171717]">
+            <T>{"Keranjang"}</T>
+          </span>
         </span>
       </Link>
     </div>

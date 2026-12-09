@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import {
   CheckCircle2,
@@ -8,9 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import type {
-  PaymentStatus,
-} from "../../features/pembayaran/pembayaran.types";
+import type { PaymentStatus } from "../../features/pembayaran/pembayaran.types";
 
 interface StatusPembayaranProps {
   readonly status: PaymentStatus;
@@ -24,14 +23,10 @@ interface StatusPresentation {
   readonly icon: LucideIcon;
 }
 
-const STATUS_PRESENTATION: Record<
-  PaymentStatus,
-  StatusPresentation
-> = {
+const STATUS_PRESENTATION: Record<PaymentStatus, StatusPresentation> = {
   PENDING: {
     label: "Menunggu Pembayaran",
-    description:
-      "Pembayaran belum dikonfirmasi oleh penyedia pembayaran.",
+    description: "Pembayaran belum dikonfirmasi oleh penyedia pembayaran.",
     className:
       "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300",
     icon: Clock3,
@@ -39,8 +34,7 @@ const STATUS_PRESENTATION: Record<
 
   PAID: {
     label: "Pembayaran Berhasil",
-    description:
-      "Pembayaran telah dikonfirmasi oleh sistem.",
+    description: "Pembayaran telah dikonfirmasi oleh sistem.",
     className:
       "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300",
     icon: CheckCircle2,
@@ -48,8 +42,7 @@ const STATUS_PRESENTATION: Record<
 
   FAILED: {
     label: "Pembayaran Gagal",
-    description:
-      "Transaksi pembayaran tidak berhasil diselesaikan.",
+    description: "Transaksi pembayaran tidak berhasil diselesaikan.",
     className:
       "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300",
     icon: CircleX,
@@ -57,8 +50,7 @@ const STATUS_PRESENTATION: Record<
 
   EXPIRED: {
     label: "Pembayaran Kedaluwarsa",
-    description:
-      "Batas waktu pembayaran telah berakhir.",
+    description: "Batas waktu pembayaran telah berakhir.",
     className:
       "border-neutral-200 bg-neutral-100 text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300",
     icon: Clock3,
@@ -66,18 +58,14 @@ const STATUS_PRESENTATION: Record<
 
   REFUNDED: {
     label: "Pembayaran Dikembalikan",
-    description:
-      "Transaksi telah tercatat sebagai pengembalian dana.",
+    description: "Transaksi telah tercatat sebagai pengembalian dana.",
     className:
       "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300",
     icon: RefreshCw,
   },
 };
 
-export function StatusPembayaran({
-  status,
-  className,
-}: StatusPembayaranProps) {
+export function StatusPembayaran({ status, className }: StatusPembayaranProps) {
   const informasi = STATUS_PRESENTATION[status];
   const Icon = informasi.icon;
 
@@ -93,11 +81,11 @@ export function StatusPembayaran({
 
       <div className="min-w-0">
         <p className="font-bold">
-          {informasi.label}
+          <T>{informasi.label}</T>
         </p>
 
         <p className="mt-1 text-sm opacity-80">
-          {informasi.description}
+          <T>{informasi.description}</T>
         </p>
       </div>
     </output>

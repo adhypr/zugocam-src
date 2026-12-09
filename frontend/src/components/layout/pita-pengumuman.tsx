@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import Link from "next/link";
 
 import {
@@ -51,7 +53,9 @@ export function PitaPengumuman() {
                 className="flex shrink-0 items-center gap-2 text-gray-200 transition-colors hover:text-[#FFD400]"
               >
                 <Icon size={14} className="shrink-0 text-[#FFD400]" />
-                <span>{item.label}</span>
+                <span>
+                  <T>{item.label}</T>
+                </span>
               </Link>
             );
           })}
@@ -62,7 +66,9 @@ export function PitaPengumuman() {
           className="hidden shrink-0 items-center gap-1.5 rounded-none border border-white/15 px-3 py-1 text-[10px] font-bold text-[#FFD400] transition-colors hover:border-[#FFD400] xl:inline-flex"
         >
           <Award size={12} />
-          <span>Lacak Pesanan</span>
+          <span>
+            <T>{"Lacak Pesanan"}</T>
+          </span>
         </Link>
       </div>
     </div>

@@ -1,4 +1,8 @@
 "use client";
+import { getIntlLocale } from "@/i18n/language.store";
+import { useBahasa } from "@/i18n/language.store";
+
+import { T } from "@/i18n/text";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -21,7 +25,7 @@ function formatTanggal(tanggal: string | null): string {
     return "Artikel ZUGOCAM";
   }
 
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getIntlLocale(), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -32,6 +36,8 @@ function formatTanggal(tanggal: string | null): string {
  * Kartu ringkasan artikel bergaya editorial ZUGOCAM.
  */
 export function KartuArtikel({ artikel }: KartuArtikelProps) {
+  useBahasa();
+
   return (
     <Link
       href={`/artikel/${encodeURIComponent(artikel.slug)}`}
@@ -74,8 +80,10 @@ export function KartuArtikel({ artikel }: KartuArtikelProps) {
           </h2>
 
           <p className="line-clamp-3 text-xs leading-relaxed text-gray-500">
-            {artikel.excerpt ||
-              "Baca selengkapnya untuk mengetahui informasi lebih lanjut."}
+            <T>
+              {artikel.excerpt ||
+                "Baca selengkapnya untuk mengetahui informasi lebih lanjut."}
+            </T>
           </p>
         </div>
       </div>
@@ -83,11 +91,13 @@ export function KartuArtikel({ artikel }: KartuArtikelProps) {
       <div className="flex items-center justify-between border-t border-gray-100 px-5 pb-4 pt-2 text-xs">
         <span className="inline-flex items-center gap-1 text-[11px] text-gray-500">
           <User className="size-3.5 text-gray-400" />
-          {artikel.author?.name ?? "Tim Editorial ZUGOCAM"}
+          {artikel.author?.name ?? <T>{"Tim Editorial ZUGOCAM"}</T>}
         </span>
 
         <span className="inline-flex items-center gap-1 font-extrabold text-[#C99700]">
-          <span>Baca</span>
+          <span>
+            <T>{"Baca"}</T>
+          </span>
           <ArrowRight className="size-3.5" />
         </span>
       </div>

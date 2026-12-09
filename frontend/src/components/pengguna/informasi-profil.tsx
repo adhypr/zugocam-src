@@ -1,15 +1,12 @@
 "use client";
+import { getIntlLocale } from "@/i18n/language.store";
+import { useBahasa } from "@/i18n/language.store";
 
-import {
-  CalendarDays,
-  Mail,
-  ShieldCheck,
-  UserRound,
-} from "lucide-react";
+import { T } from "@/i18n/text";
 
-import type {
-  ProfilPengguna,
-} from "@/features/pengguna/pengguna.types";
+import { CalendarDays, Mail, ShieldCheck, UserRound } from "lucide-react";
+
+import type { ProfilPengguna } from "@/features/pengguna/pengguna.types";
 
 // Properti informasi profil.
 interface InformasiProfilProps {
@@ -17,16 +14,14 @@ interface InformasiProfilProps {
 }
 
 // Format tanggal pembuatan akun.
-function formatTanggal(
-  tanggal: string,
-): string {
+function formatTanggal(tanggal: string): string {
   const nilaiTanggal = new Date(tanggal);
 
   if (Number.isNaN(nilaiTanggal.getTime())) {
     return "Tidak tersedia";
   }
 
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getIntlLocale(), {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -34,9 +29,9 @@ function formatTanggal(
 }
 
 // Menampilkan informasi akun.
-export function InformasiProfil({
-  profil,
-}: InformasiProfilProps) {
+export function InformasiProfil({ profil }: InformasiProfilProps) {
+  useBahasa();
+
   const inisial = profil.name
     .trim()
     .split(/\s+/)
@@ -45,8 +40,7 @@ export function InformasiProfil({
     .join("");
 
   const labelPeran =
-    profil.role === "ADMIN" ||
-    profil.role === "SUPER_ADMIN"
+    profil.role === "ADMIN" || profil.role === "SUPER_ADMIN"
       ? "Administrator"
       : "Pelanggan";
 
@@ -62,7 +56,7 @@ export function InformasiProfil({
 
           <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1.5 text-[10px] font-bold text-green-700">
             <ShieldCheck className="size-3.5" />
-            Akun aktif
+            <T>{"Akun aktif"}</T>
           </span>
         </div>
 
@@ -82,7 +76,7 @@ export function InformasiProfil({
 
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
-                Email akun
+                <T>{"Email akun"}</T>
               </p>
 
               <p className="mt-1 break-all text-sm font-semibold text-neutral-800">
@@ -96,7 +90,7 @@ export function InformasiProfil({
 
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
-                Bergabung sejak
+                <T>{"Bergabung sejak"}</T>
               </p>
 
               <p className="mt-1 text-sm font-semibold text-neutral-800">
@@ -107,8 +101,11 @@ export function InformasiProfil({
         </div>
 
         <p className="mt-5 rounded-xl bg-neutral-50 p-3 text-[11px] leading-5 text-neutral-500">
-          Email digunakan sebagai identitas login dan
-          tidak dapat diubah melalui formulir profil.
+          <T>
+            {
+              "Email digunakan sebagai identitas login dan tidak dapat diubah melalui formulir profil."
+            }
+          </T>
         </p>
       </div>
     </section>

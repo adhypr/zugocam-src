@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -58,6 +60,8 @@ export function TabelPerbandinganProduk({
   onTambahKeranjang,
   onNavigasiDetail,
 }: TabelPerbandinganProdukProps) {
+  const { t } = useBahasa();
+
   const [hanyaPerbedaan, setHanyaPerbedaan] = useState(false);
 
   const daftarKunciSpec = ekstrakDaftarKunciSpec(items);
@@ -133,12 +137,14 @@ export function TabelPerbandinganProduk({
           <span>
             <strong className="font-black text-[#171717]">
               {daftarKunciSpec.length}
-            </strong>{" "}
-            parameter spesifikasi teknis dibandingkan
+            </strong>
+            <T> </T>
+            <T>{"parameter spesifikasi teknis dibandingkan"}</T>
           </span>
           {items.length >= 2 ? (
             <span className="border border-[#171717] bg-[#FFD400] px-2 py-0.5 text-[10px] font-black uppercase text-[#171717]">
-              {totalBarisBerbeda} Atribut Berbeda
+              {totalBarisBerbeda}
+              <T>{" Atribut Berbeda"}</T>
             </span>
           ) : null}
         </div>
@@ -162,7 +168,7 @@ export function TabelPerbandinganProduk({
           >
             {hanyaPerbedaan ? <Check className="size-2.5 stroke-[3]" /> : null}
           </span>
-          Tampilkan Perbedaan Saja
+          <T>{"Tampilkan Perbedaan Saja"}</T>
         </button>
       </div>
 
@@ -171,7 +177,7 @@ export function TabelPerbandinganProduk({
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 bg-[#FFD400]" />
           <h3 className="text-xs font-black uppercase tracking-wider text-[#171717]">
-            1. Ringkasan &amp; Informasi Umum
+            <T>{"1. Ringkasan & Informasi Umum"}</T>
           </h3>
         </div>
 
@@ -180,7 +186,7 @@ export function TabelPerbandinganProduk({
             <thead>
               <tr className="border-b border-[#171717] bg-[#F9FAFB]">
                 <th className="w-44 border-r border-[#E5E7EB] px-4 py-4 align-top text-[11px] font-black uppercase tracking-wider text-[#525252]">
-                  Produk
+                  <T>{"Produk"}</T>
                 </th>
                 {items.map((item) => {
                   const hargaAngka = Number(item.price);
@@ -196,8 +202,8 @@ export function TabelPerbandinganProduk({
                         <button
                           type="button"
                           onClick={() => onHapusItem(item.id)}
-                          aria-label={`Hapus ${item.name} dari perbandingan`}
-                          title="Hapus dari perbandingan"
+                          aria-label={t(`Hapus ${item.name} dari perbandingan`)}
+                          title={t("Hapus dari perbandingan")}
                           className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#525252] transition hover:border-red-500 hover:bg-red-50 hover:text-red-600"
                         >
                           <Trash2 className="size-3" />
@@ -223,7 +229,7 @@ export function TabelPerbandinganProduk({
                         </span>
                         {isTermurah ? (
                           <span className="bg-[#FFD400] px-1.5 py-0.5 text-[10px] font-black uppercase text-[#171717]">
-                            Terhemat
+                            <T>{"Terhemat"}</T>
                           </span>
                         ) : null}
                       </div>
@@ -247,7 +253,7 @@ export function TabelPerbandinganProduk({
               {/* Baris Harga */}
               <tr className="bg-[#FFFBEB]/60">
                 <th className="border-r border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 font-bold text-[#525252]">
-                  Harga
+                  <T>{"Harga"}</T>
                 </th>
                 {items.map((item) => {
                   const isTermurah =
@@ -264,7 +270,7 @@ export function TabelPerbandinganProduk({
                       </span>
                       {isTermurah ? (
                         <span className="ml-2 inline-block bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-bold text-[#15803D]">
-                          Paling Terjangkau
+                          <T>{"Paling Terjangkau"}</T>
                         </span>
                       ) : null}
                     </td>
@@ -285,10 +291,12 @@ export function TabelPerbandinganProduk({
                 >
                   <th className="border-r border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2.5 font-semibold text-[#525252]">
                     <div className="flex items-center justify-between gap-2">
-                      <span>{baris.label}</span>
+                      <span>
+                        <T>{baris.label}</T>
+                      </span>
                       {baris.isDifferent && items.length >= 2 ? (
                         <span className="bg-[#FFD400] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#171717]">
-                          Beda
+                          <T>{"Beda"}</T>
                         </span>
                       ) : null}
                     </div>
@@ -333,23 +341,25 @@ export function TabelPerbandinganProduk({
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 bg-[#FFD400]" />
           <h3 className="text-xs font-black uppercase tracking-wider text-[#171717]">
-            2. Spesifikasi Teknis Detail
+            <T>{"2. Spesifikasi Teknis Detail"}</T>
           </h3>
         </div>
 
         <div className="overflow-x-auto rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717]">
           {barisSpecTampil.length === 0 ? (
             <div className="px-5 py-8 text-center text-xs text-[#737373]">
-              {daftarKunciSpec.length === 0
-                ? "Belum ada data spesifikasi teknis detail pada produk yang dipilih."
-                : "Semua spesifikasi teknis produk yang dipilih memiliki nilai yang sama."}
+              <T>
+                {daftarKunciSpec.length === 0
+                  ? "Belum ada data spesifikasi teknis detail pada produk yang dipilih."
+                  : "Semua spesifikasi teknis produk yang dipilih memiliki nilai yang sama."}
+              </T>
             </div>
           ) : (
             <table className="w-full min-w-[600px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[#171717] bg-[#171717] text-white">
                   <th className="w-44 border-r border-white/15 px-4 py-3 text-[11px] font-black uppercase tracking-wider">
-                    Parameter Spek
+                    <T>{"Parameter Spek"}</T>
                   </th>
                   {items.map((item) => (
                     <th
@@ -375,10 +385,12 @@ export function TabelPerbandinganProduk({
                   >
                     <th className="border-r border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2.5 font-semibold text-[#525252]">
                       <div className="flex items-center justify-between gap-2">
-                        <span>{baris.label}</span>
+                        <span>
+                          <T>{baris.label}</T>
+                        </span>
                         {baris.isDifferent && items.length >= 2 ? (
                           <span className="shrink-0 bg-[#FFD400] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#171717]">
-                            Beda
+                            <T>{"Beda"}</T>
                           </span>
                         ) : null}
                       </div>
@@ -408,7 +420,7 @@ export function TabelPerbandinganProduk({
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 bg-[#FFD400]" />
           <h3 className="text-xs font-black uppercase tracking-wider text-[#171717]">
-            3. Ringkasan Deskripsi &amp; Aksi Cepat
+            <T>{"3. Ringkasan Deskripsi & Aksi Cepat"}</T>
           </h3>
         </div>
 
@@ -418,7 +430,7 @@ export function TabelPerbandinganProduk({
               {adaDeskripsi ? (
                 <tr>
                   <th className="w-44 border-r border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 align-top font-semibold text-[#525252]">
-                    Deskripsi Produk
+                    <T>{"Deskripsi Produk"}</T>
                   </th>
                   {items.map((item) => (
                     <td
@@ -429,7 +441,7 @@ export function TabelPerbandinganProduk({
                         <p className="line-clamp-4">{item.description}</p>
                       ) : (
                         <span className="text-[#A3A3A3]">
-                          Tidak ada deskripsi tambahan.
+                          <T>{"Tidak ada deskripsi tambahan."}</T>
                         </span>
                       )}
                     </td>
@@ -439,7 +451,7 @@ export function TabelPerbandinganProduk({
 
               <tr>
                 <th className="w-44 border-r border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 font-semibold text-[#525252]">
-                  Tindakan
+                  <T>{"Tindakan"}</T>
                 </th>
                 {items.map((item) => (
                   <td
@@ -458,9 +470,11 @@ export function TabelPerbandinganProduk({
                         >
                           <ShoppingCart className="size-3.5" />
                           <span>
-                            {item.stock > 0
-                              ? "Tambah ke Keranjang"
-                              : "Stok Habis"}
+                            <T>
+                              {item.stock > 0
+                                ? "Tambah ke Keranjang"
+                                : "Stok Habis"}
+                            </T>
                           </span>
                         </button>
                       ) : null}
@@ -472,7 +486,9 @@ export function TabelPerbandinganProduk({
                           : {})}
                         className="flex h-8 w-full items-center justify-center gap-1.5 rounded-none border border-[#171717] bg-white px-3 text-[11px] font-bold uppercase text-[#171717] transition hover:bg-[#171717] hover:text-white"
                       >
-                        <span>Lihat Detail</span>
+                        <span>
+                          <T>{"Lihat Detail"}</T>
+                        </span>
                         <ArrowUpRight className="size-3.5" />
                       </Link>
                     </div>

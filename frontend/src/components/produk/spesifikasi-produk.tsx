@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import { formatLabelSpec, formatNilaiSpec } from "@/lib/spesifikasi-produk";
 
 interface InfoProdukDasar {
@@ -50,7 +52,7 @@ export function SpesifikasiProduk({
       <div className="flex items-center gap-2.5">
         <span className="h-5 w-1.5 bg-[#FFD400]" />
         <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
-          Spesifikasi Produk
+          <T>{"Spesifikasi Produk"}</T>
         </h2>
       </div>
 
@@ -63,7 +65,7 @@ export function SpesifikasiProduk({
                 className={index % 2 === 0 ? "bg-[#F9FAFB]" : "bg-white"}
               >
                 <th className="w-[40%] border-r border-[#E5E7EB] px-3.5 py-2.5 font-semibold text-[#525252]">
-                  {label}
+                  <T>{label}</T>
                 </th>
                 <td className="px-3.5 py-2.5 font-medium text-[#171717]">
                   {nilai}

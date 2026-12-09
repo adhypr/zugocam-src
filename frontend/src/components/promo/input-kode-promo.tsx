@@ -1,35 +1,22 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
-import {
-  CheckCircle2,
-  LoaderCircle,
-  Tag,
-  X,
-} from "lucide-react";
+import { CheckCircle2, LoaderCircle, Tag, X } from "lucide-react";
 
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
-import type {
-  SubmitEvent,
-} from "react";
+import type { SubmitEvent } from "react";
 
-import {
-  useValidasiPromo,
-} from "../../features/promo/promo.hooks";
+import { useValidasiPromo } from "../../features/promo/promo.hooks";
 
-import type {
-  PromoValidationResult,
-} from "../../features/promo/promo.types";
+import type { PromoValidationResult } from "../../features/promo/promo.types";
 
 // Properti input kode promo.
 interface InputKodePromoProps {
   readonly subtotal: number;
   readonly promoDiterapkan?: PromoValidationResult | null;
-  readonly onApply: (
-    result: PromoValidationResult,
-  ) => void;
+  readonly onApply: (result: PromoValidationResult) => void;
   readonly onRemove: () => void;
 }
 
@@ -39,6 +26,8 @@ export function InputKodePromo({
   onApply,
   onRemove,
 }: InputKodePromoProps) {
+  const { t } = useBahasa();
+
   const [kode, setKode] = useState("");
 
   const validasiPromo = useValidasiPromo();
@@ -55,10 +44,7 @@ export function InputKodePromo({
       return;
     }
 
-    if (
-      !Number.isSafeInteger(subtotal) ||
-      subtotal <= 0
-    ) {
+    if (!Number.isSafeInteger(subtotal) || subtotal <= 0) {
       return;
     }
 
@@ -85,7 +71,7 @@ export function InputKodePromo({
 
             <div className="min-w-0">
               <p className="font-semibold text-emerald-900 dark:text-emerald-300">
-                Promo berhasil diterapkan
+                <T>{"Promo berhasil diterapkan"}</T>
               </p>
 
               <p className="mt-1 text-sm text-emerald-800 dark:text-emerald-400">
@@ -101,7 +87,7 @@ export function InputKodePromo({
           <button
             type="button"
             onClick={onRemove}
-            aria-label="Hapus promo"
+            aria-label={t("Hapus promo")}
             className="rounded-lg p-2 text-emerald-700 transition hover:bg-emerald-100 dark:text-emerald-400 dark:hover:bg-emerald-900/50"
           >
             <X className="h-4 w-4" />
@@ -122,7 +108,7 @@ export function InputKodePromo({
         <Tag className="h-5 w-5 text-amber-500" />
 
         <h3 className="font-semibold text-neutral-900 dark:text-white">
-          Gunakan kode promo
+          <T>{"Gunakan kode promo"}</T>
         </h3>
       </div>
 
@@ -130,10 +116,8 @@ export function InputKodePromo({
         <input
           type="text"
           value={kode}
-          onChange={(event) =>
-            setKode(event.target.value.toUpperCase())
-          }
-          placeholder="Masukkan kode promo"
+          onChange={(event) => setKode(event.target.value.toUpperCase())}
+          placeholder={t("Masukkan kode promo")}
           maxLength={50}
           autoComplete="off"
           disabled={validasiPromo.isPending}
@@ -154,14 +138,14 @@ export function InputKodePromo({
             <LoaderCircle className="h-4 w-4 animate-spin" />
           )}
 
-          {validasiPromo.isPending
-            ? "Memeriksa..."
-            : "Gunakan"}
+          <T>{validasiPromo.isPending ? "Memeriksa..." : "Gunakan"}</T>
         </button>
       </div>
 
       <p className="mt-2 text-xs text-neutral-500">
-        Pastikan kode promo masih berlaku dan memenuhi minimum belanja.
+        <T>
+          {"Pastikan kode promo masih berlaku dan memenuhi minimum belanja."}
+        </T>
       </p>
     </form>
   );

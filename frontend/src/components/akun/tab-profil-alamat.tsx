@@ -1,4 +1,8 @@
 "use client";
+import { getIntlLocale } from "@/i18n/language.store";
+
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useState, type FormEvent } from "react";
 import { Check, Edit3, MapPin, Plus, Save, Trash2, X } from "lucide-react";
@@ -18,7 +22,9 @@ import type {
 function formatTanggalPanjang(iso: string): string {
   const tgl = new Date(iso);
   if (Number.isNaN(tgl.getTime())) return "-";
-  return new Intl.DateTimeFormat("id-ID", { dateStyle: "long" }).format(tgl);
+  return new Intl.DateTimeFormat(getIntlLocale(), { dateStyle: "long" }).format(
+    tgl,
+  );
 }
 
 interface TabProfilSayaProps {
@@ -26,6 +32,8 @@ interface TabProfilSayaProps {
 }
 
 export function TabProfilSaya({ profil }: TabProfilSayaProps) {
+  const { t } = useBahasa();
+
   const ubahProfilMutation = useUbahProfilPengguna();
   const [sedangEdit, setSedangEdit] = useState(false);
   const [nama, setNama] = useState(profil.name);
@@ -34,7 +42,7 @@ export function TabProfilSaya({ profil }: TabProfilSayaProps) {
   async function handleSimpan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (nama.trim().length < 2) {
-      toast.error("Nama lengkap minimal 2 karakter.");
+      toast.error(t("Nama lengkap minimal 2 karakter."));
       return;
     }
 
@@ -44,10 +52,10 @@ export function TabProfilSaya({ profil }: TabProfilSayaProps) {
         phone: telepon.trim() || null,
       });
       setSedangEdit(false);
-      toast.success("Informasi profil berhasil diperbarui.");
+      toast.success(t("Informasi profil berhasil diperbarui."));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Gagal memperbarui profil.",
+        t(error instanceof Error ? error.message : "Gagal memperbarui profil."),
       );
     }
   }
@@ -58,19 +66,22 @@ export function TabProfilSaya({ profil }: TabProfilSayaProps) {
         <div className="flex items-center gap-2.5">
           <span className="h-7 w-1.5 bg-[#FFD400]" />
           <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
-            Profil Saya
+            <T>{"Profil Saya"}</T>
           </h1>
         </div>
         <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-          Kelola data diri dan nomor kontak yang digunakan saat berbelanja di
-          ZUGOCAM.
+          <T>
+            {
+              "Kelola data diri dan nomor kontak yang digunakan saat berbelanja di ZUGOCAM."
+            }
+          </T>
         </p>
       </div>
 
       <div className="rounded-none border border-[#D4D4D4] bg-white p-5">
         <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3.5">
           <h2 className="text-xs font-black uppercase tracking-wider text-[#171717]">
-            Informasi Pelanggan
+            <T>{"Informasi Pelanggan"}</T>
           </h2>
           {!sedangEdit && (
             <button
@@ -83,7 +94,9 @@ export function TabProfilSaya({ profil }: TabProfilSayaProps) {
               className="inline-flex h-8 items-center gap-1.5 rounded-none border border-[#171717] bg-white px-3 text-xs font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
             >
               <Edit3 className="size-3.5" />
-              <span>Ubah Profil</span>
+              <span>
+                <T>{"Ubah Profil"}</T>
+              </span>
             </button>
           )}
         </div>
@@ -99,7 +112,8 @@ export function TabProfilSaya({ profil }: TabProfilSayaProps) {
                   htmlFor="profil-nama"
                   className="mb-1 block text-[11px] font-bold text-[#525252]"
                 >
-                  Nama Lengkap <span className="text-red-500">*</span>
+                  <T>{"Nama Lengkap "}</T>
+                  <span className="text-red-500">*</span>
                 </label>
                 <input
                   id="profil-nama"
@@ -115,7 +129,7 @@ export function TabProfilSaya({ profil }: TabProfilSayaProps) {
                   htmlFor="profil-telepon"
                   className="mb-1 block text-[11px] font-bold text-[#525252]"
                 >
-                  Nomor Telepon
+                  <T>{"Nomor Telepon"}</T>
                 </label>
                 <input
                   id="profil-telepon"
@@ -136,9 +150,11 @@ export function TabProfilSaya({ profil }: TabProfilSayaProps) {
               >
                 <Save className="size-3.5" />
                 <span>
-                  {ubahProfilMutation.isPending
-                    ? "Menyimpan..."
-                    : "Simpan Perubahan"}
+                  <T>
+                    {ubahProfilMutation.isPending
+                      ? "Menyimpan..."
+                      : "Simpan Perubahan"}
+                  </T>
                 </span>
               </button>
 
@@ -148,7 +164,9 @@ export function TabProfilSaya({ profil }: TabProfilSayaProps) {
                 className="inline-flex h-10 items-center gap-1.5 rounded-none border border-[#D4D4D4] bg-white px-4 text-xs font-bold uppercase text-[#525252] hover:border-[#171717] hover:text-[#171717]"
               >
                 <X className="size-3.5" />
-                <span>Batal</span>
+                <span>
+                  <T>{"Batal"}</T>
+                </span>
               </button>
             </div>
           </form>
@@ -156,7 +174,7 @@ export function TabProfilSaya({ profil }: TabProfilSayaProps) {
           <dl className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="border border-[#E5E7EB] bg-[#FAFAFA] p-3.5">
               <dt className="text-[10px] font-bold uppercase tracking-wider text-[#737373]">
-                Nama Lengkap
+                <T>{"Nama Lengkap"}</T>
               </dt>
               <dd className="mt-1 text-sm font-black text-[#171717]">
                 {profil.name}
@@ -165,7 +183,7 @@ export function TabProfilSaya({ profil }: TabProfilSayaProps) {
 
             <div className="border border-[#E5E7EB] bg-[#FAFAFA] p-3.5">
               <dt className="text-[10px] font-bold uppercase tracking-wider text-[#737373]">
-                Email Akun
+                <T>{"Email Akun"}</T>
               </dt>
               <dd className="mt-1 text-sm font-black text-[#171717]">
                 {profil.email}
@@ -174,16 +192,16 @@ export function TabProfilSaya({ profil }: TabProfilSayaProps) {
 
             <div className="border border-[#E5E7EB] bg-[#FAFAFA] p-3.5">
               <dt className="text-[10px] font-bold uppercase tracking-wider text-[#737373]">
-                Nomor Telepon
+                <T>{"Nomor Telepon"}</T>
               </dt>
               <dd className="mt-1 text-sm font-bold text-[#171717]">
-                {profil.phone?.trim() || "Belum ditambahkan"}
+                <T>{profil.phone?.trim() || "Belum ditambahkan"}</T>
               </dd>
             </div>
 
             <div className="border border-[#E5E7EB] bg-[#FAFAFA] p-3.5">
               <dt className="text-[10px] font-bold uppercase tracking-wider text-[#737373]">
-                Bergabung Sejak
+                <T>{"Bergabung Sejak"}</T>
               </dt>
               <dd className="mt-1 text-sm font-bold text-[#171717]">
                 {formatTanggalPanjang(profil.createdAt)}
@@ -227,6 +245,8 @@ interface TabAlamatSayaProps {
 }
 
 export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
+  const { t } = useBahasa();
+
   const buatMutation = useBuatAlamatPengguna();
   const ubahMutation = useUbahAlamatPengguna();
   const hapusMutation = useHapusAlamatPengguna();
@@ -273,7 +293,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
       form.addressLine.trim().length < 5
     ) {
       toast.error(
-        "Lengkapi seluruh field alamat wajib (nomor HP min. 8 digit).",
+        t("Lengkapi seluruh field alamat wajib (nomor HP min. 8 digit)."),
       );
       return;
     }
@@ -294,16 +314,16 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
     try {
       if (editId) {
         await ubahMutation.mutateAsync({ addressId: editId, payload });
-        toast.success("Alamat berhasil diperbarui.");
+        toast.success(t("Alamat berhasil diperbarui."));
       } else {
         await buatMutation.mutateAsync(payload);
-        toast.success("Alamat baru berhasil disimpan.");
+        toast.success(t("Alamat baru berhasil disimpan."));
       }
       setBukaForm(false);
       setEditId(null);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Gagal menyimpan alamat.",
+        t(error instanceof Error ? error.message : "Gagal menyimpan alamat."),
       );
     }
   }
@@ -314,10 +334,14 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
         addressId,
         payload: { isDefault: true },
       });
-      toast.success("Alamat utama diperbarui.");
+      toast.success(t("Alamat utama diperbarui."));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Gagal mengubah alamat utama.",
+        t(
+          error instanceof Error
+            ? error.message
+            : "Gagal mengubah alamat utama.",
+        ),
       );
     }
   }
@@ -328,7 +352,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
       toast("Alamat dihapus.");
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Gagal menghapus alamat.",
+        t(error instanceof Error ? error.message : "Gagal menghapus alamat."),
       );
     }
   }
@@ -343,11 +367,13 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
           <div className="flex items-center gap-2.5">
             <span className="h-7 w-1.5 bg-[#FFD400]" />
             <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
-              Alamat Saya
+              <T>{"Alamat Saya"}</T>
             </h1>
           </div>
           <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-            Simpan alamat pengiriman agar proses checkout lebih cepat.
+            <T>
+              {"Simpan alamat pengiriman agar proses checkout lebih cepat."}
+            </T>
           </p>
         </div>
 
@@ -358,7 +384,9 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
             className="inline-flex h-10 items-center gap-1.5 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
           >
             <Plus className="size-4" />
-            <span>Tambah Alamat</span>
+            <span>
+              <T>{"Tambah Alamat"}</T>
+            </span>
           </button>
         )}
       </div>
@@ -370,7 +398,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
         >
           <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
             <h2 className="text-xs font-black uppercase tracking-wider text-[#171717]">
-              {editId ? "Ubah Alamat Pengiriman" : "Tambah Alamat Baru"}
+              <T>{editId ? "Ubah Alamat Pengiriman" : "Tambah Alamat Baru"}</T>
             </h2>
             <button
               type="button"
@@ -384,7 +412,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
           <div className="grid gap-3.5 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-[11px] font-bold text-[#525252]">
-                Label Alamat *
+                <T>{"Label Alamat *"}</T>
               </label>
               <input
                 type="text"
@@ -392,14 +420,14 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
                 onChange={(event) =>
                   setForm({ ...form, label: event.target.value })
                 }
-                placeholder="Rumah / Studio / Kantor"
+                placeholder={t("Rumah / Studio / Kantor")}
                 className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs focus:border-[#171717] focus:outline-none"
               />
             </div>
 
             <div>
               <label className="mb-1 block text-[11px] font-bold text-[#525252]">
-                Nama Penerima *
+                <T>{"Nama Penerima *"}</T>
               </label>
               <input
                 type="text"
@@ -413,7 +441,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
 
             <div>
               <label className="mb-1 block text-[11px] font-bold text-[#525252]">
-                Nomor HP *
+                <T>{"Nomor HP *"}</T>
               </label>
               <input
                 type="tel"
@@ -430,7 +458,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
           <div className="grid gap-3.5 sm:grid-cols-4">
             <div>
               <label className="mb-1 block text-[11px] font-bold text-[#525252]">
-                Provinsi *
+                <T>{"Provinsi *"}</T>
               </label>
               <input
                 type="text"
@@ -444,7 +472,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
 
             <div>
               <label className="mb-1 block text-[11px] font-bold text-[#525252]">
-                Kota / Kabupaten *
+                <T>{"Kota / Kabupaten *"}</T>
               </label>
               <input
                 type="text"
@@ -458,7 +486,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
 
             <div>
               <label className="mb-1 block text-[11px] font-bold text-[#525252]">
-                Kecamatan
+                <T>{"Kecamatan"}</T>
               </label>
               <input
                 type="text"
@@ -472,7 +500,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
 
             <div>
               <label className="mb-1 block text-[11px] font-bold text-[#525252]">
-                Kode Pos *
+                <T>{"Kode Pos *"}</T>
               </label>
               <input
                 type="text"
@@ -487,7 +515,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
 
           <div>
             <label className="mb-1 block text-[11px] font-bold text-[#525252]">
-              Alamat Lengkap *
+              <T>{"Alamat Lengkap *"}</T>
             </label>
             <textarea
               rows={2}
@@ -495,7 +523,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
               onChange={(event) =>
                 setForm({ ...form, addressLine: event.target.value })
               }
-              placeholder="Nama jalan, nomor rumah, RT/RW, patokan..."
+              placeholder={t("Nama jalan, nomor rumah, RT/RW, patokan...")}
               className="w-full rounded-none border border-[#D4D4D4] px-3 py-2 text-xs focus:border-[#171717] focus:outline-none"
             />
           </div>
@@ -509,7 +537,9 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
               }
               className="size-4 accent-[#171717]"
             />
-            <span>Jadikan sebagai alamat utama</span>
+            <span>
+              <T>{"Jadikan sebagai alamat utama"}</T>
+            </span>
           </label>
 
           <div className="flex flex-wrap gap-2.5">
@@ -519,14 +549,16 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
               className="inline-flex h-10 items-center gap-1.5 rounded-none bg-[#FFD400] px-5 text-xs font-black uppercase text-[#171717] hover:bg-[#E5BE00] disabled:opacity-50"
             >
               <Save className="size-3.5" />
-              <span>{sedangProses ? "Menyimpan..." : "Simpan Alamat"}</span>
+              <span>
+                <T>{sedangProses ? "Menyimpan..." : "Simpan Alamat"}</T>
+              </span>
             </button>
             <button
               type="button"
               onClick={() => setBukaForm(false)}
               className="inline-flex h-10 items-center rounded-none border border-[#D4D4D4] bg-white px-4 text-xs font-bold uppercase text-[#525252]"
             >
-              Batal
+              <T>{"Batal"}</T>
             </button>
           </div>
         </form>
@@ -536,11 +568,14 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
         <div className="rounded-none border border-dashed border-[#D4D4D4] bg-white px-6 py-12 text-center">
           <MapPin className="mx-auto size-10 text-[#9CA3AF]" />
           <p className="mt-3 text-sm font-black uppercase text-[#171717]">
-            Belum Ada Alamat Tersimpan
+            <T>{"Belum Ada Alamat Tersimpan"}</T>
           </p>
           <p className="mt-1 text-xs text-[#737373]">
-            Tambahkan alamat pengiriman pertama agar proses checkout lebih
-            cepat.
+            <T>
+              {
+                "Tambahkan alamat pengiriman pertama agar proses checkout lebih cepat."
+              }
+            </T>
           </p>
           <button
             type="button"
@@ -548,7 +583,9 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
             className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-none bg-[#FFD400] px-5 text-xs font-black uppercase text-[#171717] hover:bg-[#E5BE00]"
           >
             <Plus className="size-4" />
-            <span>Tambah Alamat Pertama</span>
+            <span>
+              <T>{"Tambah Alamat Pertama"}</T>
+            </span>
           </button>
         </div>
       ) : (
@@ -566,11 +603,11 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-black uppercase text-[#171717]">
-                      {item.label}
+                      <T>{item.label}</T>
                     </span>
                     {item.isDefault && (
                       <span className="bg-[#FFD400] px-2 py-0.5 text-[10px] font-black uppercase text-[#171717]">
-                        Utama
+                        <T>{"Utama"}</T>
                       </span>
                     )}
                   </div>
@@ -581,7 +618,8 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-[#525252]">
                   {item.addressLine}
-                  {item.district ? `, Kec. ${item.district}` : ""}, {item.city},{" "}
+                  <T>{item.district ? `, Kec. ${item.district}` : ""}</T>,{" "}
+                  {item.city},<T> </T>
                   {item.province} {item.postalCode}
                 </p>
               </div>
@@ -593,7 +631,9 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
                   className="inline-flex h-8 items-center gap-1 rounded-none border border-[#D4D4D4] bg-white px-2.5 text-[11px] font-bold text-[#171717] hover:border-[#171717]"
                 >
                   <Edit3 className="size-3" />
-                  <span>Ubah</span>
+                  <span>
+                    <T>{"Ubah"}</T>
+                  </span>
                 </button>
 
                 {!item.isDefault && (
@@ -604,7 +644,9 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
                     className="inline-flex h-8 items-center gap-1 rounded-none border border-[#D4D4D4] bg-white px-2.5 text-[11px] font-bold text-[#171717] hover:border-[#171717]"
                   >
                     <Check className="size-3" />
-                    <span>Jadikan Utama</span>
+                    <span>
+                      <T>{"Jadikan Utama"}</T>
+                    </span>
                   </button>
                 )}
 
@@ -615,7 +657,9 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
                   className="ml-auto inline-flex h-8 items-center gap-1 rounded-none border border-transparent px-2 text-[11px] font-bold text-[#737373] hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                 >
                   <Trash2 className="size-3" />
-                  <span>Hapus</span>
+                  <span>
+                    <T>{"Hapus"}</T>
+                  </span>
                 </button>
               </div>
             </div>

@@ -1,8 +1,8 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
 import Link from "next/link";
 
@@ -20,28 +20,27 @@ import { toast } from "sonner";
 
 // Halaman akses detail pesanan berdasarkan nomor pesanan.
 export default function HalamanLacakPesanan() {
+  const { t } = useBahasa();
+
   const router = useRouter();
 
-  const [orderReference, setOrderReference] =
-    useState("");
+  const [orderReference, setOrderReference] = useState("");
 
   // Mengarahkan pelanggan ke detail pesanan.
   function cariPesanan() {
     const reference = orderReference.trim();
 
     if (!reference) {
-      toast.error("Masukkan nomor pesanan terlebih dahulu.");
+      toast.error(t("Masukkan nomor pesanan terlebih dahulu."));
       return;
     }
 
     if (reference.length > 40) {
-      toast.error("Nomor pesanan tidak valid.");
+      toast.error(t("Nomor pesanan tidak valid."));
       return;
     }
 
-    router.push(
-      `/pesanan/${encodeURIComponent(reference)}`,
-    );
+    router.push(`/pesanan/${encodeURIComponent(reference)}`);
   }
 
   return (
@@ -53,7 +52,7 @@ export default function HalamanLacakPesanan() {
             className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-500 hover:text-neutral-950"
           >
             <ArrowLeft className="size-4" />
-            Kembali ke toko
+            <T>{"Kembali ke toko"}</T>
           </Link>
 
           <div className="mt-7 flex items-center gap-3">
@@ -67,7 +66,7 @@ export default function HalamanLacakPesanan() {
               </p>
 
               <h1 className="mt-1 text-3xl font-extrabold text-neutral-950">
-                Lacak pesanan
+                <T>{"Lacak pesanan"}</T>
               </h1>
             </div>
           </div>
@@ -81,13 +80,15 @@ export default function HalamanLacakPesanan() {
           </div>
 
           <h2 className="mt-5 text-xl font-extrabold text-neutral-950">
-            Temukan detail pesananmu
+            <T>{"Temukan detail pesananmu"}</T>
           </h2>
 
           <p className="mt-2 text-sm leading-7 text-neutral-500">
-            Masukkan nomor pesanan untuk membuka halaman
-            detail transaksi dan melihat status terbaru
-            yang tersedia.
+            <T>
+              {
+                "Masukkan nomor pesanan untuk membuka halaman detail transaksi dan melihat status terbaru yang tersedia."
+              }
+            </T>
           </p>
 
           <form
@@ -99,7 +100,7 @@ export default function HalamanLacakPesanan() {
           >
             <label className="block space-y-2">
               <span className="text-xs font-semibold text-neutral-700">
-                Nomor pesanan
+                <T>{"Nomor pesanan"}</T>
               </span>
 
               <input
@@ -109,7 +110,7 @@ export default function HalamanLacakPesanan() {
                 }}
                 required
                 maxLength={40}
-                placeholder="Contoh: ZGO-..."
+                placeholder={t("Contoh: ZGO-...")}
                 className="h-12 w-full rounded-xl border border-neutral-200 px-4 text-sm outline-none transition focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/10"
               />
             </label>
@@ -118,7 +119,7 @@ export default function HalamanLacakPesanan() {
               type="submit"
               className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-yellow-400 text-sm font-bold text-neutral-950 transition hover:bg-yellow-300"
             >
-              Lihat pesanan
+              <T>{"Lihat pesanan"}</T>
               <ArrowRight className="size-4" />
             </button>
           </form>
@@ -127,23 +128,24 @@ export default function HalamanLacakPesanan() {
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-neutral-500" />
 
             <p className="text-[11px] leading-5 text-neutral-500">
-              Demi keamanan data, detail pesanan hanya
-              dapat diakses oleh akun yang memiliki
-              transaksi tersebut. Silakan login dengan
-              akun yang digunakan saat checkout.
+              <T>
+                {
+                  "Demi keamanan data, detail pesanan hanya dapat diakses oleh akun yang memiliki transaksi tersebut. Silakan login dengan akun yang digunakan saat checkout."
+                }
+              </T>
             </p>
           </div>
 
           <div className="mt-5 border-t border-neutral-100 pt-5 text-center">
             <p className="text-xs text-neutral-500">
-              Ingin melihat semua transaksi?
+              <T>{"Ingin melihat semua transaksi?"}</T>
             </p>
 
             <Link
               href="/pesanan"
               className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-neutral-800 hover:text-yellow-800"
             >
-              Buka pesanan saya
+              <T>{"Buka pesanan saya"}</T>
               <ArrowRight className="size-4" />
             </Link>
           </div>

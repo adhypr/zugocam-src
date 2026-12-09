@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Link from "next/link";
 import { MessageSquare } from "lucide-react";
@@ -22,7 +23,7 @@ export function TanyaJawabProduk({
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 bg-[#FFD400]" />
           <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
-            Tanya Jawab Produk
+            <T>{"Tanya Jawab Produk"}</T>
           </h2>
         </div>
 
@@ -30,7 +31,7 @@ export function TanyaJawabProduk({
           href="/faq"
           className="text-xs font-bold text-[#171717] transition hover:underline"
         >
-          Lihat Semua Pertanyaan →
+          <T>{"Lihat Semua Pertanyaan →"}</T>
         </Link>
       </div>
 
@@ -43,10 +44,13 @@ export function TanyaJawabProduk({
               </span>
               <div>
                 <p className="text-xs font-bold text-[#171717]">
-                  Apakah {productName} bergaransi resmi dan unit baru?
+                  <T>{"Apakah "}</T>
+                  {productName}
+                  <T>{" bergaransi resmi dan unit baru?"}</T>
                 </p>
                 <p className="text-[11px] text-[#737373]">
-                  Kategori {categoryName} • ZUGOCAM Official Pro Gear
+                  <T>{"Kategori "}</T>
+                  {categoryName} • ZUGOCAM Official Pro Gear
                 </p>
               </div>
             </div>
@@ -56,9 +60,11 @@ export function TanyaJawabProduk({
                 A
               </span>
               <p className="text-xs leading-relaxed text-[#404040]">
-                Benar, seluruh produk yang dijual di ZUGOCAM adalah unit baru
-                100% original dan dilengkapi garansi resmi sesuai ketentuan
-                distributor.
+                <T>
+                  {
+                    "Benar, seluruh produk yang dijual di ZUGOCAM adalah unit baru 100% original dan dilengkapi garansi resmi sesuai ketentuan distributor."
+                  }
+                </T>
               </p>
             </div>
           </div>
@@ -73,7 +79,7 @@ export function TanyaJawabProduk({
               className="inline-flex items-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-bold text-[#171717] transition hover:border-[#171717]"
             >
               <MessageSquare className="size-3.5" />
-              Hubungi CS
+              <T>{"Hubungi CS"}</T>
             </Link>
           </div>
         </div>

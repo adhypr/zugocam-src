@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useState, type FormEvent } from "react";
 
@@ -9,6 +11,8 @@ import { langgananNewsletter } from "@/features/newsletter/newsletter.api";
 import { ApiError } from "@/lib/api-client";
 
 export function BagianNewsletter() {
+  const { t } = useBahasa();
+
   const [email, setEmail] = useState("");
   const [sedangKirim, setSedangKirim] = useState(false);
 
@@ -27,7 +31,10 @@ export function BagianNewsletter() {
         source: "storefront-footer",
       });
       toast.success(
-        respons.message || "Terima kasih! Kamu telah berlangganan newsletter.",
+        t(
+          respons.message ||
+            "Terima kasih! Kamu telah berlangganan newsletter.",
+        ),
       );
       setEmail("");
     } catch (error) {
@@ -35,7 +42,7 @@ export function BagianNewsletter() {
         error instanceof ApiError
           ? error.message
           : "Gagal mendaftarkan email ke newsletter.";
-      toast.error(pesan);
+      toast.error(t(pesan));
     } finally {
       setSedangKirim(false);
     }
@@ -57,12 +64,15 @@ export function BagianNewsletter() {
               id="newsletter-title"
               className="text-base font-black tracking-tight text-[#171717] sm:text-lg"
             >
-              Dapatkan Update Kamera &amp; Promo Spesial!
+              <T>{"Dapatkan Update Kamera & Promo Spesial!"}</T>
             </h2>
 
             <p className="mt-0.5 text-xs text-[#171717]/80">
-              Berlangganan newsletter ZUGOCAM untuk info kamera terbaru, promo
-              eksklusif, dan tips fotografi.
+              <T>
+                {
+                  "Berlangganan newsletter ZUGOCAM untuk info kamera terbaru, promo eksklusif, dan tips fotografi."
+                }
+              </T>
             </p>
           </div>
         </div>
@@ -72,7 +82,7 @@ export function BagianNewsletter() {
           className="flex w-full max-w-xl flex-col gap-2 sm:flex-row"
         >
           <label htmlFor="newsletter-email" className="sr-only">
-            Masukkan email Anda
+            <T>{"Masukkan email Anda"}</T>
           </label>
           <input
             id="newsletter-email"
@@ -80,7 +90,7 @@ export function BagianNewsletter() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
-            placeholder="Masukkan email Anda..."
+            placeholder={t("Masukkan email Anda...")}
             className="h-11 flex-1 rounded-none border border-[#171717]/15 bg-white px-4 text-xs text-[#171717] placeholder:text-[#858B96] focus:border-[#171717] focus:outline-none"
           />
 
@@ -92,10 +102,14 @@ export function BagianNewsletter() {
             {sedangKirim ? (
               <>
                 <Loader2 size={14} className="animate-spin" />
-                <span>Mengirim...</span>
+                <span>
+                  <T>{"Mengirim..."}</T>
+                </span>
               </>
             ) : (
-              <span>Berlangganan</span>
+              <span>
+                <T>{"Berlangganan"}</T>
+              </span>
             )}
           </button>
         </form>

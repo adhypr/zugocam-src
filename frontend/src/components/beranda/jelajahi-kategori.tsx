@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Link from "next/link";
 
@@ -94,7 +95,7 @@ export function JelajahiKategori({
           <div className="flex items-center gap-2.5">
             <span className="h-5 w-1.5 rounded-none bg-[#FFD400]" />
             <h2 className="text-base font-black uppercase tracking-wide text-[#171717] sm:text-lg">
-              Jelajahi Kategori
+              <T>{"Jelajahi Kategori"}</T>
             </h2>
           </div>
 
@@ -102,7 +103,9 @@ export function JelajahiKategori({
             href="/kategori"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] transition-colors hover:text-[#9A7D00]"
           >
-            <span>Lihat Semua Kategori</span>
+            <span>
+              <T>{"Lihat Semua Kategori"}</T>
+            </span>
             <ArrowRight size={14} />
           </Link>
         </div>
@@ -170,7 +173,7 @@ export function JelajahiKategori({
               className="transition-transform group-hover:scale-105"
             />
             <span className="text-[11px] font-black uppercase tracking-wide">
-              Semua Kategori
+              <T>{"Semua Kategori"}</T>
             </span>
           </button>
         ) : (
@@ -184,7 +187,7 @@ export function JelajahiKategori({
               className="transition-transform group-hover:scale-105"
             />
             <span className="text-[11px] font-black uppercase tracking-wide">
-              Semua Kategori
+              <T>{"Semua Kategori"}</T>
             </span>
           </Link>
         )}

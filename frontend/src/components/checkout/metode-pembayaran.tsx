@@ -1,14 +1,9 @@
 "use client";
+import { T } from "@/i18n/text";
 
-import {
-  Banknote,
-  QrCode,
-  Wallet,
-} from "lucide-react";
+import { Banknote, QrCode, Wallet } from "lucide-react";
 
-import type {
-  MetodePembayaran,
-} from "@/features/pesanan/pesanan.types";
+import type { MetodePembayaran } from "@/features/pesanan/pesanan.types";
 
 // Konfigurasi metode pembayaran MVP.
 const PILIHAN_PEMBAYARAN = [
@@ -49,15 +44,15 @@ export function MetodePembayaran({
     <section className="rounded-2xl border border-neutral-200 bg-white p-5">
       <div className="mb-5">
         <p className="text-xs font-bold uppercase tracking-wider text-yellow-700">
-          Langkah 03
+          <T>{"Langkah 03"}</T>
         </p>
 
         <h2 className="mt-1 text-lg font-extrabold text-neutral-950">
-          Metode pembayaran
+          <T>{"Metode pembayaran"}</T>
         </h2>
 
         <p className="mt-1 text-xs leading-5 text-neutral-500">
-          Pilih metode pembayaran yang tersedia.
+          <T>{"Pilih metode pembayaran yang tersedia."}</T>
         </p>
       </div>
 
@@ -73,11 +68,7 @@ export function MetodePembayaran({
                 terpilih
                   ? "border-yellow-400 bg-yellow-50 ring-2 ring-yellow-400/15"
                   : "border-neutral-200 hover:border-neutral-300"
-              } ${
-                disabled
-                  ? "cursor-not-allowed opacity-60"
-                  : ""
-              }`}
+              } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
             >
               <input
                 type="radio"
@@ -97,11 +88,11 @@ export function MetodePembayaran({
 
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-neutral-900">
-                  {pilihan.label}
+                  <T>{pilihan.label}</T>
                 </p>
 
                 <p className="mt-1 text-xs leading-5 text-neutral-500">
-                  {pilihan.description}
+                  <T>{pilihan.description}</T>
                 </p>
               </div>
             </label>
@@ -110,9 +101,11 @@ export function MetodePembayaran({
       </div>
 
       <p className="mt-4 rounded-xl bg-neutral-50 p-3 text-[11px] leading-5 text-neutral-500">
-        Instruksi pembayaran dan verifikasi akan ditangani
-        oleh modul pembayaran. Pilihan ini belum memicu
-        transaksi otomatis.
+        <T>
+          {
+            "Instruksi pembayaran dan verifikasi akan ditangani oleh modul pembayaran. Pilihan ini belum memicu transaksi otomatis."
+          }
+        </T>
       </p>
     </section>
   );

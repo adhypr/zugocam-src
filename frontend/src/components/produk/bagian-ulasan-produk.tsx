@@ -1,4 +1,8 @@
 "use client";
+import { getIntlLocale } from "@/i18n/language.store";
+
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -17,7 +21,7 @@ interface BagianUlasanProdukProps {
 
 function formatTanggalUlasan(iso: string): string {
   try {
-    return new Intl.DateTimeFormat("id-ID", {
+    return new Intl.DateTimeFormat(getIntlLocale(), {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -32,6 +36,8 @@ export function BagianUlasanProduk({
   summary,
   sedangMemuat = false,
 }: BagianUlasanProdukProps) {
+  const { t } = useBahasa();
+
   const [indeksUlasan, setIndeksUlasan] = useState(0);
   const [tampilkanSemua, setTampilkanSemua] = useState(false);
 
@@ -55,7 +61,7 @@ export function BagianUlasanProduk({
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 bg-[#FFD400]" />
           <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
-            Review &amp; Penilaian
+            <T>{"Review & Penilaian"}</T>
           </h2>
         </div>
 
@@ -65,7 +71,9 @@ export function BagianUlasanProduk({
             className="inline-flex items-center gap-1 border border-[#171717] bg-[#FFD400] px-2.5 py-1 text-[11px] font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
           >
             <Star className="size-3 fill-[#171717]" />
-            <span>Tulis Ulasan</span>
+            <span>
+              <T>{"Tulis Ulasan"}</T>
+            </span>
           </Link>
 
           {reviews.length > 1 && (
@@ -74,7 +82,9 @@ export function BagianUlasanProduk({
               onClick={() => setTampilkanSemua((prev) => !prev)}
               className="text-xs font-bold text-[#171717] transition hover:underline"
             >
-              {tampilkanSemua ? "Tampilan Ringkas →" : "Lihat Semua Review →"}
+              <T>
+                {tampilkanSemua ? "Tampilan Ringkas →" : "Lihat Semua Review →"}
+              </T>
             </button>
           )}
         </div>
@@ -94,8 +104,7 @@ export function BagianUlasanProduk({
                 <div className="text-3xl font-black text-[#171717]">
                   {totalReviews > 0 ? averageRating.toFixed(1) : "0.0"}
                   <span className="text-base font-bold text-[#737373]">
-                    {" "}
-                    / 5
+                    <T> </T>/ 5
                   </span>
                 </div>
                 <div className="mt-1.5 flex items-center justify-center gap-0.5">
@@ -111,7 +120,8 @@ export function BagianUlasanProduk({
                   ))}
                 </div>
                 <p className="mt-1 text-xs font-medium text-[#737373]">
-                  ({totalReviews} Review)
+                  ({totalReviews}
+                  <T>{" Review)"}</T>
                 </p>
               </div>
 
@@ -128,7 +138,7 @@ export function BagianUlasanProduk({
                       className="flex items-center gap-2 text-xs"
                     >
                       <span className="flex w-7 shrink-0 items-center gap-0.5 font-semibold text-[#525252]">
-                        {bintang}
+                        <T>{bintang}</T>
                         <Star className="size-3 fill-[#FFD400] text-[#FFD400]" />
                       </span>
                       <div className="h-2 flex-1 overflow-hidden bg-[#F4F5F7]">
@@ -161,7 +171,7 @@ export function BagianUlasanProduk({
                             {item.user.name}
                           </span>
                           <span className="bg-[#FFD400] px-1.5 py-0.5 text-[10px] font-bold text-[#171717]">
-                            Pembeli Terverifikasi
+                            <T>{"Pembeli Terverifikasi"}</T>
                           </span>
                         </div>
                         <span className="text-[11px] text-[#737373]">
@@ -203,7 +213,7 @@ export function BagianUlasanProduk({
                       )
                     }
                     disabled={reviews.length <= 1}
-                    aria-label="Ulasan sebelumnya"
+                    aria-label={t("Ulasan sebelumnya")}
                     className="flex size-8 shrink-0 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#525252] transition hover:border-[#171717] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronLeft className="size-4" />
@@ -216,7 +226,7 @@ export function BagianUlasanProduk({
                           {ulasanAktif.user.name}
                         </span>
                         <span className="bg-[#FFD400] px-1.5 py-0.5 text-[10px] font-bold text-[#171717]">
-                          Pembeli Terverifikasi
+                          <T>{"Pembeli Terverifikasi"}</T>
                         </span>
                       </div>
                       <span className="text-[11px] text-[#737373]">
@@ -243,8 +253,10 @@ export function BagianUlasanProduk({
                       </p>
                     )}
                     <p className="mt-1 text-xs leading-relaxed text-[#404040]">
-                      {ulasanAktif.comment?.trim() ||
-                        "Memberikan penilaian bintang untuk produk ini."}
+                      <T>
+                        {ulasanAktif.comment?.trim() ||
+                          "Memberikan penilaian bintang untuk produk ini."}
+                      </T>
                     </p>
                   </div>
 
@@ -254,7 +266,7 @@ export function BagianUlasanProduk({
                       setIndeksUlasan((prev) => (prev + 1) % reviews.length)
                     }
                     disabled={reviews.length <= 1}
-                    aria-label="Ulasan berikutnya"
+                    aria-label={t("Ulasan berikutnya")}
                     className="flex size-8 shrink-0 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#525252] transition hover:border-[#171717] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronRight className="size-4" />
@@ -264,11 +276,14 @@ export function BagianUlasanProduk({
             ) : (
               <div className="rounded-none border border-dashed border-[#D4D4D4] bg-[#F9FAFB] p-5 text-center">
                 <p className="text-xs font-bold text-[#171717]">
-                  Belum ada ulasan untuk produk ini
+                  <T>{"Belum ada ulasan untuk produk ini"}</T>
                 </p>
                 <p className="mt-1 text-xs text-[#737373]">
-                  Ulasan terverifikasi akan tampil di sini setelah pelanggan
-                  menyelesaikan pembelian.
+                  <T>
+                    {
+                      "Ulasan terverifikasi akan tampil di sini setelah pelanggan menyelesaikan pembelian."
+                    }
+                  </T>
                 </p>
               </div>
             )}

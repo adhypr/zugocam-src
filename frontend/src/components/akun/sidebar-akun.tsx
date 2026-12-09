@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -104,6 +106,8 @@ export function SidebarAkun({
   sedangLogout,
   onLogout,
 }: SidebarAkunProps) {
+  const { t } = useBahasa();
+
   const pathname = usePathname();
 
   useEffect(() => {
@@ -124,13 +128,15 @@ export function SidebarAkun({
           <p className="truncate text-[11px] text-[#737373]">{email}</p>
           <span className="mt-1.5 inline-flex items-center gap-1 bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#15803D]">
             <CheckCircle2 className="size-3 fill-[#16A34A] text-white" />
-            <span>Akun Terverifikasi</span>
+            <span>
+              <T>{"Akun Terverifikasi"}</T>
+            </span>
           </span>
         </div>
       </div>
 
       {/* Daftar Menu Navigasi (Route Next.js Asli) */}
-      <nav aria-label="Navigasi akun saya" className="py-1.5">
+      <nav aria-label={t("Navigasi akun saya")} className="py-1.5">
         {MENU_AKUN.map((item) => {
           const Icon = item.icon;
           const aktif = item.exact
@@ -152,7 +158,9 @@ export function SidebarAkun({
                   aktif ? "text-[#171717]" : "text-[#404040]"
                 }`}
               />
-              <span className="flex-1 truncate">{item.label}</span>
+              <span className="flex-1 truncate">
+                <T>{item.label}</T>
+              </span>
               {"showBadge" in item &&
                 item.showBadge &&
                 jumlahNotifikasi > 0 && (
@@ -174,7 +182,9 @@ export function SidebarAkun({
           className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-xs font-semibold text-[#262626] transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
         >
           <LogOut className="size-4 shrink-0" />
-          <span>{sedangLogout ? "Keluar..." : "Keluar (Logout)"}</span>
+          <span>
+            <T>{sedangLogout ? "Keluar..." : "Keluar (Logout)"}</T>
+          </span>
         </button>
       </div>
     </aside>

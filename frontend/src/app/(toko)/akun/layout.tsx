@@ -1,4 +1,8 @@
 "use client";
+import { getIntlLocale } from "@/i18n/language.store";
+
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -29,7 +33,7 @@ function formatWaktuAktivitas(iso: string): string {
   const tgl = new Date(iso);
   if (Number.isNaN(tgl.getTime())) return "-";
   return (
-    new Intl.DateTimeFormat("id-ID", {
+    new Intl.DateTimeFormat(getIntlLocale(), {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -44,6 +48,8 @@ export default function LayoutAkunSaya({
 }: {
   readonly children: ReactNode;
 }) {
+  const { t, bahasa } = useBahasa();
+
   const pathname = usePathname();
   const router = useRouter();
 
@@ -149,15 +155,15 @@ export default function LayoutAkunSaya({
     return gabungan
       .sort((a, b) => b.ts - a.ts)
       .map(({ ts: _ts, ...item }) => item);
-  }, [pesananList, ulasanList, promoAktif, profil]);
+  }, [pesananList, ulasanList, promoAktif, profil, bahasa]);
 
   async function handleLogout() {
     try {
       await logoutMutation.mutateAsync();
-      toast.success("Berhasil keluar dari akun ZUGOCAM.");
+      toast.success(t("Berhasil keluar dari akun ZUGOCAM."));
       router.push("/");
     } catch {
-      toast.error("Gagal keluar dari akun.");
+      toast.error(t("Gagal keluar dari akun."));
     }
   }
 
@@ -184,25 +190,30 @@ export default function LayoutAkunSaya({
             <LockKeyhole className="size-7" />
           </div>
           <h1 className="mt-5 text-lg font-black uppercase text-[#171717]">
-            Masuk untuk Mengakses Akun Saya
+            <T>{"Masuk untuk Mengakses Akun Saya"}</T>
           </h1>
           <p className="mt-2 text-xs leading-relaxed text-[#525252]">
-            Silakan masuk ke akun ZUGOCAM Anda untuk mengelola profil, alamat
-            pengiriman, dan memantau status pesanan.
+            <T>
+              {
+                "Silakan masuk ke akun ZUGOCAM Anda untuk mengelola profil, alamat pengiriman, dan memantau status pesanan."
+              }
+            </T>
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href={`/masuk?next=${nextPath}`}
               className="inline-flex h-10 items-center gap-1.5 rounded-none bg-[#FFD400] px-5 text-xs font-black uppercase text-[#171717] hover:bg-[#E5BE00]"
             >
-              <span>Masuk ke Akun</span>
+              <span>
+                <T>{"Masuk ke Akun"}</T>
+              </span>
               <ArrowRight className="size-3.5" />
             </Link>
             <Link
               href="/daftar"
               className="inline-flex h-10 items-center rounded-none border border-[#171717] bg-white px-5 text-xs font-bold uppercase text-[#171717]"
             >
-              Daftar Baru
+              <T>{"Daftar Baru"}</T>
             </Link>
           </div>
         </div>
@@ -240,11 +251,13 @@ export default function LayoutAkunSaya({
                 className="inline-flex items-center gap-1 font-medium hover:text-[#171717]"
               >
                 <Home className="size-3.5" />
-                <span>Beranda</span>
+                <span>
+                  <T>{"Beranda"}</T>
+                </span>
               </Link>
               <ChevronRight className="size-3.5 text-[#A3A3A3]" />
               <Link href="/akun" className="font-medium hover:text-[#171717]">
-                Akun Saya
+                <T>{"Akun Saya"}</T>
               </Link>
               <ChevronRight className="size-3.5 text-[#A3A3A3]" />
               <span className="font-bold text-[#171717]">{labelAktif}</span>

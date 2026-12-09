@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useState } from "react";
 import { Camera, ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
@@ -16,6 +18,8 @@ export function GaleriProduk({
   gallery,
   badgeLabel = "ZUGOCAM",
 }: GaleriProdukProps) {
+  const { t } = useBahasa();
+
   const gambar = Array.from(
     new Set(
       [imageUrl, ...gallery].filter((item): item is string => Boolean(item)),
@@ -52,7 +56,7 @@ export function GaleriProduk({
           <div className="flex flex-col items-center gap-3 text-[#9CA3AF]">
             <Camera className="size-14 stroke-[1.5]" />
             <span className="text-xs font-semibold uppercase tracking-wide">
-              Gambar produk belum tersedia
+              <T>{"Gambar produk belum tersedia"}</T>
             </span>
           </div>
         )}
@@ -65,7 +69,7 @@ export function GaleriProduk({
           <button
             type="button"
             onClick={() => setLightboxTerbuka(true)}
-            aria-label="Perbesar gambar produk"
+            aria-label={t("Perbesar gambar produk")}
             className="absolute bottom-3.5 right-3.5 flex size-9 items-center justify-center rounded-none border border-[#D4D4D4] bg-white text-[#171717] transition hover:border-[#171717] hover:bg-[#F9FAFB]"
           >
             <Maximize2 className="size-4" />
@@ -80,7 +84,7 @@ export function GaleriProduk({
             type="button"
             onClick={keSebelumnya}
             disabled={gambar.length <= 1}
-            aria-label="Gambar sebelumnya"
+            aria-label={t("Gambar sebelumnya")}
             className="flex h-16 w-7 shrink-0 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#525252] transition hover:border-[#171717] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronLeft className="size-4" />
@@ -92,7 +96,7 @@ export function GaleriProduk({
                 key={`${item}-${index}`}
                 type="button"
                 onClick={() => setIndeksAktif(index)}
-                aria-label={`Lihat gambar ${index + 1}`}
+                aria-label={t(`Lihat gambar ${index + 1}`)}
                 className={`relative size-16 shrink-0 overflow-hidden rounded-none border-2 bg-white p-1 transition ${
                   indeksValid === index
                     ? "border-[#FFD400]"
@@ -112,7 +116,7 @@ export function GaleriProduk({
             type="button"
             onClick={keBerikutnya}
             disabled={gambar.length <= 1}
-            aria-label="Gambar berikutnya"
+            aria-label={t("Gambar berikutnya")}
             className="flex h-16 w-7 shrink-0 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#525252] transition hover:border-[#171717] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronRight className="size-4" />
@@ -133,7 +137,7 @@ export function GaleriProduk({
             <button
               type="button"
               onClick={() => setLightboxTerbuka(false)}
-              aria-label="Tutup tampilan penuh"
+              aria-label={t("Tutup tampilan penuh")}
               className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#171717] hover:bg-[#F4F5F7]"
             >
               <X className="size-4" />

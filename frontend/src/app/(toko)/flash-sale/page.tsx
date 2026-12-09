@@ -1,11 +1,8 @@
+import { T } from "@/i18n/text";
+
 import Link from "next/link";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  Clock3,
-  Tag,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock3, Tag } from "lucide-react";
 
 // Halaman Flash Sale.
 export default function HalamanFlashSale() {
@@ -18,7 +15,7 @@ export default function HalamanFlashSale() {
             className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-400 transition hover:text-white"
           >
             <ArrowLeft className="size-4" />
-            Kembali ke toko
+            <T>{"Kembali ke toko"}</T>
           </Link>
 
           <div className="mt-10 flex size-14 items-center justify-center rounded-2xl bg-yellow-400 text-neutral-950">
@@ -34,8 +31,11 @@ export default function HalamanFlashSale() {
           </h1>
 
           <p className="mt-4 max-w-xl text-sm leading-7 text-neutral-300">
-            Halaman khusus untuk informasi promo dan
-            penawaran produk Zugocam.
+            <T>
+              {
+                "Halaman khusus untuk informasi promo dan penawaran produk Zugocam."
+              }
+            </T>
           </p>
         </div>
       </section>
@@ -47,21 +47,22 @@ export default function HalamanFlashSale() {
           </div>
 
           <h2 className="mt-5 text-xl font-extrabold text-neutral-950">
-            Program Flash Sale sedang disiapkan
+            <T>{"Program Flash Sale sedang disiapkan"}</T>
           </h2>
 
           <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-neutral-500">
-            Halaman ini belum terhubung ke data promosi
-            aktif. Informasi harga promo, periode, kuota,
-            dan ketentuan akan ditampilkan setelah modul
-            promosi diintegrasikan.
+            <T>
+              {
+                "Halaman ini belum terhubung ke data promosi aktif. Informasi harga promo, periode, kuota, dan ketentuan akan ditampilkan setelah modul promosi diintegrasikan."
+              }
+            </T>
           </p>
 
           <Link
             href="/produk"
             className="mt-7 inline-flex h-11 items-center gap-2 rounded-xl bg-yellow-400 px-5 text-xs font-bold text-neutral-950 transition hover:bg-yellow-300"
           >
-            Jelajahi katalog produk
+            <T>{"Jelajahi katalog produk"}</T>
             <ArrowRight className="size-4" />
           </Link>
         </div>

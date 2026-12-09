@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -15,6 +17,8 @@ export function AksiBarisPesanan({
   orderNumber,
   status,
 }: AksiBarisPesananProps) {
+  const { t } = useBahasa();
+
   const [konfirmasiBatal, setKonfirmasiBatal] = useState(false);
   const batalkanMutation = useBatalkanPesanan();
 
@@ -32,12 +36,14 @@ export function AksiBarisPesanan({
     try {
       await batalkanMutation.mutateAsync(orderNumber);
       setKonfirmasiBatal(false);
-      toast.success(`Pesanan #${orderNumber} dibatalkan.`);
+      toast.success(t(`Pesanan #${orderNumber} dibatalkan.`));
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Gagal membatalkan pesanan. Hubungi admin untuk bantuan lebih lanjut.",
+        t(
+          error instanceof Error
+            ? error.message
+            : "Gagal membatalkan pesanan. Hubungi admin untuk bantuan lebih lanjut.",
+        ),
       );
     }
   }
@@ -51,14 +57,14 @@ export function AksiBarisPesanan({
           onClick={() => void handleBatalkan()}
           className="inline-flex h-8 items-center rounded-none bg-red-600 px-2.5 text-[11px] font-black text-white transition hover:bg-red-700 disabled:opacity-50"
         >
-          {batalkanMutation.isPending ? "..." : "Ya, Batalkan"}
+          <T>{batalkanMutation.isPending ? "..." : "Ya, Batalkan"}</T>
         </button>
         <button
           type="button"
           onClick={() => setKonfirmasiBatal(false)}
           className="inline-flex h-8 items-center rounded-none border border-[#D4D4D4] bg-white px-2.5 text-[11px] font-bold text-[#171717]"
         >
-          Batal
+          <T>{"Batal"}</T>
         </button>
       </div>
     );
@@ -71,14 +77,14 @@ export function AksiBarisPesanan({
           href={hrefBayar}
           className="inline-flex h-8 items-center justify-center rounded-none bg-[#FFD400] px-3 text-[11px] font-black text-[#171717] transition hover:bg-[#E5BE00]"
         >
-          Bayar
+          <T>{"Bayar"}</T>
         </Link>
         <button
           type="button"
           onClick={() => setKonfirmasiBatal(true)}
           className="inline-flex h-8 items-center justify-center rounded-none border border-red-200 bg-red-50 px-3 text-[11px] font-bold text-red-700 transition hover:bg-red-600 hover:text-white"
         >
-          Batalkan
+          <T>{"Batalkan"}</T>
         </button>
       </div>
     );
@@ -91,14 +97,14 @@ export function AksiBarisPesanan({
           href={hrefAdmin}
           className="inline-flex h-8 items-center justify-center rounded-none border border-[#171717] bg-white px-2.5 text-[11px] font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
         >
-          Hubungi Admin
+          <T>{"Hubungi Admin"}</T>
         </Link>
         <button
           type="button"
           onClick={() => setKonfirmasiBatal(true)}
           className="inline-flex h-8 items-center justify-center rounded-none border border-red-200 bg-red-50 px-2.5 text-[11px] font-bold text-red-700 transition hover:bg-red-600 hover:text-white"
         >
-          Batalkan
+          <T>{"Batalkan"}</T>
         </button>
       </div>
     );
@@ -113,13 +119,13 @@ export function AksiBarisPesanan({
           href={hrefAdmin}
           className="inline-flex h-8 items-center justify-center rounded-none border border-[#171717] bg-white px-2.5 text-[11px] font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
         >
-          Hubungi Admin
+          <T>{"Hubungi Admin"}</T>
         </Link>
         <Link
           href={selesai ? `${hrefDetail}#ulasan-pesanan` : hrefDetail}
           className="inline-flex h-8 items-center justify-center rounded-none bg-[#FFD400] px-3 text-[11px] font-black text-[#171717] transition hover:bg-[#E5BE00]"
         >
-          {selesai ? "Beri Ulasan" : "Lacak"}
+          <T>{selesai ? "Beri Ulasan" : "Lacak"}</T>
         </Link>
       </div>
     );
@@ -132,7 +138,7 @@ export function AksiBarisPesanan({
         href={hrefAdmin}
         className="inline-flex h-8 items-center justify-center rounded-none border border-[#171717] bg-white px-2.5 text-[11px] font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
       >
-        Hubungi Admin
+        <T>{"Hubungi Admin"}</T>
       </Link>
       <Link
         href={hrefDetail}

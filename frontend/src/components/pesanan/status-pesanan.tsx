@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import type { StatusPesanan as JenisStatusPesanan } from "@/features/pesanan/pesanan.types";
 
@@ -82,7 +83,7 @@ export function StatusPesanan({ status }: StatusPesananProps) {
     <span
       className={`inline-flex items-center rounded-none px-3 py-1.5 text-[10px] font-bold uppercase ${konfigurasi.className}`}
     >
-      {konfigurasi.label}
+      <T>{konfigurasi.label}</T>
     </span>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import { useState } from "react";
 import { Camera, Plus, ShoppingCart } from "lucide-react";
@@ -79,7 +80,7 @@ export function ProdukTerkaitBundle({ produkUtama }: ProdukTerkaitBundleProps) {
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 bg-[#FFD400]" />
           <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
-            Produk Terkait
+            <T>{"Produk Terkait"}</T>
           </h2>
         </div>
 
@@ -95,7 +96,7 @@ export function ProdukTerkaitBundle({ produkUtama }: ProdukTerkaitBundleProps) {
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 bg-[#FFD400]" />
           <h2 className="text-sm font-black uppercase tracking-wide text-[#171717]">
-            Sering Dibeli Bersama
+            <T>{"Sering Dibeli Bersama"}</T>
           </h2>
         </div>
 
@@ -152,7 +153,8 @@ export function ProdukTerkaitBundle({ produkUtama }: ProdukTerkaitBundleProps) {
 
           <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3">
             <span className="text-xs font-bold text-[#525252]">
-              Total ({itemTerpilih.length} Produk)
+              Total ({itemTerpilih.length}
+              <T>{" Produk)"}</T>
             </span>
             <span className="text-base font-black text-[#171717]">
               {formatRupiah(totalBundle)}
@@ -166,7 +168,7 @@ export function ProdukTerkaitBundle({ produkUtama }: ProdukTerkaitBundleProps) {
             className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#E5BE00] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ShoppingCart className="size-4" />
-            Tambah Semua ke Keranjang
+            <T>{"Tambah Semua ke Keranjang"}</T>
           </button>
         </div>
       </div>

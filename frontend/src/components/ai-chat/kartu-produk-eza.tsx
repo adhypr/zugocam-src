@@ -1,18 +1,14 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Image from "next/image";
 import Link from "next/link";
 
-import {
-  ArrowUpRight,
-  Package,
-} from "lucide-react";
+import { ArrowUpRight, Package } from "lucide-react";
 
 import { formatRupiah } from "@/lib/format-rupiah";
 
-import type {
-  AiProductCard,
-} from "@/features/ai-chat/ai-chat.types";
+import type { AiProductCard } from "@/features/ai-chat/ai-chat.types";
 
 // Properti kartu rekomendasi produk.
 interface KartuProdukEzaProps {
@@ -20,9 +16,7 @@ interface KartuProdukEzaProps {
 }
 
 // Menampilkan produk yang relevan dengan jawaban Eza.
-export function KartuProdukEza({
-  product,
-}: KartuProdukEzaProps) {
+export function KartuProdukEza({ product }: KartuProdukEzaProps) {
   return (
     <Link
       href={`/produk/${product.slug}`}
@@ -57,9 +51,7 @@ export function KartuProdukEza({
         </p>
 
         <p className="mt-1 text-[10px] text-neutral-500">
-          {product.stock > 0
-            ? `Stok ${product.stock}`
-            : "Stok habis"}
+          <T>{product.stock > 0 ? `Stok ${product.stock}` : "Stok habis"}</T>
         </p>
       </div>
 

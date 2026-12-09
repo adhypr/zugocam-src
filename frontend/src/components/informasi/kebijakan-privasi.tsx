@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import { Database, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 
 // Kebijakan privasi Zugocam.
@@ -52,12 +54,16 @@ export function KebijakanPrivasi() {
           <ShieldCheck className="size-6" />
         </div>
 
-        <h2 className="mt-5 text-2xl font-extrabold">Kebijakan privasi</h2>
+        <h2 className="mt-5 text-2xl font-extrabold">
+          <T>{"Kebijakan privasi"}</T>
+        </h2>
 
         <p className="mt-3 max-w-2xl text-sm leading-7 text-neutral-300">
-          Kami memahami pentingnya informasi pribadi. Halaman ini menjelaskan
-          jenis data yang digunakan ketika pelanggan memakai layanan Zugocam dan
-          bagaimana data tersebut mendukung operasional toko.
+          <T>
+            {
+              "Kami memahami pentingnya informasi pribadi. Halaman ini menjelaskan jenis data yang digunakan ketika pelanggan memakai layanan Zugocam dan bagaimana data tersebut mendukung operasional toko."
+            }
+          </T>
         </p>
       </section>
 
@@ -76,11 +82,12 @@ export function KebijakanPrivasi() {
 
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                  Bagian {index + 1}
+                  <T>{"Bagian "}</T>
+                  {index + 1}
                 </p>
 
                 <h3 className="mt-1 text-lg font-extrabold text-neutral-950">
-                  {item.title}
+                  <T>{item.title}</T>
                 </h3>
 
                 <div className="mt-4 space-y-3">
@@ -89,7 +96,7 @@ export function KebijakanPrivasi() {
                       key={paragraph}
                       className="text-sm leading-7 text-neutral-600"
                     >
-                      {paragraph}
+                      <T>{paragraph}</T>
                     </p>
                   ))}
                 </div>
@@ -101,14 +108,15 @@ export function KebijakanPrivasi() {
 
       <section className="rounded-none border border-[#E5E7EB] bg-[#F7F8FA] p-5">
         <h3 className="text-sm font-extrabold text-neutral-950">
-          Perubahan kebijakan
+          <T>{"Perubahan kebijakan"}</T>
         </h3>
 
         <p className="mt-2 text-xs leading-7 text-neutral-600">
-          Kebijakan ini dapat diperbarui ketika layanan, sistem, atau ketentuan
-          yang berlaku berubah. Versi yang ditampilkan pada situs merupakan
-          informasi yang perlu ditinjau sebelum diberlakukan sebagai dokumen
-          kebijakan resmi.
+          <T>
+            {
+              "Kebijakan ini dapat diperbarui ketika layanan, sistem, atau ketentuan yang berlaku berubah. Versi yang ditampilkan pada situs merupakan informasi yang perlu ditinjau sebelum diberlakukan sebagai dokumen kebijakan resmi."
+            }
+          </T>
         </p>
       </section>
     </div>

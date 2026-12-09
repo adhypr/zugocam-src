@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -35,6 +37,8 @@ const skemaMasuk = z.object({
 type MasukFormValues = z.infer<typeof skemaMasuk>;
 
 export function FormulirMasuk() {
+  const { t } = useBahasa();
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const login = useLogin();
@@ -63,7 +67,7 @@ export function FormulirMasuk() {
         password: values.password,
       });
 
-      toast.success(respons.message ?? "Selamat datang di ZUGOCAM!");
+      toast.success(t(respons.message ?? "Selamat datang di ZUGOCAM!"));
 
       terapkanPendingCartItem();
 
@@ -71,9 +75,11 @@ export function FormulirMasuk() {
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof ApiError
-          ? error.message
-          : "Gagal masuk. Periksa koneksi dan coba kembali.",
+        t(
+          error instanceof ApiError
+            ? error.message
+            : "Gagal masuk. Periksa koneksi dan coba kembali.",
+        ),
       );
     }
   }
@@ -90,12 +96,15 @@ export function FormulirMasuk() {
         </p>
 
         <h1 className="mt-3 text-4xl font-black tracking-tight text-[#171717]">
-          Selamat Datang
+          <T>{"Selamat Datang"}</T>
         </h1>
 
         <p className="mt-3 text-sm leading-7 text-[#737987]">
-          Masuk ke akun ZUGOCAM untuk menikmati pengalaman berbelanja kamera
-          yang lebih mudah.
+          <T>
+            {
+              "Masuk ke akun ZUGOCAM untuk menikmati pengalaman berbelanja kamera yang lebih mudah."
+            }
+          </T>
         </p>
       </div>
 
@@ -109,7 +118,7 @@ export function FormulirMasuk() {
             htmlFor="email"
             className="mb-2 block text-sm font-bold text-[#171717]"
           >
-            Alamat Email
+            <T>{"Alamat Email"}</T>
           </label>
 
           <div
@@ -125,7 +134,7 @@ export function FormulirMasuk() {
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="nama@email.com"
+              placeholder={t("nama@email.com")}
               aria-invalid={Boolean(errors.email)}
               {...daftarkanField("email")}
               className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-[#A0A5AF]"
@@ -134,7 +143,7 @@ export function FormulirMasuk() {
 
           {errors.email && (
             <p className="mt-1.5 text-xs text-red-600">
-              {errors.email.message}
+              <T>{errors.email.message}</T>
             </p>
           )}
         </div>
@@ -162,7 +171,7 @@ export function FormulirMasuk() {
               id="password"
               type={passwordTerlihat ? "text" : "password"}
               autoComplete="current-password"
-              placeholder="Masukkan password"
+              placeholder={t("Masukkan password")}
               aria-invalid={Boolean(errors.password)}
               {...daftarkanField("password")}
               className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#A0A5AF]"
@@ -171,9 +180,11 @@ export function FormulirMasuk() {
             <button
               type="button"
               onClick={() => setPasswordTerlihat((value) => !value)}
-              aria-label={
-                passwordTerlihat ? "Sembunyikan password" : "Tampilkan password"
-              }
+              aria-label={t(
+                passwordTerlihat
+                  ? "Sembunyikan password"
+                  : "Tampilkan password",
+              )}
               className="text-[#858B96] transition-colors hover:text-[#171717]"
             >
               {passwordTerlihat ? <EyeOff size={19} /> : <Eye size={19} />}
@@ -182,7 +193,7 @@ export function FormulirMasuk() {
 
           {errors.password && (
             <p className="mt-1.5 text-xs text-red-600">
-              {errors.password.message}
+              <T>{errors.password.message}</T>
             </p>
           )}
         </div>
@@ -197,7 +208,7 @@ export function FormulirMasuk() {
             "Sedang masuk..."
           ) : (
             <>
-              Masuk ke Akun
+              <T>{"Masuk ke Akun"}</T>
               <ArrowRight size={19} />
             </>
           )}
@@ -207,7 +218,8 @@ export function FormulirMasuk() {
       <div className="my-7 border-t border-[#E5E7EB]" />
 
       <p className="text-center text-sm text-[#737987]">
-        Belum memiliki akun?{" "}
+        <T>{"Belum memiliki akun?"}</T>
+        <T> </T>
         <Link
           href={
             nextParam
@@ -216,13 +228,16 @@ export function FormulirMasuk() {
           }
           className="font-bold text-[#171717] underline decoration-[#FFD400] decoration-2 underline-offset-4 hover:text-[#A48600]"
         >
-          Daftar Sekarang
+          <T>{"Daftar Sekarang"}</T>
         </Link>
       </p>
 
       <p className="mt-6 text-center text-xs leading-6 text-[#858B96]">
-        Dengan masuk, kamu menyetujui ketentuan penggunaan dan kebijakan privasi
-        ZUGOCAM.
+        <T>
+          {
+            "Dengan masuk, kamu menyetujui ketentuan penggunaan dan kebijakan privasi ZUGOCAM."
+          }
+        </T>
       </p>
     </div>
   );

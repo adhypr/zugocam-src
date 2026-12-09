@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import Link from "next/link";
 
 import {
@@ -92,10 +94,10 @@ export function KontenTentangKami() {
                 className="rounded-2xl border border-gray-200/80 bg-white px-4 py-6 text-center shadow-2xs"
               >
                 <p className="text-2xl font-black tracking-tight text-[#171717] sm:text-3xl">
-                  {item.nilai}
+                  <T>{item.nilai}</T>
                 </p>
                 <p className="mt-1 text-[11px] font-medium text-gray-500">
-                  {item.label}
+                  <T>{item.label}</T>
                 </p>
               </div>
             ))}
@@ -107,25 +109,27 @@ export function KontenTentangKami() {
         <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12">
           <div>
             <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-[#C99700]">
-              CERITA KAMI
+              <T>{"CERITA KAMI"}</T>
             </p>
 
             <h2 className="border-l-4 border-[#FFD400] pl-3 text-xl font-black leading-snug text-[#171717] sm:text-2xl md:text-[26px]">
-              Dibangun oleh fotografer, untuk fotografer
+              <T>{"Dibangun oleh fotografer, untuk fotografer"}</T>
             </h2>
 
             <div className="mt-4 space-y-3 text-xs leading-relaxed text-gray-600 sm:text-[13px]">
               <p>
-                ZUGOCAM lahir dari kecintaan pada dunia fotografi &amp;
-                videografi. Kami percaya setiap kreator dan fotografer berhak
-                mendapatkan kamera dan optik original dengan pelayanan terbaik —
-                tanpa drama barang rekondisi atau pengiriman yang asal.
+                <T>
+                  {
+                    "ZUGOCAM lahir dari kecintaan pada dunia fotografi & videografi. Kami percaya setiap kreator dan fotografer berhak mendapatkan kamera dan optik original dengan pelayanan terbaik — tanpa drama barang rekondisi atau pengiriman yang asal."
+                  }
+                </T>
               </p>
               <p>
-                Dari mirrorless Sony &amp; Fujifilm, DSLR Canon &amp; Nikon,
-                lensa prime Sigma &amp; Tamron, hingga drone &amp; perlengkapan
-                studio, kami kurasi gear terbaik dan kirim langsung ke tangan
-                Anda dengan kemasan standar profesional.
+                <T>
+                  {
+                    "Dari mirrorless Sony & Fujifilm, DSLR Canon & Nikon, lensa prime Sigma & Tamron, hingga drone & perlengkapan studio, kami kurasi gear terbaik dan kirim langsung ke tangan Anda dengan kemasan standar profesional."
+                  }
+                </T>
               </p>
             </div>
 
@@ -139,7 +143,9 @@ export function KontenTentangKami() {
                     className="size-3.5 shrink-0 text-[#C99700]"
                     strokeWidth={2.5}
                   />
-                  <span>{poin}</span>
+                  <span>
+                    <T>{poin}</T>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -149,7 +155,9 @@ export function KontenTentangKami() {
                 href="/produk"
                 className="inline-flex items-center gap-2 rounded-full bg-[#FFD400] px-6 py-3 text-xs font-extrabold text-[#171717] shadow-xs transition-all hover:bg-[#E9BD00]"
               >
-                <span>Mulai belanja</span>
+                <span>
+                  <T>{"Mulai belanja"}</T>
+                </span>
                 <ArrowRight className="size-3.5" />
               </Link>
             </div>
@@ -163,7 +171,7 @@ export function KontenTentangKami() {
               ZUGOCAM Photography &amp; Gear
             </h3>
             <p className="mt-1 text-xs font-medium text-[#171717]/75">
-              {LOKASI_TOKO}
+              <T>{LOKASI_TOKO}</T>
             </p>
           </div>
         </div>
@@ -172,10 +180,10 @@ export function KontenTentangKami() {
       <section className="bg-white px-4 py-14 md:py-16">
         <div className="mx-auto max-w-5xl">
           <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-[#C99700]">
-            KENAPA ZUGOCAM
+            <T>{"KENAPA ZUGOCAM"}</T>
           </p>
           <h2 className="border-l-4 border-[#FFD400] pl-3 text-xl font-black tracking-tight text-[#171717] sm:text-2xl">
-            Kenyamanan belanja fotografer
+            <T>{"Kenyamanan belanja fotografer"}</T>
           </h2>
 
           <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -191,10 +199,10 @@ export function KontenTentangKami() {
                     <Icon className="size-5 text-[#171717]" />
                   </div>
                   <h3 className="text-sm font-extrabold text-[#171717]">
-                    {item.judul}
+                    <T>{item.judul}</T>
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
-                    {item.deskripsi}
+                    <T>{item.deskripsi}</T>
                   </p>
                 </article>
               );
@@ -208,11 +216,14 @@ export function KontenTentangKami() {
           <div className="flex flex-col items-start justify-between gap-5 rounded-2xl bg-[#FFD400] px-6 py-7 shadow-xs sm:px-8 md:flex-row md:items-center">
             <div>
               <h2 className="text-xl font-black tracking-tight text-[#171717] sm:text-2xl">
-                Siap upgrade gear kameramu?
+                <T>{"Siap upgrade gear kameramu?"}</T>
               </h2>
               <p className="mt-1 text-xs font-medium text-[#171717]/80">
-                Ratusan kamera &amp; lensa original menunggu. Belanja sekarang
-                atau hubungi kami dulu.
+                <T>
+                  {
+                    "Ratusan kamera & lensa original menunggu. Belanja sekarang atau hubungi kami dulu."
+                  }
+                </T>
               </p>
             </div>
 
@@ -221,7 +232,9 @@ export function KontenTentangKami() {
                 href="/produk"
                 className="inline-flex items-center gap-2 rounded-full bg-[#171717] px-5 py-3 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-[#2c2c2c]"
               >
-                <span>Belanja Sekarang</span>
+                <span>
+                  <T>{"Belanja Sekarang"}</T>
+                </span>
                 <ArrowRight className="size-3.5" />
               </Link>
 
@@ -230,7 +243,9 @@ export function KontenTentangKami() {
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#171717] bg-transparent px-5 py-3 text-xs font-extrabold text-[#171717] transition-colors hover:bg-[#171717]/10"
               >
                 <MessageCircle className="size-3.5" />
-                <span>Hubungi Kami</span>
+                <span>
+                  <T>{"Hubungi Kami"}</T>
+                </span>
               </Link>
             </div>
           </div>

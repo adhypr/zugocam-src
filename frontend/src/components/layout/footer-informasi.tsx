@@ -1,3 +1,8 @@
+"use client";
+
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
+
 import Link from "next/link";
 
 import {
@@ -55,6 +60,8 @@ const metodePembayaranBadges = [
 const jasaPengirimanBadges = ["JNE", "J&T", "SiCepat", "GoSend"] as const;
 
 export function FooterInformasi() {
+  const { t } = useBahasa();
+
   return (
     <footer className="border-t border-[#E5E7EB] bg-[#F7F8FA] text-[#171717]">
       <div className="container-zugocam grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.95fr_0.95fr_0.95fr_1.15fr_1.1fr]">
@@ -72,9 +79,11 @@ export function FooterInformasi() {
           </Link>
 
           <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#525866]">
-            Toko kamera dan perlengkapan fotografi terpercaya. Menyediakan
-            mirrorless, DSLR, lensa, drone, dan aksesori studio bergaransi
-            resmi.
+            <T>
+              {
+                "Toko kamera dan perlengkapan fotografi terpercaya. Menyediakan mirrorless, DSLR, lensa, drone, dan aksesori studio bergaransi resmi."
+              }
+            </T>
           </p>
 
           <div className="mt-4 flex items-center gap-2">
@@ -83,7 +92,7 @@ export function FooterInformasi() {
                 <Link
                   key={index}
                   href="/kontak"
-                  aria-label="Media sosial ZUGOCAM"
+                  aria-label={t("Media sosial ZUGOCAM")}
                   className="flex size-8 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#525866] transition-colors hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
                 >
                   <Icon size={14} />
@@ -96,7 +105,7 @@ export function FooterInformasi() {
         {/* Navigasi */}
         <div>
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
-            Navigasi
+            <T>{"Navigasi"}</T>
           </h3>
           <ul className="mt-3 space-y-2 text-xs text-[#525866]">
             {navigasiTautan.map((item) => (
@@ -105,7 +114,7 @@ export function FooterInformasi() {
                   href={item.href}
                   className="transition-colors hover:text-[#171717]"
                 >
-                  {item.label}
+                  <T>{item.label}</T>
                 </Link>
               </li>
             ))}
@@ -115,7 +124,7 @@ export function FooterInformasi() {
         {/* Kategori Produk */}
         <div>
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
-            Kategori Produk
+            <T>{"Kategori Produk"}</T>
           </h3>
           <ul className="mt-3 space-y-2 text-xs text-[#525866]">
             {kategoriTautan.map((item) => (
@@ -124,7 +133,7 @@ export function FooterInformasi() {
                   href={`/produk?kategori=${encodeURIComponent(item.slug)}`}
                   className="transition-colors hover:text-[#171717]"
                 >
-                  {item.label}
+                  <T>{item.label}</T>
                 </Link>
               </li>
             ))}
@@ -134,7 +143,7 @@ export function FooterInformasi() {
         {/* Bantuan & Informasi */}
         <div>
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
-            Bantuan &amp; Informasi
+            <T>{"Bantuan & Informasi"}</T>
           </h3>
           <ul className="mt-3 space-y-2 text-xs text-[#525866]">
             {bantuanTautan.map((item) => (
@@ -143,7 +152,7 @@ export function FooterInformasi() {
                   href={item.href}
                   className="transition-colors hover:text-[#171717]"
                 >
-                  {item.label}
+                  <T>{item.label}</T>
                 </Link>
               </li>
             ))}
@@ -153,7 +162,7 @@ export function FooterInformasi() {
         {/* Kebijakan */}
         <div>
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
-            Kebijakan
+            <T>{"Kebijakan"}</T>
           </h3>
           <ul className="mt-3 space-y-2 text-xs text-[#525866]">
             {kebijakanTautan.map((item) => (
@@ -162,7 +171,7 @@ export function FooterInformasi() {
                   href={item.href}
                   className="transition-colors hover:text-[#171717]"
                 >
-                  {item.label}
+                  <T>{item.label}</T>
                 </Link>
               </li>
             ))}
@@ -172,7 +181,7 @@ export function FooterInformasi() {
         {/* Kontak Kami */}
         <div>
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
-            Kontak Kami
+            <T>{"Kontak Kami"}</T>
           </h3>
           <ul className="mt-3 space-y-2.5 text-xs text-[#525866]">
             <li className="flex items-center gap-2">
@@ -199,7 +208,7 @@ export function FooterInformasi() {
         <div className="space-y-4">
           <div>
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
-              Metode Pembayaran
+              <T>{"Metode Pembayaran"}</T>
             </h3>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {metodePembayaranBadges.map((item) => (
@@ -207,7 +216,7 @@ export function FooterInformasi() {
                   key={item}
                   className="rounded-none border border-[#E5E7EB] bg-white px-2 py-1 text-[10px] font-extrabold text-[#171717]"
                 >
-                  {item}
+                  <T>{item}</T>
                 </span>
               ))}
             </div>
@@ -215,7 +224,7 @@ export function FooterInformasi() {
 
           <div>
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#171717]">
-              Jasa Pengiriman
+              <T>{"Jasa Pengiriman"}</T>
             </h3>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {jasaPengirimanBadges.map((item) => (
@@ -223,7 +232,7 @@ export function FooterInformasi() {
                   key={item}
                   className="rounded-none border border-[#E5E7EB] bg-white px-2 py-1 text-[10px] font-extrabold text-[#171717]"
                 >
-                  {item}
+                  <T>{item}</T>
                 </span>
               ))}
             </div>
@@ -243,22 +252,22 @@ export function FooterInformasi() {
               href="/kebijakan?tab=syarat-ketentuan"
               className="hover:text-[#171717]"
             >
-              Syarat &amp; Ketentuan
+              <T>{"Syarat & Ketentuan"}</T>
             </Link>
             <span>|</span>
             <Link
               href="/kebijakan?tab=privasi"
               className="hover:text-[#171717]"
             >
-              Kebijakan Privasi
+              <T>{"Kebijakan Privasi"}</T>
             </Link>
             <span>|</span>
             <Link href="/pusat-bantuan" className="hover:text-[#171717]">
-              Pusat Bantuan
+              <T>{"Pusat Bantuan"}</T>
             </Link>
             <span>|</span>
             <Link href="/kontak" className="hover:text-[#171717]">
-              Hubungi Kami
+              <T>{"Hubungi Kami"}</T>
             </Link>
           </div>
         </div>

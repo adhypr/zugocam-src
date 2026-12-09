@@ -1,31 +1,23 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
-import type {
-  SubmitEvent,
-} from "react";
+import type { SubmitEvent } from "react";
 
-import {
-  CheckCircle2,
-  LoaderCircle,
-  Mail,
-} from "lucide-react";
+import { CheckCircle2, LoaderCircle, Mail } from "lucide-react";
 
-import {
-  useMutation,
-} from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 
 import { toast } from "sonner";
 
-import {
-  langgananNewsletter,
-} from "@/features/newsletter/newsletter.api";
+import { langgananNewsletter } from "@/features/newsletter/newsletter.api";
 
 // Formulir pendaftaran newsletter.
 export function FormulirNewsletter() {
+  const { t } = useBahasa();
+
   const [email, setEmail] = useState("");
 
   const [consent, setConsent] = useState(false);
@@ -36,24 +28,18 @@ export function FormulirNewsletter() {
   });
 
   // Mengirim email setelah validasi formulir.
-  async function prosesLangganan(
-    event: SubmitEvent<HTMLFormElement>,
-  ) {
+  async function prosesLangganan(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const emailBersih = email
-      .trim()
-      .toLowerCase();
+    const emailBersih = email.trim().toLowerCase();
 
     if (!emailBersih) {
-      toast.error("Masukkan alamat email terlebih dahulu.");
+      toast.error(t("Masukkan alamat email terlebih dahulu."));
       return;
     }
 
     if (!consent) {
-      toast.error(
-        "Berikan persetujuan sebelum berlangganan.",
-      );
+      toast.error(t("Berikan persetujuan sebelum berlangganan."));
       return;
     }
 
@@ -65,21 +51,20 @@ export function FormulirNewsletter() {
       });
 
       if (!hasil.success) {
-        throw new Error(
-          hasil.message ||
-            "Pendaftaran newsletter gagal.",
-        );
+        throw new Error(hasil.message || "Pendaftaran newsletter gagal.");
       }
 
-      toast.success(hasil.message);
+      toast.success(t(hasil.message));
 
       setEmail("");
       setConsent(false);
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Newsletter belum berhasil didaftarkan.",
+        t(
+          error instanceof Error
+            ? error.message
+            : "Newsletter belum berhasil didaftarkan.",
+        ),
       );
     }
   }
@@ -105,8 +90,8 @@ export function FormulirNewsletter() {
             required
             maxLength={191}
             autoComplete="email"
-            placeholder="Masukkan alamat email"
-            aria-label="Alamat email newsletter"
+            placeholder={t("Masukkan alamat email")}
+            aria-label={t("Alamat email newsletter")}
             disabled={mutation.isPending}
             className="h-12 w-full rounded-xl border border-neutral-200 bg-white pl-11 pr-4 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/10 disabled:bg-neutral-100"
           />
@@ -114,16 +99,13 @@ export function FormulirNewsletter() {
 
         <button
           type="submit"
-          disabled={
-            mutation.isPending ||
-            !consent
-          }
+          disabled={mutation.isPending || !consent}
           className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-yellow-400 px-6 text-sm font-bold text-neutral-950 transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {mutation.isPending ? (
             <>
               <LoaderCircle className="size-4 animate-spin" />
-              Memproses
+              <T>{"Memproses"}</T>
             </>
           ) : (
             "Berlangganan"
@@ -143,10 +125,11 @@ export function FormulirNewsletter() {
         />
 
         <span className="text-[11px] leading-5 text-neutral-500">
-          Saya setuju menerima informasi, artikel,
-          dan pembaruan dari Zugocam melalui email.
-          Saya memahami bahwa alamat email saya akan
-          disimpan untuk keperluan newsletter.
+          <T>
+            {
+              "Saya setuju menerima informasi, artikel, dan pembaruan dari Zugocam melalui email. Saya memahami bahwa alamat email saya akan disimpan untuk keperluan newsletter."
+            }
+          </T>
         </span>
       </label>
 
@@ -156,7 +139,7 @@ export function FormulirNewsletter() {
           className="mt-3 flex items-center gap-2 text-xs font-semibold text-green-700"
         >
           <CheckCircle2 className="size-4" />
-          Email berhasil dikirim untuk pendaftaran.
+          <T>{"Email berhasil dikirim untuk pendaftaran."}</T>
         </output>
       )}
     </form>

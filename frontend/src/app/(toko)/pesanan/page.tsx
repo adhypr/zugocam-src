@@ -1,11 +1,9 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Link from "next/link";
 
-import {
-  ArrowLeft,
-  ClipboardList,
-} from "lucide-react";
+import { ArrowLeft, ClipboardList } from "lucide-react";
 
 import { DaftarPesanan } from "@/components/pesanan/daftar-pesanan";
 
@@ -20,7 +18,7 @@ export default function HalamanPesanan() {
             className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-500 transition hover:text-neutral-950"
           >
             <ArrowLeft className="size-4" />
-            Kembali ke toko
+            <T>{"Kembali ke toko"}</T>
           </Link>
 
           <div className="mt-6 flex items-center gap-3">
@@ -34,7 +32,7 @@ export default function HalamanPesanan() {
               </p>
 
               <h1 className="mt-1 text-2xl font-extrabold text-neutral-950 sm:text-3xl">
-                Pesanan saya
+                <T>{"Pesanan saya"}</T>
               </h1>
             </div>
           </div>

@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -134,7 +135,7 @@ export function TabInformasiProduk({
                     : "bg-white font-semibold text-[#525252] hover:bg-[#F9FAFB] hover:text-[#171717]"
                 }`}
               >
-                {tab.label}
+                <T>{tab.label}</T>
               </button>
             );
           })}
@@ -145,17 +146,19 @@ export function TabInformasiProduk({
             <div className="space-y-4">
               <div>
                 <h3 className="mb-2 text-xs font-black uppercase tracking-wide text-[#171717]">
-                  Tentang Produk
+                  <T>{"Tentang Produk"}</T>
                 </h3>
                 <p className="whitespace-pre-line text-sm leading-relaxed text-[#404040]">
-                  {description?.trim() ||
-                    `${productName} tersedia resmi di ZUGOCAM dengan jaminan keaslian produk dan kualitas terbaik untuk kebutuhan fotografi maupun videografi Anda.`}
+                  <T>
+                    {description?.trim() ||
+                      `${productName} tersedia resmi di ZUGOCAM dengan jaminan keaslian produk dan kualitas terbaik untuk kebutuhan fotografi maupun videografi Anda.`}
+                  </T>
                 </p>
               </div>
 
               <div>
                 <h3 className="mb-2 text-xs font-black uppercase tracking-wide text-[#171717]">
-                  Fitur Utama
+                  <T>{"Fitur Utama"}</T>
                 </h3>
                 <ul className="space-y-1.5">
                   {fiturUtama.map((fitur, idx) => (
@@ -172,29 +175,37 @@ export function TabInformasiProduk({
           {tabAktif === "pengiriman" && (
             <div className="space-y-3">
               <h3 className="text-xs font-black uppercase tracking-wide text-[#171717]">
-                Ketentuan Pengiriman ZUGOCAM
+                <T>{"Ketentuan Pengiriman ZUGOCAM"}</T>
               </h3>
               <ul className="space-y-2">
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 size-1.5 shrink-0 bg-[#FFD400]" />
                   <span>
-                    Pesanan sebelum pukul 15.00 WIB diproses pada hari kerja
-                    yang sama melalui JNE, J&amp;T Express, SiCepat, atau kurir
-                    instan.
+                    <T>
+                      {
+                        "Pesanan sebelum pukul 15.00 WIB diproses pada hari kerja yang sama melalui JNE, J&T Express, SiCepat, atau kurir instan."
+                      }
+                    </T>
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 size-1.5 shrink-0 bg-[#FFD400]" />
                   <span>
-                    Setiap kamera dan lensa dikemas dengan bubble wrap berlapis
-                    serta dus tebal untuk menjaga keamanan optik.
+                    <T>
+                      {
+                        "Setiap kamera dan lensa dikemas dengan bubble wrap berlapis serta dus tebal untuk menjaga keamanan optik."
+                      }
+                    </T>
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="mt-1.5 size-1.5 shrink-0 bg-[#FFD400]" />
                   <span>
-                    Perlindungan asuransi pengiriman tersedia saat proses
-                    checkout untuk ketenangan ekstra.
+                    <T>
+                      {
+                        "Perlindungan asuransi pengiriman tersedia saat proses checkout untuk ketenangan ekstra."
+                      }
+                    </T>
                   </span>
                 </li>
               </ul>
@@ -212,14 +223,18 @@ export function TabInformasiProduk({
                 </div>
                 <div>
                   <p className="font-bold text-[#171717]">
-                    {totalReviews > 0
-                      ? `${totalReviews} Ulasan Pelanggan`
-                      : "Belum Ada Ulasan"}
+                    <T>
+                      {totalReviews > 0
+                        ? `${totalReviews} Ulasan Pelanggan`
+                        : "Belum Ada Ulasan"}
+                    </T>
                   </p>
                   <p className="text-[#737373]">
-                    {totalReviews > 0
-                      ? "Lihat detail penilaian di bagian Review & Penilaian di bawah."
-                      : "Belum ada ulasan terverifikasi untuk produk ini."}
+                    <T>
+                      {totalReviews > 0
+                        ? "Lihat detail penilaian di bagian Review & Penilaian di bawah."
+                        : "Belum ada ulasan terverifikasi untuk produk ini."}
+                    </T>
                   </p>
                 </div>
               </div>
@@ -229,7 +244,7 @@ export function TabInformasiProduk({
                   onClick={onPilihTabReview}
                   className="rounded-none border border-[#171717] bg-white px-4 py-2 text-xs font-bold text-[#171717] transition hover:bg-[#171717] hover:text-white"
                 >
-                  Lihat Bagian Review
+                  <T>{"Lihat Bagian Review"}</T>
                 </button>
               )}
             </div>
@@ -238,9 +253,17 @@ export function TabInformasiProduk({
           {tabAktif === "tanya" && (
             <div className="space-y-3">
               <p className="text-sm text-[#404040]">
-                Masih ragu soal kompatibilitas mount, fitur teknis, atau
-                ketersediaan stok <strong>{productName}</strong>? Konsultasi
-                langsung dengan Asisten AI ZUGOCAM (Eza) atau cek halaman FAQ.
+                <T>
+                  {
+                    "Masih ragu soal kompatibilitas mount, fitur teknis, atau ketersediaan stok "
+                  }
+                </T>
+                <strong>{productName}</strong>
+                <T>
+                  {
+                    "? Konsultasi langsung dengan Asisten AI ZUGOCAM (Eza) atau cek halaman FAQ."
+                  }
+                </T>
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <AsistenSpesifikasiEza
@@ -251,7 +274,7 @@ export function TabInformasiProduk({
                   href="/faq"
                   className="rounded-none border border-[#E5E7EB] px-4 py-2 text-xs font-bold text-[#171717] transition hover:border-[#171717]"
                 >
-                  Buka Halaman FAQ
+                  <T>{"Buka Halaman FAQ"}</T>
                 </Link>
               </div>
             </div>
@@ -264,7 +287,7 @@ export function TabInformasiProduk({
         <div className="mb-3 flex items-center gap-2">
           <Truck className="size-4 text-[#171717]" />
           <h3 className="text-xs font-black uppercase tracking-wide text-[#171717]">
-            Estimasi Pengiriman
+            <T>{"Estimasi Pengiriman"}</T>
           </h3>
         </div>
 
@@ -273,7 +296,7 @@ export function TabInformasiProduk({
             htmlFor="pilih-wilayah-ongkir"
             className="shrink-0 text-xs font-semibold text-[#525252]"
           >
-            Kirim ke:
+            <T>{"Kirim ke:"}</T>
           </label>
           <select
             id="pilih-wilayah-ongkir"
@@ -284,21 +307,31 @@ export function TabInformasiProduk({
             }}
             className="h-9 flex-1 rounded-none border border-[#D4D4D4] bg-white px-3 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
           >
-            <option value="">Pilih Provinsi / Wilayah Tujuan</option>
-            <option value="jabodetabek">DKI Jakarta &amp; Jabodetabek</option>
-            <option value="jabar">Bandung &amp; Jawa Barat</option>
-            <option value="jateng">
-              Semarang, Yogyakarta &amp; Jawa Tengah
+            <option value="">
+              <T>{"Pilih Provinsi / Wilayah Tujuan"}</T>
             </option>
-            <option value="jatim">Surabaya &amp; Jawa Timur</option>
-            <option value="luar_jawa">Luar Pulau Jawa</option>
+            <option value="jabodetabek">
+              <T>{"DKI Jakarta & Jabodetabek"}</T>
+            </option>
+            <option value="jabar">
+              <T>{"Bandung & Jawa Barat"}</T>
+            </option>
+            <option value="jateng">
+              <T>{"Semarang, Yogyakarta & Jawa Tengah"}</T>
+            </option>
+            <option value="jatim">
+              <T>{"Surabaya & Jawa Timur"}</T>
+            </option>
+            <option value="luar_jawa">
+              <T>{"Luar Pulau Jawa"}</T>
+            </option>
           </select>
           <button
             type="button"
             onClick={handleCekOngkir}
             className="h-9 shrink-0 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#E5BE00]"
           >
-            Cek Ongkir
+            <T>{"Cek Ongkir"}</T>
           </button>
         </div>
 
@@ -308,15 +341,19 @@ export function TabInformasiProduk({
               {hasilOngkir.kurir} ({hasilOngkir.estimasi})
             </span>
             <span className="font-black text-[#171717]">
-              Estimasi {formatRupiah(hasilOngkir.ongkir)}
+              <T>{"Estimasi "}</T>
+              {formatRupiah(hasilOngkir.ongkir)}
             </span>
           </div>
         ) : (
           <div className="mt-3 flex items-center gap-2 rounded-none border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-[11px] text-[#737373]">
             <Info className="size-3.5 shrink-0" />
             <span>
-              Pilih wilayah pengiriman untuk melihat pilihan kurir, estimasi
-              biaya, dan perkiraan waktu tiba.
+              <T>
+                {
+                  "Pilih wilayah pengiriman untuk melihat pilihan kurir, estimasi biaya, dan perkiraan waktu tiba."
+                }
+              </T>
             </span>
           </div>
         )}

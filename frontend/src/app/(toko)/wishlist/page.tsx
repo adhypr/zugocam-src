@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -47,6 +49,8 @@ const FILTER_AWAL: StateFilterWishlist = {
 const PER_HALAMAN = 8;
 
 export default function HalamanWishlist() {
+  const { t } = useBahasa();
+
   const { wishlistItems, wishlistHydrated, tambahKeKeranjang } =
     useAksiBelanja();
 
@@ -238,9 +242,9 @@ export default function HalamanWishlist() {
   async function handleBagikanFavorit() {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      toast.success("Tautan Koleksi Favorit disalin!");
+      toast.success(t("Tautan Koleksi Favorit disalin!"));
     } catch {
-      toast.info("Gagal menyalin tautan browser.");
+      toast.info(t("Gagal menyalin tautan browser."));
     }
   }
 
@@ -265,10 +269,14 @@ export default function HalamanWishlist() {
               className="inline-flex items-center gap-1 font-medium hover:text-[#171717]"
             >
               <Home className="size-3.5" />
-              <span>Beranda</span>
+              <span>
+                <T>{"Beranda"}</T>
+              </span>
             </Link>
             <ChevronRight className="size-3.5 text-[#A3A3A3]" />
-            <span className="font-bold text-[#171717]">Koleksi Saya</span>
+            <span className="font-bold text-[#171717]">
+              <T>{"Koleksi Saya"}</T>
+            </span>
           </nav>
 
           {/* Header Judul */}
@@ -276,12 +284,15 @@ export default function HalamanWishlist() {
             <div className="flex items-center gap-3">
               <span className="h-8 w-1.5 bg-[#FFD400]" />
               <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717] sm:text-3xl">
-                Koleksi Saya
+                <T>{"Koleksi Saya"}</T>
               </h1>
             </div>
             <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#525252] sm:text-sm">
-              Simpan produk favorit, bandingkan pilihan kamera &amp; lensa, dan
-              temukan kembali produk yang pernah Anda lihat.
+              <T>
+                {
+                  "Simpan produk favorit, bandingkan pilihan kamera & lensa, dan temukan kembali produk yang pernah Anda lihat."
+                }
+              </T>
             </p>
           </div>
 
@@ -298,7 +309,8 @@ export default function HalamanWishlist() {
             >
               <Heart className="size-4" />
               <span>
-                Favorit ({wishlistHydrated ? wishlistItems.length : 0})
+                <T>{"Favorit ("}</T>
+                {wishlistHydrated ? wishlistItems.length : 0})
               </span>
             </button>
 
@@ -312,7 +324,10 @@ export default function HalamanWishlist() {
               }`}
             >
               <BarChart2 className="size-4" />
-              <span>Bandingkan ({bandingkanItems.length})</span>
+              <span>
+                <T>{"Bandingkan ("}</T>
+                {bandingkanItems.length})
+              </span>
             </button>
 
             <button
@@ -325,7 +340,10 @@ export default function HalamanWishlist() {
               }`}
             >
               <Clock className="size-4" />
-              <span>Terakhir Dilihat ({riwayatItems.length})</span>
+              <span>
+                <T>{"Terakhir Dilihat ("}</T>
+                {riwayatItems.length})
+              </span>
             </button>
           </div>
         </div>
@@ -350,17 +368,22 @@ export default function HalamanWishlist() {
                   <Heart className="size-7" />
                 </div>
                 <h2 className="mt-4 text-base font-black uppercase text-[#171717]">
-                  Wishlist Masih Kosong
+                  <T>{"Wishlist Masih Kosong"}</T>
                 </h2>
                 <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#737373]">
-                  Tekan ikon hati pada kamera, lensa, atau aksesoris mana saja
-                  untuk menyimpannya di koleksi favorit meski belum login.
+                  <T>
+                    {
+                      "Tekan ikon hati pada kamera, lensa, atau aksesoris mana saja untuk menyimpannya di koleksi favorit meski belum login."
+                    }
+                  </T>
                 </p>
                 <Link
                   href="/produk"
                   className="mt-5 inline-flex items-center gap-2 rounded-none bg-[#FFD400] px-5 py-2.5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
                 >
-                  <span>Jelajahi Katalog</span>
+                  <span>
+                    <T>{"Jelajahi Katalog"}</T>
+                  </span>
                   <ArrowRight className="size-3.5" />
                 </Link>
               </div>
@@ -384,11 +407,12 @@ export default function HalamanWishlist() {
                       <div className="flex items-center gap-2.5">
                         <span className="h-5 w-1.5 bg-[#FFD400]" />
                         <h2 className="text-base font-black uppercase tracking-wide text-[#171717] sm:text-lg">
-                          Produk Favorit Saya
+                          <T>{"Produk Favorit Saya"}</T>
                         </h2>
                       </div>
                       <p className="mt-0.5 text-xs text-[#737373]">
-                        {itemTerfilter.length} produk dalam koleksi favorit
+                        {itemTerfilter.length}
+                        <T>{" produk dalam koleksi favorit"}</T>
                       </p>
                     </div>
 
@@ -398,7 +422,9 @@ export default function HalamanWishlist() {
                       className="inline-flex h-9 items-center gap-1.5 rounded-none border border-[#171717] bg-white px-4 text-xs font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#171717] hover:text-white"
                     >
                       <Share2 className="size-3.5" />
-                      <span>Bagikan Favorit</span>
+                      <span>
+                        <T>{"Bagikan Favorit"}</T>
+                      </span>
                     </button>
                   </div>
 
@@ -412,7 +438,9 @@ export default function HalamanWishlist() {
                           onChange={togglePilihSemuaDiHalaman}
                           className="size-3.5 accent-[#171717]"
                         />
-                        <span>Pilih Semua</span>
+                        <span>
+                          <T>{"Pilih Semua"}</T>
+                        </span>
                       </label>
 
                       <button
@@ -423,7 +451,8 @@ export default function HalamanWishlist() {
                       >
                         <ShoppingCart className="size-3.5" />
                         <span>
-                          Tambah ke Keranjang ({idTerpilihValid.length})
+                          <T>{"Tambah ke Keranjang ("}</T>
+                          {idTerpilihValid.length})
                         </span>
                       </button>
 
@@ -434,7 +463,10 @@ export default function HalamanWishlist() {
                         className="inline-flex h-8 items-center gap-1.5 rounded-none border border-[#D4D4D4] bg-[#F9FAFB] px-3 text-[11px] font-bold text-[#525252] transition hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         <Trash2 className="size-3.5" />
-                        <span>Hapus Terpilih ({idTerpilihValid.length})</span>
+                        <span>
+                          <T>{"Hapus Terpilih ("}</T>
+                          {idTerpilihValid.length})
+                        </span>
                       </button>
                     </div>
 
@@ -443,7 +475,7 @@ export default function HalamanWishlist() {
                         htmlFor="urutkan-wishlist"
                         className="font-semibold text-[#525252]"
                       >
-                        Urutkan:
+                        <T>{"Urutkan:"}</T>
                       </label>
                       <select
                         id="urutkan-wishlist"
@@ -454,10 +486,18 @@ export default function HalamanWishlist() {
                         }}
                         className="h-8 rounded-none border border-[#D4D4D4] bg-white px-2.5 text-xs font-bold text-[#171717] focus:border-[#171717] focus:outline-none"
                       >
-                        <option value="terbaru">Terbaru Ditambahkan</option>
-                        <option value="termurah">Harga: Termurah</option>
-                        <option value="termahal">Harga: Termahal</option>
-                        <option value="nama-az">Nama: A - Z</option>
+                        <option value="terbaru">
+                          <T>{"Terbaru Ditambahkan"}</T>
+                        </option>
+                        <option value="termurah">
+                          <T>{"Harga: Termurah"}</T>
+                        </option>
+                        <option value="termahal">
+                          <T>{"Harga: Termahal"}</T>
+                        </option>
+                        <option value="nama-az">
+                          <T>{"Nama: A - Z"}</T>
+                        </option>
                       </select>
                     </div>
                   </div>
@@ -466,14 +506,16 @@ export default function HalamanWishlist() {
                   {itemTerfilter.length === 0 ? (
                     <div className="rounded-none border border-dashed border-[#D4D4D4] bg-white p-10 text-center">
                       <p className="text-sm font-black uppercase text-[#171717]">
-                        Tidak ada produk favorit yang cocok dengan filter
+                        <T>
+                          {"Tidak ada produk favorit yang cocok dengan filter"}
+                        </T>
                       </p>
                       <button
                         type="button"
                         onClick={handleResetFilter}
                         className="mt-3 rounded-none bg-[#FFD400] px-4 py-2 text-xs font-black uppercase text-[#171717] hover:bg-[#E5BE00]"
                       >
-                        Reset Filter
+                        <T>{"Reset Filter"}</T>
                       </button>
                     </div>
                   ) : (
@@ -496,15 +538,19 @@ export default function HalamanWishlist() {
                       {/* Footer Pagination */}
                       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-3">
                         <p className="text-xs text-[#525252]">
-                          Menampilkan{" "}
+                          <T>{"Menampilkan"}</T>
+                          <T> </T>
                           <strong className="text-[#171717]">
                             {rentangAwal} – {rentangAkhir}
-                          </strong>{" "}
-                          dari{" "}
+                          </strong>
+                          <T> </T>
+                          <T>{"dari"}</T>
+                          <T> </T>
                           <strong className="text-[#171717]">
                             {itemTerfilter.length}
-                          </strong>{" "}
-                          produk
+                          </strong>
+                          <T> </T>
+                          <T>{"produk"}</T>
                         </p>
 
                         <div className="flex items-center gap-1">
@@ -514,7 +560,7 @@ export default function HalamanWishlist() {
                             onClick={() =>
                               setHalaman((prev) => Math.max(1, prev - 1))
                             }
-                            aria-label="Halaman sebelumnya"
+                            aria-label={t("Halaman sebelumnya")}
                             className="flex size-8 items-center justify-center rounded-none border border-[#D4D4D4] bg-white text-[#525252] transition hover:border-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <ChevronLeft className="size-4" />
@@ -546,7 +592,7 @@ export default function HalamanWishlist() {
                                 Math.min(totalHalaman, prev + 1),
                               )
                             }
-                            aria-label="Halaman berikutnya"
+                            aria-label={t("Halaman berikutnya")}
                             className="flex size-8 items-center justify-center rounded-none border border-[#D4D4D4] bg-white text-[#525252] transition hover:border-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <ChevronRight className="size-4" />

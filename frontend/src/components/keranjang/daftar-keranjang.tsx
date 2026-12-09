@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import { useEffect } from "react";
 
@@ -52,13 +53,15 @@ export function DaftarKeranjang() {
         </div>
 
         <h2 className="mt-5 text-xl font-extrabold text-neutral-950">
-          Masuk untuk melihat keranjang
+          <T>{"Masuk untuk melihat keranjang"}</T>
         </h2>
 
         <p className="mt-2 max-w-md text-sm leading-6 text-neutral-500">
-          Kamu perlu masuk ke akun ZUGOCAM terlebih dahulu untuk menambahkan
-          produk ke keranjang dan melanjutkan checkout. Daftar wishlist kamu
-          tetap bisa diakses tanpa login.
+          <T>
+            {
+              "Kamu perlu masuk ke akun ZUGOCAM terlebih dahulu untuk menambahkan produk ke keranjang dan melanjutkan checkout. Daftar wishlist kamu tetap bisa diakses tanpa login."
+            }
+          </T>
         </p>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -66,7 +69,7 @@ export function DaftarKeranjang() {
             href="/masuk?next=%2Fkeranjang"
             className="inline-flex h-11 items-center gap-2 rounded-none bg-[#FFD400] px-5 text-sm font-bold text-[#171717] transition hover:bg-[#E9BD00]"
           >
-            Masuk ke Akun
+            <T>{"Masuk ke Akun"}</T>
             <ArrowRight className="size-4" />
           </Link>
 
@@ -75,7 +78,7 @@ export function DaftarKeranjang() {
             className="inline-flex h-11 items-center gap-2 rounded-none border border-neutral-200 bg-white px-5 text-sm font-bold text-neutral-800 transition hover:border-[#FFD400]"
           >
             <Heart className="size-4" />
-            Lihat Wishlist
+            <T>{"Lihat Wishlist"}</T>
           </Link>
         </div>
       </div>
@@ -103,19 +106,22 @@ export function DaftarKeranjang() {
         </div>
 
         <h2 className="mt-5 text-xl font-extrabold text-neutral-950">
-          Keranjang masih kosong
+          <T>{"Keranjang masih kosong"}</T>
         </h2>
 
         <p className="mt-2 max-w-sm text-sm leading-6 text-neutral-500">
-          Belum ada produk yang kamu pilih. Jelajahi katalog dan temukan
-          perlengkapan kamera favoritmu.
+          <T>
+            {
+              "Belum ada produk yang kamu pilih. Jelajahi katalog dan temukan perlengkapan kamera favoritmu."
+            }
+          </T>
         </p>
 
         <Link
           href="/produk"
           className="mt-6 inline-flex h-11 items-center gap-2 rounded-none bg-yellow-400 px-5 text-sm font-bold text-neutral-950 transition hover:bg-yellow-300"
         >
-          Mulai belanja
+          <T>{"Mulai belanja"}</T>
           <ArrowRight className="size-4" />
         </Link>
       </div>

@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useMemo, useState } from "react";
 
@@ -16,6 +18,8 @@ import {
  * yang memakai sumber data terpusat bersama halaman Pusat Bantuan.
  */
 export function DaftarFaq() {
+  const { t, bahasa } = useBahasa();
+
   const [kategoriAktif, setKategoriAktif] = useState<"ALL" | FaqKategori>(
     "ALL",
   );
@@ -32,12 +36,12 @@ export function DaftarFaq() {
       if (!query) return true;
 
       return (
-        item.question.toLowerCase().includes(query) ||
-        item.answer.toLowerCase().includes(query) ||
-        FAQ_LABEL_MAP[item.category].toLowerCase().includes(query)
+        t(item.question).toLowerCase().includes(query) ||
+        t(item.answer).toLowerCase().includes(query) ||
+        t(FAQ_LABEL_MAP[item.category]).toLowerCase().includes(query)
       );
     });
-  }, [kategoriAktif, kataKunci]);
+  }, [kategoriAktif, kataKunci, bahasa, t]);
 
   function toggleItem(id: string) {
     setCollapsedIds((prev) =>
@@ -54,21 +58,23 @@ export function DaftarFaq() {
           className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737987]"
         />
         <label htmlFor="faq-search-input" className="sr-only">
-          Cari pertanyaan di FAQ
+          <T>{"Cari pertanyaan di FAQ"}</T>
         </label>
         <input
           id="faq-search-input"
           type="text"
           value={kataKunci}
           onChange={(event) => setKataKunci(event.target.value)}
-          placeholder="Cari pertanyaan (mis. garansi, pre-order, qris, ongkir)..."
+          placeholder={t(
+            "Cari pertanyaan (mis. garansi, pre-order, qris, ongkir)...",
+          )}
           className="h-11 w-full rounded-none border border-[#E5E7EB] bg-white pl-10 pr-9 text-xs text-[#171717] placeholder:text-[#858B96] focus:border-[#171717] focus:outline-none"
         />
         {kataKunci && (
           <button
             type="button"
             onClick={() => setKataKunci("")}
-            aria-label="Hapus pencarian FAQ"
+            aria-label={t("Hapus pencarian FAQ")}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#737987] hover:text-[#171717]"
           >
             <X size={14} />
@@ -87,7 +93,8 @@ export function DaftarFaq() {
               : "border-[#E5E7EB] bg-[#F7F8FA] text-[#171717] hover:border-[#FFD400] hover:bg-[#FFFBEB]"
           }`}
         >
-          Semua ({DAFTAR_FAQ.length})
+          <T>{"Semua ("}</T>
+          <T>{DAFTAR_FAQ.length}</T>)
         </button>
 
         {FAQ_KATEGORI.map((kat) => {
@@ -110,7 +117,7 @@ export function DaftarFaq() {
                   : "border-[#E5E7EB] bg-[#F7F8FA] text-[#171717] hover:border-[#FFD400] hover:bg-[#FFFBEB]"
               }`}
             >
-              {kat.label} ({jumlah})
+              <T>{kat.label}</T> (<T>{jumlah}</T>)
             </button>
           );
         })}
@@ -120,7 +127,7 @@ export function DaftarFaq() {
       {daftarTersaring.length === 0 ? (
         <div className="rounded-none border border-[#E5E7EB] bg-[#FAFAFB] p-6 text-center">
           <p className="text-xs font-bold text-[#171717]">
-            Pertanyaan yang cocok tidak ditemukan.
+            <T>{"Pertanyaan yang cocok tidak ditemukan."}</T>
           </p>
           <button
             type="button"
@@ -130,7 +137,7 @@ export function DaftarFaq() {
             }}
             className="mt-3 rounded-none border border-[#171717] bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#171717] hover:bg-[#FFD400]"
           >
-            Tampilkan Semua FAQ
+            <T>{"Tampilkan Semua FAQ"}</T>
           </button>
         </div>
       ) : (
@@ -151,10 +158,10 @@ export function DaftarFaq() {
                 >
                   <div className="space-y-0.5">
                     <span className="block text-[10px] font-black uppercase tracking-wider text-[#9A7D00]">
-                      {FAQ_LABEL_MAP[item.category]}
+                      <T>{FAQ_LABEL_MAP[item.category]}</T>
                     </span>
                     <span className="text-xs font-extrabold text-[#171717] sm:text-[13px]">
-                      {item.question}
+                      <T>{item.question}</T>
                     </span>
                   </div>
 
@@ -167,7 +174,7 @@ export function DaftarFaq() {
 
                 {terbuka && (
                   <div className="border-t border-[#F1F3F5] px-5 py-4 text-xs leading-relaxed text-[#525866]">
-                    {item.answer}
+                    <T>{item.answer}</T>
                   </div>
                 )}
               </div>

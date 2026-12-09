@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useEffect, useRef, useMemo } from "react";
 
@@ -47,6 +49,8 @@ export function PanelEza({
   productName,
   onClose,
 }: PanelEzaProps) {
+  const { t } = useBahasa();
+
   const key = kunciPercakapanEza(mode, productSlug);
   const conversation = usePercakapanEzaStore(
     (state) => state.sessions[key] ?? PERCAKAPAN_KOSONG,
@@ -135,7 +139,7 @@ export function PanelEza({
     <dialog
       open
       aria-modal="false"
-      aria-label="Asisten AI Eza"
+      aria-label={t("Asisten AI Eza")}
       className="fixed bottom-24 right-4 z-60 m-0 flex h-[min(680px,calc(100dvh-8rem))] w-[min(410px,calc(100vw-2rem))] max-w-none flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-white p-0 shadow-2xl sm:right-6"
     >
       {/* Header panel. */}
@@ -155,9 +159,11 @@ export function PanelEza({
             </div>
 
             <p className="mt-1 text-[10px] text-neutral-400">
-              {mode === "pencarian"
-                ? "Asisten pencarian produk"
-                : "Asisten spesifikasi produk"}
+              <T>
+                {mode === "pencarian"
+                  ? "Asisten pencarian produk"
+                  : "Asisten spesifikasi produk"}
+              </T>
             </p>
           </div>
         </div>
@@ -167,8 +173,8 @@ export function PanelEza({
             type="button"
             onClick={() => mulaiBaru(key)}
             disabled={!isHydrated}
-            aria-label="Mulai percakapan baru"
-            title="Mulai percakapan baru"
+            aria-label={t("Mulai percakapan baru")}
+            title={t("Mulai percakapan baru")}
             className="flex size-9 items-center justify-center rounded-xl text-neutral-400 transition hover:bg-neutral-800 hover:text-white disabled:opacity-50"
           >
             <RotateCcw className="size-4" />
@@ -176,7 +182,7 @@ export function PanelEza({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup Eza"
+            aria-label={t("Tutup Eza")}
             className="flex size-9 items-center justify-center rounded-xl text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
           >
             <X className="size-5" />
@@ -192,11 +198,20 @@ export function PanelEza({
         <div className="flex items-center justify-center gap-2 text-[10px] text-neutral-400">
           <Sparkles className="size-3.5 text-yellow-500" />
 
-          <span>Percakapan dengan Eza</span>
+          <span>
+            <T>{"Percakapan dengan Eza"}</T>
+          </span>
         </div>
 
         {messages.map((message) => (
-          <PesanChat key={message.id} message={message} />
+          <PesanChat
+            key={message.id}
+            message={
+              message.id === "welcome"
+                ? { ...message, content: t(message.content) }
+                : message
+            }
+          />
         ))}
 
         {isPending && (
@@ -207,7 +222,9 @@ export function PanelEza({
               <span className="size-1.5 animate-bounce rounded-full bg-yellow-500 [animation-delay:240ms]" />
             </span>
 
-            <span>Eza sedang berpikir...</span>
+            <span>
+              <T>{"Eza sedang berpikir..."}</T>
+            </span>
           </div>
         )}
 
@@ -235,8 +252,11 @@ export function PanelEza({
         />
 
         <p className="mt-2 text-center text-[9px] leading-4 text-neutral-400">
-          Jawaban AI dapat keliru. Pastikan kembali informasi penting pada
-          detail produk.
+          <T>
+            {
+              "Jawaban AI dapat keliru. Pastikan kembali informasi penting pada detail produk."
+            }
+          </T>
         </p>
       </footer>
     </dialog>

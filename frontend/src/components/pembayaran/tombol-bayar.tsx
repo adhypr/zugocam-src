@@ -1,20 +1,14 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
-import {
-  ArrowRight,
-  LoaderCircle,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, LoaderCircle, ShieldCheck } from "lucide-react";
 
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
 import { toast } from "sonner";
 
-import {
-  useBuatPembayaran,
-} from "../../features/pembayaran/pembayaran.hooks";
+import { useBuatPembayaran } from "../../features/pembayaran/pembayaran.hooks";
 
 interface TombolBayarProps {
   readonly orderId: string;
@@ -34,17 +28,17 @@ export function TombolBayar({
   label = "Lanjutkan Pembayaran",
   className,
 }: TombolBayarProps) {
-  const [sedangMengalihkan, setSedangMengalihkan] =
-    useState(false);
+  const { t } = useBahasa();
+
+  const [sedangMengalihkan, setSedangMengalihkan] = useState(false);
 
   const pembayaran = useBuatPembayaran();
 
-  const sedangMemproses =
-    pembayaran.isPending || sedangMengalihkan;
+  const sedangMemproses = pembayaran.isPending || sedangMengalihkan;
 
   async function handleBayar(): Promise<void> {
     if (!orderId.trim()) {
-      toast.error("ID pesanan tidak valid.");
+      toast.error(t("ID pesanan tidak valid."));
       return;
     }
 
@@ -58,9 +52,7 @@ export function TombolBayar({
       try {
         url = new URL(hasil.redirectUrl);
       } catch {
-        throw new Error(
-          "URL pembayaran dari server tidak valid.",
-        );
+        throw new Error("URL pembayaran dari server tidak valid.");
       }
 
       if (
@@ -79,9 +71,11 @@ export function TombolBayar({
       setSedangMengalihkan(false);
 
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Pembayaran gagal disiapkan.",
+        t(
+          error instanceof Error
+            ? error.message
+            : "Pembayaran gagal disiapkan.",
+        ),
       );
     }
   }
@@ -90,11 +84,7 @@ export function TombolBayar({
     <button
       type="button"
       onClick={() => void handleBayar()}
-      disabled={
-        disabled ||
-        sedangMemproses ||
-        !orderId.trim()
-      }
+      disabled={disabled || sedangMemproses || !orderId.trim()}
       className={
         className ??
         "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-3.5 text-sm font-bold text-neutral-950 shadow-sm transition hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -105,16 +95,20 @@ export function TombolBayar({
           <LoaderCircle className="h-5 w-5 animate-spin" />
 
           <span>
-            {sedangMengalihkan
-              ? "Mengalihkan ke Midtrans..."
-              : "Menyiapkan pembayaran..."}
+            <T>
+              {sedangMengalihkan
+                ? "Mengalihkan ke Midtrans..."
+                : "Menyiapkan pembayaran..."}
+            </T>
           </span>
         </>
       ) : (
         <>
           <ShieldCheck className="h-5 w-5" />
 
-          <span>{label}</span>
+          <span>
+            <T>{label}</T>
+          </span>
 
           <ArrowRight className="h-4 w-4" />
         </>

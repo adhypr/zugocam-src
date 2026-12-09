@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -47,12 +48,15 @@ export default function HalamanDetailArtikel() {
           </div>
 
           <h1 className="mt-5 text-xl font-extrabold text-neutral-950">
-            Artikel tidak ditemukan
+            <T>{"Artikel tidak ditemukan"}</T>
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-neutral-500">
-            Artikel mungkin sudah dihapus, belum dipublikasikan, atau alamat
-            halaman tidak sesuai.
+            <T>
+              {
+                "Artikel mungkin sudah dihapus, belum dipublikasikan, atau alamat halaman tidak sesuai."
+              }
+            </T>
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -64,14 +68,14 @@ export default function HalamanDetailArtikel() {
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 px-4 text-xs font-bold text-neutral-700 hover:bg-neutral-100"
             >
               <RefreshCw className="size-4" />
-              Coba lagi
+              <T>{"Coba lagi"}</T>
             </button>
 
             <Link
               href="/artikel"
               className="inline-flex h-10 items-center rounded-xl bg-yellow-400 px-4 text-xs font-bold text-neutral-950 hover:bg-yellow-300"
             >
-              Semua artikel
+              <T>{"Semua artikel"}</T>
             </Link>
           </div>
         </div>
@@ -92,7 +96,7 @@ export default function HalamanDetailArtikel() {
               className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-500 transition hover:text-neutral-950"
             >
               <ArrowLeft className="size-4" />
-              Kembali ke artikel
+              <T>{"Kembali ke artikel"}</T>
             </Link>
 
             <div className="mt-8">
@@ -143,7 +147,7 @@ export default function HalamanDetailArtikel() {
                 className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 px-5 py-3 text-xs font-bold text-neutral-700 transition hover:bg-neutral-100"
               >
                 <ArrowLeft className="size-4" />
-                Jelajahi artikel lainnya
+                <T>{"Jelajahi artikel lainnya"}</T>
               </Link>
             </div>
           </div>
@@ -154,19 +158,22 @@ export default function HalamanDetailArtikel() {
             </p>
 
             <h2 className="mt-3 text-lg font-extrabold leading-7 text-neutral-950">
-              Temukan wawasan fotografi berikutnya.
+              <T>{"Temukan wawasan fotografi berikutnya."}</T>
             </h2>
 
             <p className="mt-3 text-xs leading-6 text-neutral-500">
-              Baca panduan dan informasi lainnya untuk membantu memilih serta
-              menggunakan peralatan kamera.
+              <T>
+                {
+                  "Baca panduan dan informasi lainnya untuk membantu memilih serta menggunakan peralatan kamera."
+                }
+              </T>
             </p>
 
             <Link
               href="/artikel"
               className="mt-5 flex h-10 items-center justify-center rounded-xl bg-yellow-400 text-xs font-bold text-neutral-950 transition hover:bg-yellow-300"
             >
-              Lihat semua artikel
+              <T>{"Lihat semua artikel"}</T>
             </Link>
           </aside>
         </section>

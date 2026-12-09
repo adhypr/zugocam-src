@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -24,6 +26,8 @@ export function KartuKeranjang({
   onQuantityChange,
   onRemove,
 }: KartuKeranjangProps) {
+  const { t } = useBahasa();
+
   const subtotal = item.price * item.quantity;
 
   return (
@@ -53,7 +57,7 @@ export function KartuKeranjang({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
-                {item.brand || "Produk Zugocam"}
+                <T>{item.brand || "Produk Zugocam"}</T>
               </p>
 
               <Link
@@ -69,7 +73,7 @@ export function KartuKeranjang({
             <button
               type="button"
               onClick={onRemove}
-              aria-label={`Hapus ${item.name}`}
+              aria-label={t(`Hapus ${item.name}`)}
               className="flex size-9 shrink-0 items-center justify-center rounded-none text-neutral-400 transition hover:bg-red-50 hover:text-red-600"
             >
               <Trash2 className="size-4" />
@@ -91,7 +95,8 @@ export function KartuKeranjang({
             />
 
             <p className="mt-1 text-[10px] text-neutral-400">
-              Stok tersedia: {item.stock}
+              <T>{"Stok tersedia: "}</T>
+              {item.stock}
             </p>
           </div>
 

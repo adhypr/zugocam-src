@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
@@ -42,8 +44,11 @@ export default function DaftarPage() {
               </h2>
 
               <p className="mt-6 max-w-sm text-sm leading-7 text-gray-400">
-                Bergabunglah dengan komunitas ZUGOCAM dan temukan perlengkapan
-                yang mendukung setiap perjalanan fotografimu.
+                <T>
+                  {
+                    "Bergabunglah dengan komunitas ZUGOCAM dan temukan perlengkapan yang mendukung setiap perjalanan fotografimu."
+                  }
+                </T>
               </p>
             </div>
 
@@ -58,7 +63,7 @@ export default function DaftarPage() {
                   className="flex items-center gap-3 text-sm text-gray-300"
                 >
                   <CheckCircle2 size={19} className="text-[#FFD400]" />
-                  {item}
+                  <T>{item}</T>
                 </div>
               ))}
             </div>

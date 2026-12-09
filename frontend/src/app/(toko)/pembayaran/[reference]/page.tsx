@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -68,6 +70,8 @@ function formatHitungMundur(sisaDetik: number): string {
 }
 
 function KontenHalamanPembayaran() {
+  const { t } = useBahasa();
+
   const params = useParams<{ reference: string }>();
   const searchParams = useSearchParams();
   const reference =
@@ -135,9 +139,9 @@ function KontenHalamanPembayaran() {
   async function salinTeks(teks: string, label: string) {
     try {
       await navigator.clipboard.writeText(teks);
-      toast.success(`${label} berhasil disalin!`);
+      toast.success(t(`${label} berhasil disalin!`));
     } catch {
-      toast.error(`Gagal menyalin ${label}.`);
+      toast.error(t(`Gagal menyalin ${label}.`));
     }
   }
 
@@ -148,12 +152,14 @@ function KontenHalamanPembayaran() {
     }
     const statusBaru = (hasil.data?.data?.status as string | undefined) ?? "";
     if (statusBerhasilList.has(statusBaru)) {
-      toast.success("Pembayaran Anda telah terkonfirmasi!");
+      toast.success(t("Pembayaran Anda telah terkonfirmasi!"));
     } else if (statusGagalList.has(statusBaru)) {
-      toast.error("Pesanan sudah dibatalkan atau kedaluwarsa.");
+      toast.error(t("Pesanan sudah dibatalkan atau kedaluwarsa."));
     } else {
       toast.info(
-        "Pembayaran masih menunggu verifikasi. Selesaikan transfer lalu cek kembali.",
+        t(
+          "Pembayaran masih menunggu verifikasi. Selesaikan transfer lalu cek kembali.",
+        ),
       );
     }
   }
@@ -167,7 +173,9 @@ function KontenHalamanPembayaran() {
       toast("Pesanan telah dibatalkan.");
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Gagal membatalkan pesanan.",
+        t(
+          error instanceof Error ? error.message : "Gagal membatalkan pesanan.",
+        ),
       );
     }
   }
@@ -190,11 +198,14 @@ function KontenHalamanPembayaran() {
           <div className="rounded-none border border-[#E5E7EB] bg-white p-8">
             <Package className="mx-auto size-12 text-[#9CA3AF]" />
             <h1 className="mt-4 text-lg font-black uppercase text-[#171717]">
-              Pesanan Tidak Ditemukan
+              <T>{"Pesanan Tidak Ditemukan"}</T>
             </h1>
             <p className="mt-2 text-xs text-[#525252]">
-              Pastikan nomor pesanan benar dan Anda masuk menggunakan akun yang
-              membuat pesanan tersebut.
+              <T>
+                {
+                  "Pastikan nomor pesanan benar dan Anda masuk menggunakan akun yang membuat pesanan tersebut."
+                }
+              </T>
             </p>
             <div className="mt-6 flex justify-center gap-3">
               <button
@@ -203,13 +214,15 @@ function KontenHalamanPembayaran() {
                 className="inline-flex h-10 items-center gap-1.5 rounded-none border border-[#171717] bg-white px-4 text-xs font-bold uppercase text-[#171717]"
               >
                 <RefreshCw className="size-3.5" />
-                <span>Muat Ulang</span>
+                <span>
+                  <T>{"Muat Ulang"}</T>
+                </span>
               </button>
               <Link
                 href="/pesanan"
                 className="inline-flex h-10 items-center rounded-none bg-[#FFD400] px-5 text-xs font-black uppercase text-[#171717]"
               >
-                Daftar Pesanan
+                <T>{"Daftar Pesanan"}</T>
               </Link>
             </div>
           </div>
@@ -247,7 +260,9 @@ function KontenHalamanPembayaran() {
                 className="inline-flex items-center gap-1 font-medium hover:text-[#171717]"
               >
                 <Home className="size-3.5" />
-                <span>Beranda</span>
+                <span>
+                  <T>{"Beranda"}</T>
+                </span>
               </Link>
               <ChevronRight className="size-3.5 text-[#A3A3A3]" />
               {dariPesanan ? (
@@ -256,14 +271,14 @@ function KontenHalamanPembayaran() {
                     href="/akun"
                     className="font-medium hover:text-[#171717]"
                   >
-                    Akun Saya
+                    <T>{"Akun Saya"}</T>
                   </Link>
                   <ChevronRight className="size-3.5 text-[#A3A3A3]" />
                   <Link
                     href="/akun/pesanan-saya"
                     className="font-medium hover:text-[#171717]"
                   >
-                    Pesanan Saya
+                    <T>{"Pesanan Saya"}</T>
                   </Link>
                 </>
               ) : (
@@ -271,12 +286,14 @@ function KontenHalamanPembayaran() {
                   href="/akun/pesanan-saya"
                   className="font-medium hover:text-[#171717]"
                 >
-                  Pesanan Saya
+                  <T>{"Pesanan Saya"}</T>
                 </Link>
               )}
               <ChevronRight className="size-3.5 text-[#A3A3A3]" />
               <span className="font-bold text-[#171717]">
-                {isBerhasil || isGagal ? "Hasil Pembayaran" : "Pembayaran"}
+                <T>
+                  {isBerhasil || isGagal ? "Hasil Pembayaran" : "Pembayaran"}
+                </T>
               </span>
             </nav>
 
@@ -285,21 +302,27 @@ function KontenHalamanPembayaran() {
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#525252] transition hover:text-[#171717]"
             >
               <ArrowLeft className="size-3.5" />
-              <span>Kembali ke Pesanan Saya</span>
+              <span>
+                <T>{"Kembali ke Pesanan Saya"}</T>
+              </span>
             </Link>
           </div>
 
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717] sm:text-3xl">
-                {isBerhasil || isGagal
-                  ? "Hasil Pembayaran"
-                  : "Selesaikan Pembayaran"}
+                <T>
+                  {isBerhasil || isGagal
+                    ? "Hasil Pembayaran"
+                    : "Selesaikan Pembayaran"}
+                </T>
               </h1>
               <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-                {isBerhasil || isGagal
-                  ? `Ringkasan transaksi untuk pesanan ${order.orderNumber}.`
-                  : `Selesaikan pembayaran sebelum batas waktu berakhir agar pesanan ${order.orderNumber} segera diproses.`}
+                <T>
+                  {isBerhasil || isGagal
+                    ? `Ringkasan transaksi untuk pesanan ${order.orderNumber}.`
+                    : `Selesaikan pembayaran sebelum batas waktu berakhir agar pesanan ${order.orderNumber} segera diproses.`}
+                </T>
               </p>
             </div>
 
@@ -335,7 +358,7 @@ function KontenHalamanPembayaran() {
                 <div className="flex items-center gap-2.5">
                   <Clock className="size-4 text-[#FFD400]" />
                   <span className="text-xs font-bold uppercase tracking-wide">
-                    Batas Waktu Pembayaran
+                    <T>{"Batas Waktu Pembayaran"}</T>
                   </span>
                 </div>
                 <span className="bg-[#FFD400] px-3 py-1 font-mono text-sm font-black text-[#171717]">
@@ -356,10 +379,10 @@ function KontenHalamanPembayaran() {
                         </span>
                         <div>
                           <h2 className="text-sm font-black uppercase text-[#171717]">
-                            Pembayaran QRIS ZUGOCAM
+                            <T>{"Pembayaran QRIS ZUGOCAM"}</T>
                           </h2>
                           <p className="text-xs text-[#737373]">
-                            Merchant:{" "}
+                            Merchant:<T> </T>
                             <strong>
                               {qrisData?.qris?.merchantName ?? "ZUGOCAM"}
                             </strong>
@@ -370,7 +393,7 @@ function KontenHalamanPembayaran() {
                         </div>
                       </div>
                       <span className="bg-[#FFFBEB] px-2.5 py-1 text-[10px] font-black uppercase text-[#9A7D00]">
-                        Menunggu Bayar
+                        <T>{"Menunggu Bayar"}</T>
                       </span>
                     </div>
 
@@ -382,7 +405,7 @@ function KontenHalamanPembayaran() {
                         <div className="relative size-64 border-2 border-[#171717] bg-white p-2">
                           <Image
                             src={qrisData.qris.imageUrl}
-                            alt="Kode QRIS Resmi ZUGOCAM"
+                            alt={t("Kode QRIS Resmi ZUGOCAM")}
                             fill
                             sizes="256px"
                             unoptimized
@@ -393,19 +416,21 @@ function KontenHalamanPembayaran() {
                         <div className="flex max-w-xs flex-col items-center gap-3 py-6">
                           <QrCode className="size-20 text-[#171717]" />
                           <p className="text-xs font-black uppercase text-[#171717]">
-                            Kode QRIS Merchant Belum Diunggah
+                            <T>{"Kode QRIS Merchant Belum Diunggah"}</T>
                           </p>
                           <p className="text-xs leading-relaxed text-[#737373]">
-                            Admin ZUGOCAM belum mengunggah gambar QRIS resmi di
-                            panel admin. Anda tetap dapat menghubungi CS atau
-                            menggunakan metode transfer bank.
+                            <T>
+                              {
+                                "Admin ZUGOCAM belum mengunggah gambar QRIS resmi di panel admin. Anda tetap dapat menghubungi CS atau menggunakan metode transfer bank."
+                              }
+                            </T>
                           </p>
                         </div>
                       )}
 
                       <div className="mt-4 w-full max-w-xs border-t border-[#E5E7EB] pt-3">
                         <p className="text-[11px] font-semibold uppercase text-[#737373]">
-                          Nominal Pembayaran Tepat
+                          <T>{"Nominal Pembayaran Tepat"}</T>
                         </p>
                         <div className="mt-1 flex items-center justify-center gap-2">
                           <span className="text-xl font-black text-[#171717]">
@@ -422,7 +447,9 @@ function KontenHalamanPembayaran() {
                             className="inline-flex items-center gap-1 border border-[#D4D4D4] bg-white px-2 py-1 text-[10px] font-bold uppercase text-[#171717] hover:border-[#171717]"
                           >
                             <Copy className="size-3" />
-                            <span>Salin</span>
+                            <span>
+                              <T>{"Salin"}</T>
+                            </span>
                           </button>
                         </div>
                       </div>
@@ -431,11 +458,13 @@ function KontenHalamanPembayaran() {
                     {/* Cara Bayar QRIS */}
                     <div className="space-y-2 border-t border-[#E5E7EB] pt-4 text-xs text-[#404040]">
                       <h3 className="font-black uppercase text-[#171717]">
-                        Instruksi Pembayaran QRIS
+                        <T>{"Instruksi Pembayaran QRIS"}</T>
                       </h3>
                       <p className="leading-relaxed">
-                        {qrisData?.qris?.instructions ??
-                          "Buka aplikasi m-Banking atau e-Wallet (OVO, GoPay, DANA, ShopeePay), pilih menu Scan QRIS, masukkan nominal tepat sesuai tagihan di atas, lalu konfirmasi pembayaran."}
+                        <T>
+                          {qrisData?.qris?.instructions ??
+                            "Buka aplikasi m-Banking atau e-Wallet (OVO, GoPay, DANA, ShopeePay), pilih menu Scan QRIS, masukkan nominal tepat sesuai tagihan di atas, lalu konfirmasi pembayaran."}
+                        </T>
                       </p>
                     </div>
                   </div>
@@ -449,15 +478,16 @@ function KontenHalamanPembayaran() {
                         </span>
                         <div>
                           <h2 className="text-sm font-black uppercase text-[#171717]">
-                            Virtual Account {infoBank.nama}
+                            Virtual Account <T>{infoBank.nama}</T>
                           </h2>
                           <p className="text-xs text-[#737373]">
-                            Atas Nama: <strong>ZUGOCAM OFFICIAL STORE</strong>
+                            <T>{"Atas Nama: "}</T>
+                            <strong>ZUGOCAM OFFICIAL STORE</strong>
                           </p>
                         </div>
                       </div>
                       <span className="bg-[#FFFBEB] px-2.5 py-1 text-[10px] font-black uppercase text-[#9A7D00]">
-                        Menunggu Bayar
+                        <T>{"Menunggu Bayar"}</T>
                       </span>
                     </div>
 
@@ -466,7 +496,8 @@ function KontenHalamanPembayaran() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <p className="text-[11px] font-semibold uppercase text-[#737373]">
-                            Nomor Virtual Account ({bankTerpilih})
+                            <T>{"Nomor Virtual Account ("}</T>
+                            {bankTerpilih})
                           </p>
                           <p className="mt-1 font-mono text-xl font-black tracking-wider text-[#171717]">
                             {nomorVa}
@@ -480,14 +511,16 @@ function KontenHalamanPembayaran() {
                           className="inline-flex h-9 items-center gap-1.5 rounded-none border border-[#171717] bg-white px-3.5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#171717] hover:text-white"
                         >
                           <Copy className="size-3.5" />
-                          <span>Salin Nomor VA</span>
+                          <span>
+                            <T>{"Salin Nomor VA"}</T>
+                          </span>
                         </button>
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-3">
                         <div>
                           <p className="text-[11px] font-semibold uppercase text-[#737373]">
-                            Total Pembayaran
+                            <T>{"Total Pembayaran"}</T>
                           </p>
                           <p className="mt-1 text-xl font-black text-[#171717]">
                             {formatRupiah(order.grandTotal)}
@@ -504,7 +537,9 @@ function KontenHalamanPembayaran() {
                           className="inline-flex h-9 items-center gap-1.5 rounded-none border border-[#D4D4D4] bg-white px-3.5 text-xs font-bold uppercase text-[#171717] transition hover:border-[#171717]"
                         >
                           <Copy className="size-3.5" />
-                          <span>Salin Nominal</span>
+                          <span>
+                            <T>{"Salin Nominal"}</T>
+                          </span>
                         </button>
                       </div>
                     </div>
@@ -512,27 +547,44 @@ function KontenHalamanPembayaran() {
                     {/* Langkah Transfer */}
                     <div className="space-y-2 text-xs text-[#404040]">
                       <h3 className="font-black uppercase text-[#171717]">
-                        Cara Pembayaran via Mobile Banking / ATM {bankTerpilih}
+                        <T>{"Cara Pembayaran via Mobile Banking / ATM "}</T>
+                        {bankTerpilih}
                       </h3>
                       <ol className="list-decimal space-y-1.5 pl-4 leading-relaxed">
                         <li>
-                          Masuk ke aplikasi Mobile Banking / Internet Banking{" "}
-                          <strong>{infoBank.nama}</strong>.
+                          <T>
+                            {
+                              "Masuk ke aplikasi Mobile Banking / Internet Banking"
+                            }
+                          </T>
+                          <T> </T>
+                          <strong>
+                            <T>{infoBank.nama}</T>
+                          </strong>
+                          .
                         </li>
                         <li>
-                          Pilih menu <strong>Transfer</strong> lalu pilih{" "}
+                          <T>{"Pilih menu "}</T>
+                          <strong>Transfer</strong>
+                          <T>{" lalu pilih"}</T>
+                          <T> </T>
                           <strong>Virtual Account</strong>.
                         </li>
                         <li>
-                          Masukkan nomor Virtual Account{" "}
-                          <strong className="font-mono">{nomorVa}</strong> dan
-                          pastikan nominal tepat{" "}
+                          <T>{"Masukkan nomor Virtual Account"}</T>
+                          <T> </T>
+                          <strong className="font-mono">{nomorVa}</strong>
+                          <T>{" dan pastikan nominal tepat"}</T>
+                          <T> </T>
                           <strong>{formatRupiah(order.grandTotal)}</strong>.
                         </li>
                         <li>
-                          Selesaikan pembayaran, lalu tekan tombol{" "}
-                          <strong>Cek Status Pembayaran</strong> di sebelah
-                          kanan.
+                          <T>{"Selesaikan pembayaran, lalu tekan tombol"}</T>
+                          <T> </T>
+                          <strong>
+                            <T>{"Cek Status Pembayaran"}</T>
+                          </strong>
+                          <T>{" di sebelah kanan."}</T>
                         </li>
                       </ol>
                     </div>
@@ -545,24 +597,31 @@ function KontenHalamanPembayaran() {
             <aside className="space-y-4 lg:sticky lg:top-24">
               <div className="rounded-none border border-[#E5E7EB] bg-white p-5">
                 <h2 className="border-b border-[#E5E7EB] pb-3 text-xs font-black uppercase tracking-wider text-[#171717]">
-                  Detail Tagihan
+                  <T>{"Detail Tagihan"}</T>
                 </h2>
 
                 <dl className="space-y-2 py-3 text-xs">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#737373]">Nomor Pesanan</dt>
+                    <dt className="text-[#737373]">
+                      <T>{"Nomor Pesanan"}</T>
+                    </dt>
                     <dd className="font-mono font-bold text-[#171717]">
                       {order.orderNumber}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#737373]">Metode</dt>
+                    <dt className="text-[#737373]">
+                      <T>{"Metode"}</T>
+                    </dt>
                     <dd className="font-bold text-[#171717]">{labelMetode}</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#737373]">Jumlah Produk</dt>
+                    <dt className="text-[#737373]">
+                      <T>{"Jumlah Produk"}</T>
+                    </dt>
                     <dd className="font-bold text-[#171717]">
-                      {order.items.length} produk
+                      {order.items.length}
+                      <T>{" produk"}</T>
                     </dd>
                   </div>
                 </dl>
@@ -606,7 +665,7 @@ function KontenHalamanPembayaran() {
 
                 <div className="mt-2 flex items-center justify-between bg-[#FFD400] px-3.5 py-2.5">
                   <span className="text-xs font-black uppercase text-[#171717]">
-                    Total Tagihan
+                    <T>{"Total Tagihan"}</T>
                   </span>
                   <span className="text-base font-black text-[#171717]">
                     {formatRupiah(order.grandTotal)}
@@ -625,7 +684,9 @@ function KontenHalamanPembayaran() {
                         orderQuery.isFetching ? "animate-spin" : ""
                       }`}
                     />
-                    <span>Cek Status Pembayaran</span>
+                    <span>
+                      <T>{"Cek Status Pembayaran"}</T>
+                    </span>
                   </button>
 
                   <Link
@@ -633,7 +694,9 @@ function KontenHalamanPembayaran() {
                     className="flex h-10 w-full items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-4 text-xs font-bold uppercase text-[#171717] transition hover:bg-[#F9FAFB]"
                   >
                     <FileText className="size-4" />
-                    <span>Lihat Detail Pesanan</span>
+                    <span>
+                      <T>{"Lihat Detail Pesanan"}</T>
+                    </span>
                   </Link>
 
                   <Link
@@ -641,7 +704,9 @@ function KontenHalamanPembayaran() {
                     className="flex h-10 w-full items-center justify-center gap-2 rounded-none border border-[#D4D4D4] bg-white px-4 text-xs font-bold uppercase text-[#525252] transition hover:border-[#171717] hover:text-[#171717]"
                   >
                     <ArrowLeft className="size-4" />
-                    <span>Kembali ke Pesanan Saya</span>
+                    <span>
+                      <T>{"Kembali ke Pesanan Saya"}</T>
+                    </span>
                   </Link>
 
                   {!konfirmasiBatal ? (
@@ -651,12 +716,14 @@ function KontenHalamanPembayaran() {
                       className="flex h-9 w-full items-center justify-center gap-1.5 rounded-none border border-[#E5E7EB] bg-white px-4 text-[11px] font-bold uppercase text-[#737373] transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
                     >
                       <XCircle className="size-3.5" />
-                      <span>Batalkan Pesanan</span>
+                      <span>
+                        <T>{"Batalkan Pesanan"}</T>
+                      </span>
                     </button>
                   ) : (
                     <div className="space-y-2 border border-red-200 bg-red-50 p-3 text-xs">
                       <p className="font-bold text-red-700">
-                        Yakin ingin membatalkan pesanan ini?
+                        <T>{"Yakin ingin membatalkan pesanan ini?"}</T>
                       </p>
                       <div className="flex gap-2">
                         <button
@@ -665,16 +732,18 @@ function KontenHalamanPembayaran() {
                           onClick={() => void handleBatalkanPesanan()}
                           className="flex-1 rounded-none bg-red-600 py-2 text-[11px] font-black uppercase text-white hover:bg-red-700 disabled:opacity-50"
                         >
-                          {batalkanMutation.isPending
-                            ? "Membatalkan..."
-                            : "Ya, Batalkan"}
+                          <T>
+                            {batalkanMutation.isPending
+                              ? "Membatalkan..."
+                              : "Ya, Batalkan"}
+                          </T>
                         </button>
                         <button
                           type="button"
                           onClick={() => setKonfirmasiBatal(false)}
                           className="flex-1 rounded-none border border-[#D4D4D4] bg-white py-2 text-[11px] font-bold uppercase text-[#171717]"
                         >
-                          Batal
+                          <T>{"Batal"}</T>
                         </button>
                       </div>
                     </div>
@@ -684,8 +753,11 @@ function KontenHalamanPembayaran() {
                 <div className="mt-4 flex items-center gap-2 border-t border-[#E5E7EB] pt-3 text-[11px] text-[#737373]">
                   <ShieldCheck className="size-4 shrink-0 text-emerald-600" />
                   <span>
-                    Transaksi dilindungi sistem verifikasi pesanan resmi
-                    ZUGOCAM.
+                    <T>
+                      {
+                        "Transaksi dilindungi sistem verifikasi pesanan resmi ZUGOCAM."
+                      }
+                    </T>
                   </span>
                 </div>
               </div>
@@ -703,7 +775,7 @@ export default function HalamanPembayaran() {
       fallback={
         <main className="flex min-h-[60vh] items-center justify-center bg-[#F7F8FA] px-4">
           <p className="text-xs font-semibold text-[#525252]">
-            Memuat halaman pembayaran...
+            <T>{"Memuat halaman pembayaran..."}</T>
           </p>
         </main>
       }

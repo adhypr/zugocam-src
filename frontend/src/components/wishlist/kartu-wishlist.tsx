@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -45,6 +47,8 @@ export function KartuWishlist({
   onTambahKeranjang,
   onHapusWishlist,
 }: KartuWishlistProps) {
+  const { t } = useBahasa();
+
   const router = useRouter();
   const hrefProduk = `/produk/${encodeURIComponent(item.slug)}`;
   const stokAda = item.stock > 0;
@@ -81,7 +85,7 @@ export function KartuWishlist({
           </Link>
 
           <label
-            aria-label={`Pilih ${item.name}`}
+            aria-label={t(`Pilih ${item.name}`)}
             className="absolute left-2.5 top-2.5 flex size-7 cursor-pointer items-center justify-center rounded-none border border-[#D4D4D4] bg-white transition hover:border-[#171717]"
           >
             <input
@@ -95,7 +99,7 @@ export function KartuWishlist({
           <button
             type="button"
             onClick={() => onHapusWishlist(item)}
-            aria-label={`Hapus ${item.name} dari wishlist`}
+            aria-label={t(`Hapus ${item.name} dari wishlist`)}
             className="absolute right-2.5 top-2.5 flex size-7 items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[#DC2626] transition hover:border-[#DC2626] hover:bg-red-50"
           >
             <Heart className="size-3.5 fill-[#DC2626]" />
@@ -123,7 +127,9 @@ export function KartuWishlist({
 
           <div className="flex items-center gap-1.5 pt-0.5 text-[11px] font-semibold">
             <span className={`size-2 shrink-0 ${infoStok.dotClass}`} />
-            <span className={infoStok.textClass}>{infoStok.label}</span>
+            <span className={infoStok.textClass}>
+              <T>{infoStok.label}</T>
+            </span>
           </div>
         </Link>
       </div>
@@ -141,7 +147,9 @@ export function KartuWishlist({
           }`}
         >
           <ShoppingCart className="size-3.5" />
-          <span>{stokAda ? "Beli Sekarang" : "Stok Habis"}</span>
+          <span>
+            <T>{stokAda ? "Beli Sekarang" : "Stok Habis"}</T>
+          </span>
         </button>
 
         <button
@@ -155,14 +163,16 @@ export function KartuWishlist({
           }`}
         >
           <ShoppingCart className="size-3.5" />
-          <span>Tambah ke Keranjang</span>
+          <span>
+            <T>{"Tambah ke Keranjang"}</T>
+          </span>
         </button>
 
         <Link
           href={hrefProduk}
           className="flex h-8 w-full items-center justify-center rounded-none border border-[#E5E7EB] bg-white text-[11px] font-bold uppercase tracking-wide text-[#525252] transition hover:border-[#171717] hover:text-[#171717]"
         >
-          Lihat Produk
+          <T>{"Lihat Produk"}</T>
         </Link>
       </div>
     </article>

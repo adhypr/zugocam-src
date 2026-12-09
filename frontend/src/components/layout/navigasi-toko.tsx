@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,11 +16,13 @@ const menuMobile = [
 ] as const;
 
 export function NavigasiToko() {
+  const { t } = useBahasa();
+
   const pathname = usePathname();
 
   return (
     <nav
-      aria-label="Navigasi seluler"
+      aria-label={t("Navigasi seluler")}
       className="border-b border-[#E5E7EB] bg-[#FAFAFB] lg:hidden"
     >
       <div className="container-zugocam flex items-center gap-2 overflow-x-auto py-2 scrollbar-hidden">
@@ -38,7 +42,7 @@ export function NavigasiToko() {
                   : "border border-[#E5E7EB] bg-white text-[#525866]"
               }`}
             >
-              {item.label}
+              <T>{item.label}</T>
             </Link>
           );
         })}

@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 interface KategoriArtikelProps {
   readonly categories: readonly string[];
@@ -18,12 +20,14 @@ export function KategoriArtikel({
   onSelect,
   disabled = false,
 }: KategoriArtikelProps) {
+  const { t } = useBahasa();
+
   const semuaKategori = [null, ...categories];
 
   return (
     <div
       className="flex flex-wrap items-center gap-2"
-      aria-label="Filter kategori artikel"
+      aria-label={t("Filter kategori artikel")}
     >
       {semuaKategori.map((category) => {
         const aktif = selected === category;
@@ -41,7 +45,7 @@ export function KategoriArtikel({
                 : "bg-gray-100 text-gray-700 hover:bg-gray-200"
             }`}
           >
-            {category === null ? `Semua (${totalCount})` : category}
+            <T>{category === null ? `Semua (${totalCount})` : category}</T>
           </button>
         );
       })}

@@ -1,15 +1,11 @@
 "use client";
+import { T } from "@/i18n/text";
 
-import {
-  Sparkles,
-  UserRound,
-} from "lucide-react";
+import { Sparkles, UserRound } from "lucide-react";
 
 import { KartuProdukEza } from "./kartu-produk-eza";
 
-import type {
-  AiUiMessage,
-} from "@/features/ai-chat/ai-chat.types";
+import type { AiUiMessage } from "@/features/ai-chat/ai-chat.types";
 
 // Properti satu pesan percakapan.
 interface PesanChatProps {
@@ -17,9 +13,7 @@ interface PesanChatProps {
 }
 
 // Menampilkan gelembung percakapan pengguna atau Eza.
-export function PesanChat({
-  message,
-}: PesanChatProps) {
+export function PesanChat({ message }: PesanChatProps) {
   const isAssistant = message.role === "assistant";
 
   return (
@@ -59,22 +53,17 @@ export function PesanChat({
           </p>
         </div>
 
-        {isAssistant &&
-          message.products &&
-          message.products.length > 0 && (
-            <div className="w-full space-y-2">
-              <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                Produk dari katalog Zugocam
-              </p>
+        {isAssistant && message.products && message.products.length > 0 && (
+          <div className="w-full space-y-2">
+            <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+              <T>{"Produk dari katalog Zugocam"}</T>
+            </p>
 
-              {message.products.map((product) => (
-                <KartuProdukEza
-                  key={product.id}
-                  product={product}
-                />
-              ))}
-            </div>
-          )}
+            {message.products.map((product) => (
+              <KartuProdukEza key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import Link from "next/link";
 
 import { DaftarArtikel } from "@/components/artikel/daftar-artikel";
@@ -16,11 +18,11 @@ export default function HalamanArtikel() {
             className="mb-3 flex items-center gap-2 text-xs text-gray-400"
           >
             <Link href="/" className="transition-colors hover:text-[#FFD400]">
-              Beranda
+              <T>{"Beranda"}</T>
             </Link>
             <span>/</span>
             <span className="font-semibold text-gray-200">
-              Artikel &amp; Panduan
+              <T>{"Artikel & Panduan"}</T>
             </span>
           </nav>
 
@@ -29,13 +31,19 @@ export default function HalamanArtikel() {
           </p>
 
           <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
-            Artikel, Review Gear &amp;{" "}
-            <span className="text-[#FFD400]">Panduan Foto</span>
+            <T>{"Artikel, Review Gear &"}</T>
+            <T> </T>
+            <span className="text-[#FFD400]">
+              <T>{"Panduan Foto"}</T>
+            </span>
           </h1>
 
           <p className="mt-2.5 max-w-2xl text-xs leading-relaxed text-gray-300 sm:text-sm">
-            Panduan memilih kamera, tips lensa, perawatan gear di iklim tropis,
-            hingga pengumuman promo resmi dari tim ZUGOCAM.
+            <T>
+              {
+                "Panduan memilih kamera, tips lensa, perawatan gear di iklim tropis, hingga pengumuman promo resmi dari tim ZUGOCAM."
+              }
+            </T>
           </p>
         </div>
       </section>

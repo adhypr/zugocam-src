@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -36,18 +37,22 @@ export function TabBandingkan({
           <ArrowLeftRight className="size-7" />
         </div>
         <h2 className="mt-4 text-base font-black uppercase text-[#171717]">
-          Belum Ada Produk Dibandingkan
+          <T>{"Belum Ada Produk Dibandingkan"}</T>
         </h2>
         <p className="mx-auto mt-1.5 max-w-md text-xs text-[#737373]">
-          Centang opsi &ldquo;Bandingkan&rdquo; pada kartu produk di halaman
-          katalog untuk melihat perbandingan spesifikasi kamera &amp; lensa
-          secara berdampingan.
+          <T>
+            {
+              "Centang opsi “Bandingkan” pada kartu produk di halaman katalog untuk melihat perbandingan spesifikasi kamera & lensa secara berdampingan."
+            }
+          </T>
         </p>
         <Link
           href="/produk"
           className="mt-5 inline-flex items-center gap-2 rounded-none bg-[#FFD400] px-5 py-2.5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
         >
-          <span>Jelajahi Katalog</span>
+          <span>
+            <T>{"Jelajahi Katalog"}</T>
+          </span>
           <ArrowRight className="size-3.5" />
         </Link>
       </div>
@@ -61,11 +66,13 @@ export function TabBandingkan({
           <div className="flex items-center gap-2.5">
             <span className="h-5 w-1.5 bg-[#FFD400]" />
             <h2 className="text-base font-black uppercase tracking-wide text-[#171717]">
-              Perbandingan Produk
+              <T>{"Perbandingan Produk"}</T>
             </h2>
           </div>
           <p className="mt-0.5 text-xs text-[#737373]">
-            Menampilkan {items.length} produk yang sedang dibandingkan (maks. 4)
+            <T>{"Menampilkan "}</T>
+            {items.length}
+            <T>{" produk yang sedang dibandingkan (maks. 4)"}</T>
           </p>
         </div>
 
@@ -75,7 +82,7 @@ export function TabBandingkan({
           className="inline-flex items-center gap-1.5 rounded-none border border-[#D4D4D4] bg-white px-3.5 py-2 text-xs font-bold text-[#525252] transition hover:border-[#171717] hover:text-[#171717]"
         >
           <Trash2 className="size-3.5" />
-          Reset Perbandingan
+          <T>{"Reset Perbandingan"}</T>
         </button>
       </div>
 
@@ -104,17 +111,22 @@ export function TabTerakhirDilihat({
           <Clock className="size-7" />
         </div>
         <h2 className="mt-4 text-base font-black uppercase text-[#171717]">
-          Belum Ada Riwayat Produk Dilihat
+          <T>{"Belum Ada Riwayat Produk Dilihat"}</T>
         </h2>
         <p className="mx-auto mt-1.5 max-w-md text-xs text-[#737373]">
-          Produk yang Anda kunjungi halamannya akan muncul otomatis di sini agar
-          mudah ditemukan kembali.
+          <T>
+            {
+              "Produk yang Anda kunjungi halamannya akan muncul otomatis di sini agar mudah ditemukan kembali."
+            }
+          </T>
         </p>
         <Link
           href="/produk"
           className="mt-5 inline-flex items-center gap-2 rounded-none bg-[#FFD400] px-5 py-2.5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
         >
-          <span>Jelajahi Katalog</span>
+          <span>
+            <T>{"Jelajahi Katalog"}</T>
+          </span>
           <ArrowRight className="size-3.5" />
         </Link>
       </div>
@@ -128,11 +140,12 @@ export function TabTerakhirDilihat({
           <div className="flex items-center gap-2.5">
             <span className="h-5 w-1.5 bg-[#FFD400]" />
             <h2 className="text-base font-black uppercase tracking-wide text-[#171717]">
-              Terakhir Dilihat
+              <T>{"Terakhir Dilihat"}</T>
             </h2>
           </div>
           <p className="mt-0.5 text-xs text-[#737373]">
-            {items.length} produk terakhir yang pernah Anda buka
+            {items.length}
+            <T>{" produk terakhir yang pernah Anda buka"}</T>
           </p>
         </div>
 
@@ -142,7 +155,7 @@ export function TabTerakhirDilihat({
           className="inline-flex items-center gap-1.5 rounded-none border border-[#D4D4D4] bg-white px-3.5 py-2 text-xs font-bold text-[#525252] transition hover:border-[#171717] hover:text-[#171717]"
         >
           <Trash2 className="size-3.5" />
-          Bersihkan Riwayat
+          <T>{"Bersihkan Riwayat"}</T>
         </button>
       </div>
 
@@ -190,7 +203,7 @@ export function TabTerakhirDilihat({
                   href={hrefProduk}
                   className="flex h-9 w-full items-center justify-center rounded-none bg-[#FFD400] text-[11px] font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#E5BE00]"
                 >
-                  Lihat Produk
+                  <T>{"Lihat Produk"}</T>
                 </Link>
               </div>
             </article>

@@ -1,20 +1,14 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Image from "next/image";
 import Link from "next/link";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  PackageOpen,
-  SearchX,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, PackageOpen, SearchX } from "lucide-react";
 
 import { formatRupiah } from "@/lib/format-rupiah";
 
-import type {
-  PencarianResponse,
-} from "@/features/pencarian/pencarian.types";
+import type { PencarianResponse } from "@/features/pencarian/pencarian.types";
 
 // Properti hasil pencarian.
 interface HasilPencarianProps {
@@ -68,12 +62,15 @@ export function HasilPencarian({
         <SearchX className="size-10 text-red-500" />
 
         <h2 className="mt-4 text-lg font-bold text-neutral-900">
-          Pencarian gagal
+          <T>{"Pencarian gagal"}</T>
         </h2>
 
         <p className="mt-2 max-w-md text-sm text-neutral-600">
-          Terjadi kendala saat mengambil hasil pencarian.
-          Silakan coba kembali.
+          <T>
+            {
+              "Terjadi kendala saat mengambil hasil pencarian. Silakan coba kembali."
+            }
+          </T>
         </p>
       </div>
     );
@@ -86,12 +83,15 @@ export function HasilPencarian({
         <PackageOpen className="size-11 text-neutral-300" />
 
         <h2 className="mt-4 text-lg font-bold text-neutral-900">
-          Mulai pencarian produk
+          <T>{"Mulai pencarian produk"}</T>
         </h2>
 
         <p className="mt-2 max-w-md text-sm text-neutral-500">
-          Masukkan nama kamera, lensa, merek, atau model
-          produk yang ingin kamu cari.
+          <T>
+            {
+              "Masukkan nama kamera, lensa, merek, atau model produk yang ingin kamu cari."
+            }
+          </T>
         </p>
       </div>
     );
@@ -107,18 +107,20 @@ export function HasilPencarian({
         <SearchX className="size-11 text-neutral-300" />
 
         <h2 className="mt-4 text-lg font-bold text-neutral-900">
-          Produk tidak ditemukan
+          <T>{"Produk tidak ditemukan"}</T>
         </h2>
 
         <p className="mt-2 max-w-md text-sm text-neutral-500">
-          Tidak ada produk yang cocok dengan pencarian{" "}
+          <T>{"Tidak ada produk yang cocok dengan pencarian"}</T>
+          <T> </T>
           <span className="font-semibold text-neutral-800">
             &quot;{query}&quot;
-          </span>.
+          </span>
+          .
         </p>
 
         <p className="mt-2 text-xs text-neutral-400">
-          Coba kata kunci lain atau gunakan nama merek produk.
+          <T>{"Coba kata kunci lain atau gunakan nama merek produk."}</T>
         </p>
       </div>
     );
@@ -130,12 +132,13 @@ export function HasilPencarian({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-neutral-950">
-            Hasil pencarian
+            <T>{"Hasil pencarian"}</T>
           </h2>
 
           <p className="mt-1 text-sm text-neutral-500">
-            {meta?.totalItems ?? produk.length} produk ditemukan
-            untuk{" "}
+            {meta?.totalItems ?? produk.length}
+            <T>{" produk ditemukan untuk"}</T>
+            <T> </T>
             <span className="font-semibold text-neutral-800">
               &quot;{query}&quot;
             </span>
@@ -144,7 +147,10 @@ export function HasilPencarian({
 
         {meta && meta.totalPages > 0 && (
           <p className="text-xs text-neutral-400">
-            Halaman {meta.page} dari {meta.totalPages}
+            <T>{"Halaman "}</T>
+            {meta.page}
+            <T>{" dari "}</T>
+            {meta.totalPages}
           </p>
         )}
       </div>
@@ -175,13 +181,13 @@ export function HasilPencarian({
 
               {item.isFeatured && (
                 <span className="absolute left-3 top-3 rounded-full bg-yellow-400 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-neutral-950">
-                  Unggulan
+                  <T>{"Unggulan"}</T>
                 </span>
               )}
 
               {item.stock <= 0 && (
                 <span className="absolute bottom-3 left-3 rounded-full bg-neutral-900 px-2.5 py-1 text-[10px] font-semibold text-white">
-                  Stok habis
+                  <T>{"Stok habis"}</T>
                 </span>
               )}
             </div>
@@ -200,9 +206,11 @@ export function HasilPencarian({
               </p>
 
               <p className="text-xs text-neutral-500">
-                {item.stock > 0
-                  ? `Stok tersedia: ${item.stock}`
-                  : "Stok tidak tersedia"}
+                <T>
+                  {item.stock > 0
+                    ? `Stok tersedia: ${item.stock}`
+                    : "Stok tidak tersedia"}
+                </T>
               </p>
             </div>
           </Link>
@@ -219,7 +227,7 @@ export function HasilPencarian({
             className="flex h-10 items-center gap-2 rounded-xl border border-neutral-200 px-4 text-sm font-semibold text-neutral-700 transition hover:border-yellow-400 hover:bg-yellow-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ArrowLeft className="size-4" />
-            Sebelumnya
+            <T>{"Sebelumnya"}</T>
           </button>
 
           <span className="text-sm text-neutral-500">
@@ -232,7 +240,7 @@ export function HasilPencarian({
             onClick={() => onPageChange(page + 1)}
             className="flex h-10 items-center gap-2 rounded-xl border border-neutral-200 px-4 text-sm font-semibold text-neutral-700 transition hover:border-yellow-400 hover:bg-yellow-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Berikutnya
+            <T>{"Berikutnya"}</T>
             <ArrowRight className="size-4" />
           </button>
         </div>

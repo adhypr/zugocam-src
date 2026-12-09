@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import {
   CreditCard,
   Headphones,
@@ -44,10 +46,10 @@ export function HighlightLayanan() {
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-extrabold text-[#171717]">
-                  {item.judul}
+                  <T>{item.judul}</T>
                 </p>
                 <p className="truncate text-[11px] text-[#525866]">
-                  {item.subjudul}
+                  <T>{item.subjudul}</T>
                 </p>
               </div>
             </div>

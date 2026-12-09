@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import { Suspense, useEffect } from "react";
 
@@ -66,19 +67,26 @@ function KontenPencarian() {
               <Sparkles className="size-4 text-yellow-600" />
 
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-neutral-500">
-                Pencarian produk
+                <T>{"Pencarian produk"}</T>
               </p>
             </div>
 
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-neutral-950 sm:text-4xl">
-              <span className="block">Temukan perlengkapan</span>
+              <span className="block">
+                <T>{"Temukan perlengkapan"}</T>
+              </span>
 
-              <span className="block text-yellow-600">kamera pilihanmu.</span>
+              <span className="block text-yellow-600">
+                <T>{"kamera pilihanmu."}</T>
+              </span>
             </h1>
 
             <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-neutral-500 sm:text-base">
-              Cari kamera, lensa, aksesori, dan berbagai perlengkapan fotografi
-              dari koleksi Zugocam.
+              <T>
+                {
+                  "Cari kamera, lensa, aksesori, dan berbagai perlengkapan fotografi dari koleksi Zugocam."
+                }
+              </T>
             </p>
           </div>
 
@@ -93,17 +101,18 @@ function KontenPencarian() {
         <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
-              Katalog Zugocam
+              <T>{"Katalog Zugocam"}</T>
             </p>
 
             <h2 className="mt-1 text-xl font-bold text-neutral-950">
-              {query ? "Produk yang kamu cari" : "Jelajahi produk"}
+              <T>{query ? "Produk yang kamu cari" : "Jelajahi produk"}</T>
             </h2>
           </div>
 
           {query.length > 0 && hasilPencarian.data && (
             <span className="rounded-full bg-yellow-100 px-3 py-1.5 text-xs font-bold text-yellow-800">
-              {totalProduk} produk ditemukan
+              {totalProduk}
+              <T>{" produk ditemukan"}</T>
             </span>
           )}
         </div>
@@ -131,7 +140,7 @@ export default function HalamanPencarian() {
             <div className="mx-auto size-10 animate-pulse rounded-xl bg-yellow-200" />
 
             <p className="mt-5 text-sm text-neutral-500">
-              Menyiapkan halaman pencarian...
+              <T>{"Menyiapkan halaman pencarian..."}</T>
             </p>
           </div>
         </main>

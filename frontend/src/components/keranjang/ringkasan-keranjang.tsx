@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import { useEffect } from "react";
 import Link from "next/link";
@@ -47,12 +48,14 @@ export function RingkasanKeranjang() {
   return (
     <aside className="rounded-none border border-neutral-200 bg-white p-5 shadow-2xs">
       <h2 className="text-lg font-extrabold text-neutral-950">
-        Ringkasan belanja
+        <T>{"Ringkasan belanja"}</T>
       </h2>
 
       <div className="mt-5 space-y-4">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-neutral-500">Jumlah produk</span>
+          <span className="text-neutral-500">
+            <T>{"Jumlah produk"}</T>
+          </span>
 
           <span className="font-semibold text-neutral-900">
             {isHydrated ? jumlahItem : "—"} item
@@ -68,15 +71,19 @@ export function RingkasanKeranjang() {
         </div>
 
         <div className="flex items-center justify-between text-sm">
-          <span className="text-neutral-500">Ongkos kirim</span>
+          <span className="text-neutral-500">
+            <T>{"Ongkos kirim"}</T>
+          </span>
 
-          <span className="font-semibold text-green-700">Gratis</span>
+          <span className="font-semibold text-green-700">
+            <T>{"Gratis"}</T>
+          </span>
         </div>
 
         <div className="border-t border-dashed border-neutral-200 pt-4">
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-bold text-neutral-900">
-              Total belanja
+              <T>{"Total belanja"}</T>
             </span>
 
             <span className="text-xl font-extrabold tabular-nums text-neutral-950">
@@ -95,7 +102,7 @@ export function RingkasanKeranjang() {
             : "pointer-events-none bg-neutral-200 text-neutral-400"
         }`}
       >
-        Lanjut checkout
+        <T>{"Lanjut checkout"}</T>
         <ArrowRight className="size-4" />
       </Link>
 
@@ -103,8 +110,11 @@ export function RingkasanKeranjang() {
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-green-600" />
 
         <p className="text-[11px] leading-5 text-neutral-500">
-          Harga dan ketersediaan produk akan diverifikasi kembali oleh server
-          saat checkout.
+          <T>
+            {
+              "Harga dan ketersediaan produk akan diverifikasi kembali oleh server saat checkout."
+            }
+          </T>
         </p>
       </div>
     </aside>

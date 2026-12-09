@@ -1,4 +1,8 @@
 "use client";
+import { getIntlLocale } from "@/i18n/language.store";
+
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -23,7 +27,7 @@ interface KartuPromoProps {
 function formatTanggalPendek(tanggal: string): string {
   const waktu = new Date(tanggal);
   if (Number.isNaN(waktu.getTime())) return "-";
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getIntlLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -38,6 +42,8 @@ function hitungSisaHari(endsAt: string): number | null {
 }
 
 export function KartuPromo({ promo }: KartuPromoProps) {
+  const { t } = useBahasa();
+
   const [tersalin, setTersalin] = useState(false);
 
   const isPersen = promo.discountType === "PERCENTAGE";
@@ -51,10 +57,10 @@ export function KartuPromo({ promo }: KartuPromoProps) {
     try {
       await navigator.clipboard.writeText(promo.code);
       setTersalin(true);
-      toast.success(`Kode voucher ${promo.code} disalin!`);
+      toast.success(t(`Kode voucher ${promo.code} disalin!`));
       window.setTimeout(() => setTersalin(false), 2000);
     } catch {
-      toast.error("Gagal menyalin kode. Silakan salin secara manual.");
+      toast.error(t("Gagal menyalin kode. Silakan salin secara manual."));
     }
   }
 
@@ -75,14 +81,18 @@ export function KartuPromo({ promo }: KartuPromoProps) {
           <div className="relative flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1 bg-[#FFD400] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#171717]">
               <Gift className="size-3" />
-              <span>{isPersen ? "Diskon Persentase" : "Potongan Harga"}</span>
+              <span>
+                <T>{isPersen ? "Diskon Persentase" : "Potongan Harga"}</T>
+              </span>
             </span>
 
             {sisaHari !== null && (
               <span className="border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase text-[#FFD400]">
-                {sisaHari === 0
-                  ? "Berakhir Hari Ini"
-                  : `Aktif • Sisa ${sisaHari} Hari`}
+                <T>
+                  {sisaHari === 0
+                    ? "Berakhir Hari Ini"
+                    : `Aktif • Sisa ${sisaHari} Hari`}
+                </T>
               </span>
             )}
           </div>
@@ -111,9 +121,10 @@ export function KartuPromo({ promo }: KartuPromoProps) {
             <div className="flex items-start gap-2">
               <CalendarDays className="mt-0.5 size-3.5 shrink-0 text-[#171717]" />
               <span>
-                Periode Aktif:{" "}
+                <T>{"Periode Aktif:"}</T>
+                <T> </T>
                 <strong className="text-[#171717]">
-                  {formatTanggalPendek(promo.startsAt)} –{" "}
+                  {formatTanggalPendek(promo.startsAt)} –<T> </T>
                   {formatTanggalPendek(promo.endsAt)}
                 </strong>
               </span>
@@ -122,11 +133,14 @@ export function KartuPromo({ promo }: KartuPromoProps) {
             <div className="flex items-start gap-2">
               <Tag className="mt-0.5 size-3.5 shrink-0 text-[#171717]" />
               <span>
-                Minimal Belanja:{" "}
+                <T>{"Minimal Belanja:"}</T>
+                <T> </T>
                 <strong className="text-[#171717]">
-                  {minBelanjaAngka > 0
-                    ? formatRupiah(minBelanjaAngka)
-                    : "Tanpa Minimum"}
+                  <T>
+                    {minBelanjaAngka > 0
+                      ? formatRupiah(minBelanjaAngka)
+                      : "Tanpa Minimum"}
+                  </T>
                 </strong>
               </span>
             </div>
@@ -135,7 +149,8 @@ export function KartuPromo({ promo }: KartuPromoProps) {
               <div className="flex items-start gap-2">
                 <Gift className="mt-0.5 size-3.5 shrink-0 text-[#171717]" />
                 <span>
-                  Maks. Potongan:{" "}
+                  <T>{"Maks. Potongan:"}</T>
+                  <T> </T>
                   <strong className="text-[#171717]">
                     {formatRupiah(promo.maxDiscount)}
                   </strong>
@@ -146,9 +161,10 @@ export function KartuPromo({ promo }: KartuPromoProps) {
             <div className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
               <span>
-                Berlaku untuk:{" "}
+                <T>{"Berlaku untuk:"}</T>
+                <T> </T>
                 <strong className="text-[#171717]">
-                  Seluruh Produk ZUGOCAM
+                  <T>{"Seluruh Produk ZUGOCAM"}</T>
                 </strong>
               </span>
             </div>
@@ -161,7 +177,7 @@ export function KartuPromo({ promo }: KartuPromoProps) {
         <div className="flex items-center justify-between gap-2 border-2 border-dashed border-[#171717] bg-[#FFFDF2] px-3 py-2">
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-wider text-[#737373]">
-              Kode Voucher
+              <T>{"Kode Voucher"}</T>
             </p>
             <p className="truncate font-mono text-sm font-black tracking-wider text-[#171717]">
               {promo.code}
@@ -171,7 +187,7 @@ export function KartuPromo({ promo }: KartuPromoProps) {
           <button
             type="button"
             onClick={() => void salinKode()}
-            aria-label={`Salin kode promo ${promo.code}`}
+            aria-label={t(`Salin kode promo ${promo.code}`)}
             className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-none bg-[#171717] px-3 text-[11px] font-black uppercase text-[#FFD400] transition hover:bg-[#303030]"
           >
             {tersalin ? (
@@ -179,7 +195,9 @@ export function KartuPromo({ promo }: KartuPromoProps) {
             ) : (
               <Copy className="size-3.5" />
             )}
-            <span>{tersalin ? "Tersalin" : "Salin"}</span>
+            <span>
+              <T>{tersalin ? "Tersalin" : "Salin"}</T>
+            </span>
           </button>
         </div>
 
@@ -187,7 +205,9 @@ export function KartuPromo({ promo }: KartuPromoProps) {
           href="/produk"
           className="flex h-9 w-full items-center justify-center gap-1.5 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#E5BE00]"
         >
-          <span>Belanja &amp; Pakai Voucher</span>
+          <span>
+            <T>{"Belanja & Pakai Voucher"}</T>
+          </span>
           <ArrowRight className="size-3.5" />
         </Link>
       </div>

@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -69,6 +71,8 @@ const skemaDaftar = z
 type DaftarFormValues = z.infer<typeof skemaDaftar>;
 
 export function FormulirDaftar() {
+  const { t } = useBahasa();
+
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -105,7 +109,7 @@ export function FormulirDaftar() {
         ...(phone ? { phone } : {}),
       });
 
-      toast.success(respons.message ?? "Registrasi ZUGOCAM berhasil!");
+      toast.success(t(respons.message ?? "Registrasi ZUGOCAM berhasil!"));
 
       terapkanPendingCartItem();
 
@@ -113,9 +117,11 @@ export function FormulirDaftar() {
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof ApiError
-          ? error.message
-          : "Registrasi gagal. Silakan coba kembali.",
+        t(
+          error instanceof ApiError
+            ? error.message
+            : "Registrasi gagal. Silakan coba kembali.",
+        ),
       );
     }
   }
@@ -132,12 +138,15 @@ export function FormulirDaftar() {
         </p>
 
         <h1 className="mt-3 text-4xl font-black tracking-tight text-[#171717]">
-          Buat Akun
+          <T>{"Buat Akun"}</T>
         </h1>
 
         <p className="mt-3 text-sm leading-7 text-[#737987]">
-          Daftar dan mulai temukan perlengkapan fotografi favoritmu bersama
-          ZUGOCAM.
+          <T>
+            {
+              "Daftar dan mulai temukan perlengkapan fotografi favoritmu bersama ZUGOCAM."
+            }
+          </T>
         </p>
       </div>
 
@@ -151,7 +160,7 @@ export function FormulirDaftar() {
             htmlFor="name"
             className="mb-2 block text-sm font-bold text-[#171717]"
           >
-            Nama Lengkap
+            <T>{"Nama Lengkap"}</T>
           </label>
 
           <div
@@ -167,7 +176,7 @@ export function FormulirDaftar() {
               id="name"
               type="text"
               autoComplete="name"
-              placeholder="Nama lengkap"
+              placeholder={t("Nama lengkap")}
               aria-invalid={Boolean(errors.name)}
               {...daftarkanField("name")}
               className="h-11 w-full bg-transparent text-sm outline-none"
@@ -175,7 +184,9 @@ export function FormulirDaftar() {
           </div>
 
           {errors.name && (
-            <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>
+            <p className="mt-1 text-xs text-red-600">
+              <T>{errors.name.message}</T>
+            </p>
           )}
         </div>
 
@@ -184,7 +195,7 @@ export function FormulirDaftar() {
             htmlFor="email"
             className="mb-2 block text-sm font-bold text-[#171717]"
           >
-            Alamat Email
+            <T>{"Alamat Email"}</T>
           </label>
 
           <div
@@ -200,7 +211,7 @@ export function FormulirDaftar() {
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="nama@email.com"
+              placeholder={t("nama@email.com")}
               aria-invalid={Boolean(errors.email)}
               {...daftarkanField("email")}
               className="h-11 w-full bg-transparent text-sm outline-none"
@@ -208,7 +219,9 @@ export function FormulirDaftar() {
           </div>
 
           {errors.email && (
-            <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
+            <p className="mt-1 text-xs text-red-600">
+              <T>{errors.email.message}</T>
+            </p>
           )}
         </div>
 
@@ -217,8 +230,11 @@ export function FormulirDaftar() {
             htmlFor="phone"
             className="mb-2 block text-sm font-bold text-[#171717]"
           >
-            Nomor Telepon{" "}
-            <span className="ml-1 font-normal text-[#858B96]">(Opsional)</span>
+            <T>{"Nomor Telepon"}</T>
+            <T> </T>
+            <span className="ml-1 font-normal text-[#858B96]">
+              <T>{"(Opsional)"}</T>
+            </span>
           </label>
 
           <div
@@ -242,7 +258,9 @@ export function FormulirDaftar() {
           </div>
 
           {errors.phone && (
-            <p className="mt-1 text-xs text-red-600">{errors.phone.message}</p>
+            <p className="mt-1 text-xs text-red-600">
+              <T>{errors.phone.message}</T>
+            </p>
           )}
         </div>
 
@@ -267,7 +285,7 @@ export function FormulirDaftar() {
               id="password"
               type={passwordTerlihat ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="Minimal 8 karakter"
+              placeholder={t("Minimal 8 karakter")}
               aria-invalid={Boolean(errors.password)}
               {...daftarkanField("password")}
               className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none"
@@ -276,9 +294,11 @@ export function FormulirDaftar() {
             <button
               type="button"
               onClick={() => setPasswordTerlihat((value) => !value)}
-              aria-label={
-                passwordTerlihat ? "Sembunyikan password" : "Tampilkan password"
-              }
+              aria-label={t(
+                passwordTerlihat
+                  ? "Sembunyikan password"
+                  : "Tampilkan password",
+              )}
               className="text-[#858B96]"
             >
               {passwordTerlihat ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -287,7 +307,7 @@ export function FormulirDaftar() {
 
           {errors.password && (
             <p className="mt-1 text-xs text-red-600">
-              {errors.password.message}
+              <T>{errors.password.message}</T>
             </p>
           )}
         </div>
@@ -297,7 +317,7 @@ export function FormulirDaftar() {
             htmlFor="konfirmasiPassword"
             className="mb-2 block text-sm font-bold text-[#171717]"
           >
-            Konfirmasi Password
+            <T>{"Konfirmasi Password"}</T>
           </label>
 
           <div
@@ -313,7 +333,7 @@ export function FormulirDaftar() {
               id="konfirmasiPassword"
               type={passwordTerlihat ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="Ulangi password"
+              placeholder={t("Ulangi password")}
               aria-invalid={Boolean(errors.konfirmasiPassword)}
               {...daftarkanField("konfirmasiPassword")}
               className="h-11 w-full bg-transparent text-sm outline-none"
@@ -322,7 +342,7 @@ export function FormulirDaftar() {
 
           {errors.konfirmasiPassword && (
             <p className="mt-1 text-xs text-red-600">
-              {errors.konfirmasiPassword.message}
+              <T>{errors.konfirmasiPassword.message}</T>
             </p>
           )}
         </div>
@@ -337,7 +357,7 @@ export function FormulirDaftar() {
             "Sedang membuat akun..."
           ) : (
             <>
-              Buat Akun ZUGOCAM
+              <T>{"Buat Akun ZUGOCAM"}</T>
               <ArrowRight size={19} />
             </>
           )}
@@ -347,7 +367,8 @@ export function FormulirDaftar() {
       <div className="my-7 border-t border-[#E5E7EB]" />
 
       <p className="text-center text-sm text-[#737987]">
-        Sudah memiliki akun?{" "}
+        <T>{"Sudah memiliki akun?"}</T>
+        <T> </T>
         <Link
           href={
             nextParam
@@ -356,13 +377,16 @@ export function FormulirDaftar() {
           }
           className="font-bold text-[#171717] underline decoration-[#FFD400] decoration-2 underline-offset-4 hover:text-[#A48600]"
         >
-          Masuk Sekarang
+          <T>{"Masuk Sekarang"}</T>
         </Link>
       </p>
 
       <p className="mt-6 text-center text-xs leading-6 text-[#858B96]">
-        Dengan mendaftar, kamu menyetujui ketentuan penggunaan dan kebijakan
-        privasi ZUGOCAM.
+        <T>
+          {
+            "Dengan mendaftar, kamu menyetujui ketentuan penggunaan dan kebijakan privasi ZUGOCAM."
+          }
+        </T>
       </p>
     </div>
   );

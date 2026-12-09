@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Link from "next/link";
 import {
@@ -99,6 +101,8 @@ export function TahapPengiriman({
   voucher,
   onLanjutKonfirmasi,
 }: TahapPengirimanProps) {
+  const { t } = useBahasa();
+
   const kurirAktif: KurirPengiriman =
     DAFTAR_KURIR_ZUGOCAM.find((item) => item.id === kurirId) ??
     DAFTAR_KURIR_ZUGOCAM[0]!;
@@ -116,7 +120,7 @@ export function TahapPengiriman({
               1
             </span>
             <h2 className="text-xs font-black uppercase tracking-wider text-[#171717]">
-              Informasi Pelanggan
+              <T>{"Informasi Pelanggan"}</T>
             </h2>
           </div>
 
@@ -126,7 +130,8 @@ export function TahapPengiriman({
                 htmlFor="checkout-nama"
                 className="mb-1 block text-[11px] font-bold text-[#525252]"
               >
-                Nama Lengkap <span className="text-red-500">*</span>
+                <T>{"Nama Lengkap "}</T>
+                <span className="text-red-500">*</span>
               </label>
               <input
                 id="checkout-nama"
@@ -135,7 +140,7 @@ export function TahapPengiriman({
                 onChange={(event) =>
                   onUbahPelanggan({ ...pelanggan, name: event.target.value })
                 }
-                placeholder="Nama lengkap Anda"
+                placeholder={t("Nama lengkap Anda")}
                 className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs font-medium text-[#171717] focus:border-[#171717] focus:outline-none"
               />
             </div>
@@ -154,7 +159,7 @@ export function TahapPengiriman({
                 onChange={(event) =>
                   onUbahPelanggan({ ...pelanggan, email: event.target.value })
                 }
-                placeholder="nama@email.com"
+                placeholder={t("nama@email.com")}
                 className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs font-medium text-[#171717] focus:border-[#171717] focus:outline-none"
               />
             </div>
@@ -164,7 +169,8 @@ export function TahapPengiriman({
                 htmlFor="checkout-telepon"
                 className="mb-1 block text-[11px] font-bold text-[#525252]"
               >
-                Nomor Telepon <span className="text-red-500">*</span>
+                <T>{"Nomor Telepon "}</T>
+                <span className="text-red-500">*</span>
               </label>
               <input
                 id="checkout-telepon"
@@ -188,7 +194,7 @@ export function TahapPengiriman({
                 2
               </span>
               <h2 className="text-xs font-black uppercase tracking-wider text-[#171717]">
-                Alamat Pengiriman
+                <T>{"Alamat Pengiriman"}</T>
               </h2>
             </div>
 
@@ -205,12 +211,16 @@ export function TahapPengiriman({
                 {modeAlamat === "tersimpan" ? (
                   <>
                     <Plus className="size-3.5" />
-                    <span>Tambah Alamat Baru</span>
+                    <span>
+                      <T>{"Tambah Alamat Baru"}</T>
+                    </span>
                   </>
                 ) : (
                   <>
                     <MapPin className="size-3.5" />
-                    <span>Gunakan Alamat Tersimpan</span>
+                    <span>
+                      <T>{"Gunakan Alamat Tersimpan"}</T>
+                    </span>
                   </>
                 )}
               </button>
@@ -236,7 +246,7 @@ export function TahapPengiriman({
                       <div className="flex items-center gap-2">
                         {item.isDefault && (
                           <span className="bg-[#FFD400] px-2 py-0.5 text-[10px] font-black uppercase text-[#171717]">
-                            Utama
+                            <T>{"Utama"}</T>
                           </span>
                         )}
                         <span className="text-xs font-black text-[#171717]">
@@ -248,12 +258,13 @@ export function TahapPengiriman({
                         </span>
                       </div>
                       <span className="text-[10px] font-bold uppercase text-[#737373]">
-                        {item.label}
+                        <T>{item.label}</T>
                       </span>
                     </div>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#525252]">
                       {item.addressLine}
-                      {item.district ? `, Kec. ${item.district}` : ""},{" "}
+                      <T>{item.district ? `, Kec. ${item.district}` : ""}</T>,
+                      <T> </T>
                       {item.city}, {item.province} {item.postalCode}
                     </p>
                   </button>
@@ -273,8 +284,11 @@ export function TahapPengiriman({
                   className="size-4 cursor-pointer accent-[#171717]"
                 />
                 <span>
-                  Gunakan informasi pelanggan saat ini (autofill Nama &amp;
-                  Nomor HP Penerima)
+                  <T>
+                    {
+                      "Gunakan informasi pelanggan saat ini (autofill Nama & Nomor HP Penerima)"
+                    }
+                  </T>
                 </span>
               </label>
 
@@ -284,7 +298,8 @@ export function TahapPengiriman({
                     htmlFor="alamat-penerima"
                     className="mb-1 block text-[11px] font-bold text-[#525252]"
                   >
-                    Nama Penerima <span className="text-red-500">*</span>
+                    <T>{"Nama Penerima "}</T>
+                    <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="alamat-penerima"
@@ -299,7 +314,7 @@ export function TahapPengiriman({
                         recipientName: event.target.value,
                       });
                     }}
-                    placeholder="Nama penerima paket"
+                    placeholder={t("Nama penerima paket")}
                     className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
                   />
                 </div>
@@ -309,7 +324,8 @@ export function TahapPengiriman({
                     htmlFor="alamat-hp"
                     className="mb-1 block text-[11px] font-bold text-[#525252]"
                   >
-                    Nomor HP Penerima <span className="text-red-500">*</span>
+                    <T>{"Nomor HP Penerima "}</T>
+                    <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="alamat-hp"
@@ -321,7 +337,7 @@ export function TahapPengiriman({
                       }
                       onUbahAlamat({ ...alamat, phone: event.target.value });
                     }}
-                    placeholder="0812xxxxxxxx (min. 8 digit)"
+                    placeholder={t("0812xxxxxxxx (min. 8 digit)")}
                     className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
                   />
                 </div>
@@ -333,7 +349,8 @@ export function TahapPengiriman({
                     htmlFor="alamat-provinsi"
                     className="mb-1 block text-[11px] font-bold text-[#525252]"
                   >
-                    Provinsi <span className="text-red-500">*</span>
+                    <T>{"Provinsi "}</T>
+                    <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="alamat-provinsi"
@@ -342,7 +359,7 @@ export function TahapPengiriman({
                     onChange={(event) =>
                       onUbahAlamat({ ...alamat, province: event.target.value })
                     }
-                    placeholder="Contoh: Jawa Barat"
+                    placeholder={t("Contoh: Jawa Barat")}
                     className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
                   />
                 </div>
@@ -352,7 +369,8 @@ export function TahapPengiriman({
                     htmlFor="alamat-kota"
                     className="mb-1 block text-[11px] font-bold text-[#525252]"
                   >
-                    Kota / Kabupaten <span className="text-red-500">*</span>
+                    <T>{"Kota / Kabupaten "}</T>
+                    <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="alamat-kota"
@@ -361,7 +379,7 @@ export function TahapPengiriman({
                     onChange={(event) =>
                       onUbahAlamat({ ...alamat, city: event.target.value })
                     }
-                    placeholder="Contoh: Kota Depok"
+                    placeholder={t("Contoh: Kota Depok")}
                     className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
                   />
                 </div>
@@ -373,7 +391,8 @@ export function TahapPengiriman({
                     htmlFor="alamat-kecamatan"
                     className="mb-1 block text-[11px] font-bold text-[#525252]"
                   >
-                    Kecamatan <span className="text-red-500">*</span>
+                    <T>{"Kecamatan "}</T>
+                    <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="alamat-kecamatan"
@@ -382,7 +401,7 @@ export function TahapPengiriman({
                     onChange={(event) =>
                       onUbahAlamat({ ...alamat, district: event.target.value })
                     }
-                    placeholder="Contoh: Cimanggis"
+                    placeholder={t("Contoh: Cimanggis")}
                     className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
                   />
                 </div>
@@ -392,7 +411,8 @@ export function TahapPengiriman({
                     htmlFor="alamat-kodepos"
                     className="mb-1 block text-[11px] font-bold text-[#525252]"
                   >
-                    Kode Pos <span className="text-red-500">*</span>
+                    <T>{"Kode Pos "}</T>
+                    <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="alamat-kodepos"
@@ -404,7 +424,7 @@ export function TahapPengiriman({
                         postalCode: event.target.value,
                       })
                     }
-                    placeholder="Contoh: 16452"
+                    placeholder={t("Contoh: 16452")}
                     className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
                   />
                 </div>
@@ -415,7 +435,8 @@ export function TahapPengiriman({
                   htmlFor="alamat-jalan"
                   className="mb-1 block text-[11px] font-bold text-[#525252]"
                 >
-                  Alamat Lengkap <span className="text-red-500">*</span>
+                  <T>{"Alamat Lengkap "}</T>
+                  <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   id="alamat-jalan"
@@ -427,7 +448,7 @@ export function TahapPengiriman({
                       streetAddress: event.target.value,
                     })
                   }
-                  placeholder="Nama jalan, nomor rumah, RT/RW, patokan..."
+                  placeholder={t("Nama jalan, nomor rumah, RT/RW, patokan...")}
                   className="w-full rounded-none border border-[#D4D4D4] px-3 py-2 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
                 />
               </div>
@@ -441,7 +462,9 @@ export function TahapPengiriman({
                   }
                   className="size-3.5 accent-[#171717]"
                 />
-                <span>Simpan alamat ini ke daftar alamat akun saya</span>
+                <span>
+                  <T>{"Simpan alamat ini ke daftar alamat akun saya"}</T>
+                </span>
               </label>
             </div>
           )}
@@ -452,14 +475,14 @@ export function TahapPengiriman({
               htmlFor="checkout-catatan"
               className="mb-1 block text-[11px] font-bold text-[#525252]"
             >
-              Catatan Pesanan (Opsional)
+              <T>{"Catatan Pesanan (Opsional)"}</T>
             </label>
             <input
               id="checkout-catatan"
               type="text"
               value={catatan}
               onChange={(event) => onUbahCatatan(event.target.value)}
-              placeholder="Contoh: Packing kayu / titip di pos satpam"
+              placeholder={t("Contoh: Packing kayu / titip di pos satpam")}
               className="h-9 w-full rounded-none border border-[#D4D4D4] px-3 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
             />
           </div>
@@ -472,7 +495,7 @@ export function TahapPengiriman({
               3
             </span>
             <h2 className="text-xs font-black uppercase tracking-wider text-[#171717]">
-              Metode Pengiriman
+              <T>{"Metode Pengiriman"}</T>
             </h2>
           </div>
 
@@ -497,14 +520,16 @@ export function TahapPengiriman({
                       className="size-4 accent-[#171717]"
                     />
                     <span className="flex h-8 w-14 shrink-0 items-center justify-center border border-[#E5E7EB] bg-[#F9FAFB] text-[11px] font-black text-[#171717]">
-                      {kurir.kodeSingkat}
+                      <T>{kurir.kodeSingkat}</T>
                     </span>
                     <div>
                       <p className="text-xs font-black text-[#171717]">
-                        {kurir.nama}
+                        <T>{kurir.nama}</T>
                       </p>
                       <p className="text-[11px] text-[#737373]">
-                        {kurir.estimasi}
+                        <T>
+                          <T>{kurir.estimasi}</T>
+                        </T>
                       </p>
                     </div>
                   </div>
@@ -512,9 +537,11 @@ export function TahapPengiriman({
                   <span className="flex items-center gap-1 text-xs font-black text-emerald-700">
                     <Truck className="size-3.5" />
                     <span>
-                      {kurir.ongkir === 0
-                        ? "Rp0 (Gratis)"
-                        : formatRupiah(kurir.ongkir)}
+                      <T>
+                        {kurir.ongkir === 0
+                          ? "Rp0 (Gratis)"
+                          : formatRupiah(kurir.ongkir)}
+                      </T>
                     </span>
                   </span>
                 </label>
@@ -533,7 +560,7 @@ export function TahapPengiriman({
               4
             </span>
             <h2 className="text-xs font-black uppercase tracking-wider text-[#171717]">
-              Metode Pembayaran
+              <T>{"Metode Pembayaran"}</T>
             </h2>
           </div>
 
@@ -560,7 +587,11 @@ export function TahapPengiriman({
                     Virtual Account / Transfer Bank
                   </p>
                   <p className="mt-0.5 text-[11px] text-[#737373]">
-                    Transfer melalui Virtual Account (BCA, Mandiri, BNI, BRI)
+                    <T>
+                      {
+                        "Transfer melalui Virtual Account (BCA, Mandiri, BNI, BRI)"
+                      }
+                    </T>
                   </p>
                 </div>
               </label>
@@ -568,7 +599,7 @@ export function TahapPengiriman({
               {metodePembayaran === "TRANSFER_MANUAL" && (
                 <div className="border-t border-[#E5E7EB] px-3.5 py-2.5">
                   <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#525252]">
-                    Pilih Bank Virtual Account:
+                    <T>{"Pilih Bank Virtual Account:"}</T>
                   </p>
                   <div className="grid grid-cols-4 gap-1.5">
                     {DAFTAR_BANK_VA.map((bank) => (
@@ -582,7 +613,7 @@ export function TahapPengiriman({
                             : "border-[#D4D4D4] bg-white text-[#525252] hover:border-[#171717]"
                         }`}
                       >
-                        {bank}
+                        <T>{bank}</T>
                       </button>
                     ))}
                   </div>
@@ -611,8 +642,11 @@ export function TahapPengiriman({
                   QRIS &amp; E-Wallet
                 </p>
                 <p className="mt-0.5 text-[11px] text-[#737373]">
-                  Scan QRIS resmi via OVO, DANA, GoPay, ShopeePay, atau
-                  m-Banking
+                  <T>
+                    {
+                      "Scan QRIS resmi via OVO, DANA, GoPay, ShopeePay, atau m-Banking"
+                    }
+                  </T>
                 </p>
               </div>
             </label>
@@ -635,10 +669,10 @@ export function TahapPengiriman({
               <Banknote className="mt-0.5 size-4 shrink-0 text-[#171717]" />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-black text-[#171717]">
-                  Bayar di Tempat (COD)
+                  <T>{"Bayar di Tempat (COD)"}</T>
                 </p>
                 <p className="mt-0.5 text-[11px] text-[#737373]">
-                  Bayar tunai langsung saat paket tiba di alamat Anda
+                  <T>{"Bayar tunai langsung saat paket tiba di alamat Anda"}</T>
                 </p>
               </div>
             </label>
@@ -648,12 +682,15 @@ export function TahapPengiriman({
         {/* Ringkasan Pesanan */}
         <section className="rounded-none border border-[#E5E7EB] bg-white p-5">
           <h2 className="border-b border-[#E5E7EB] pb-3 text-xs font-black uppercase tracking-wider text-[#171717]">
-            Ringkasan Pesanan
+            <T>{"Ringkasan Pesanan"}</T>
           </h2>
 
           <div className="space-y-2.5 py-3 text-xs">
             <div className="flex items-center justify-between text-[#525252]">
-              <span>Subtotal Produk ({totalQty} item)</span>
+              <span>
+                <T>{"Subtotal Produk ("}</T>
+                {totalQty} item)
+              </span>
               <span className="font-bold text-[#171717]">
                 {formatRupiah(subtotal)}
               </span>
@@ -661,31 +698,41 @@ export function TahapPengiriman({
 
             {voucher && (
               <div className="flex items-center justify-between text-[#525252]">
-                <span>Kode Voucher ({voucher.code})</span>
+                <span>
+                  <T>{"Kode Voucher ("}</T>
+                  {voucher.code})
+                </span>
                 <span className="font-semibold text-[#9A7D00]">
-                  Tercatat di pesanan
+                  <T>{"Tercatat di pesanan"}</T>
                 </span>
               </div>
             )}
 
             <div className="flex items-center justify-between text-[#525252]">
-              <span>Ongkos Kirim ({kurirAktif.nama})</span>
+              <span>
+                <T>{"Ongkos Kirim ("}</T>
+                <T>{kurirAktif.nama}</T>)
+              </span>
               <span className="font-bold text-emerald-700">
-                {kurirAktif.ongkir === 0
-                  ? "Rp0 (Gratis)"
-                  : formatRupiah(kurirAktif.ongkir)}
+                <T>
+                  {kurirAktif.ongkir === 0
+                    ? "Rp0 (Gratis)"
+                    : formatRupiah(kurirAktif.ongkir)}
+                </T>
               </span>
             </div>
 
             <div className="flex items-center justify-between text-[#525252]">
-              <span>Biaya Tambahan</span>
+              <span>
+                <T>{"Biaya Tambahan"}</T>
+              </span>
               <span className="font-bold text-[#171717]">Rp0</span>
             </div>
           </div>
 
           <div className="flex items-center justify-between bg-[#FFD400] px-3.5 py-2.5">
             <span className="text-xs font-black uppercase tracking-wide text-[#171717]">
-              Total Pembayaran
+              <T>{"Total Pembayaran"}</T>
             </span>
             <span className="text-base font-black text-[#171717]">
               {formatRupiah(totalTagihan)}
@@ -697,7 +744,9 @@ export function TahapPengiriman({
             onClick={onLanjutKonfirmasi}
             className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wider text-[#171717] transition hover:bg-[#E5BE00]"
           >
-            <span>Lanjut ke Review Pesanan</span>
+            <span>
+              <T>{"Lanjut ke Review Pesanan"}</T>
+            </span>
             <ArrowRight className="size-4" />
           </button>
 
@@ -706,7 +755,9 @@ export function TahapPengiriman({
             className="mt-2.5 flex h-10 w-full items-center justify-center gap-2 rounded-none border border-[#D4D4D4] bg-white px-4 text-xs font-bold uppercase tracking-wide text-[#525252] transition hover:border-[#171717] hover:text-[#171717]"
           >
             <ArrowLeft className="size-3.5" />
-            <span>Kembali ke Keranjang</span>
+            <span>
+              <T>{"Kembali ke Keranjang"}</T>
+            </span>
           </Link>
         </section>
       </aside>

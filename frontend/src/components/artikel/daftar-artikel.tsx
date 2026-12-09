@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useEffect, useState } from "react";
 
@@ -63,6 +65,8 @@ function buildPageRange(
  * pengurutan, state kosong yang bersih, serta paginasi 10 artikel per halaman.
  */
 export function DaftarArtikel() {
+  const { t } = useBahasa();
+
   const [kataKunciInput, setKataKunciInput] = useState("");
   const [kataKunci, setKataKunci] = useState("");
   const [kategori, setKategori] = useState<string | null>(null);
@@ -149,8 +153,8 @@ export function DaftarArtikel() {
               value={kataKunciInput}
               onChange={(event) => setKataKunciInput(event.target.value)}
               maxLength={100}
-              placeholder="Cari artikel atau topik..."
-              aria-label="Cari artikel atau topik"
+              placeholder={t("Cari artikel atau topik...")}
+              aria-label={t("Cari artikel atau topik")}
               className="w-full rounded-xl border border-gray-200 bg-[#F4F5F7] py-2 pl-10 pr-8 text-xs text-[#171717] placeholder:text-gray-400 transition-colors focus:border-[#FFD400] focus:bg-white focus:outline-none"
             />
             {kataKunciInput && (
@@ -161,7 +165,7 @@ export function DaftarArtikel() {
                   setKataKunci("");
                   setPage(1);
                 }}
-                aria-label="Bersihkan pencarian"
+                aria-label={t("Bersihkan pencarian")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#171717]"
               >
                 <X className="size-3.5" />
@@ -170,15 +174,19 @@ export function DaftarArtikel() {
           </div>
 
           <select
-            aria-label="Urutkan artikel"
+            aria-label={t("Urutkan artikel")}
             value={urutan}
             onChange={(event) =>
               ubahUrutan(event.target.value as "terbaru" | "terlama")
             }
             className="shrink-0 rounded-xl border border-gray-200 bg-[#F4F5F7] px-3 py-2 text-xs font-bold text-[#171717] transition-colors focus:border-[#FFD400] focus:bg-white focus:outline-none"
           >
-            <option value="terbaru">Terbaru</option>
-            <option value="terlama">Terlama</option>
+            <option value="terbaru">
+              <T>{"Terbaru"}</T>
+            </option>
+            <option value="terlama">
+              <T>{"Terlama"}</T>
+            </option>
           </select>
         </div>
       </div>
@@ -186,7 +194,8 @@ export function DaftarArtikel() {
       {kataKunci && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200/80 bg-white px-4 py-2.5 text-xs">
           <p className="text-gray-600">
-            Menampilkan hasil untuk{" "}
+            <T>{"Menampilkan hasil untuk"}</T>
+            <T> </T>
             <strong className="text-[#171717]">{kataKunci}</strong>
           </p>
           <button
@@ -198,7 +207,7 @@ export function DaftarArtikel() {
             }}
             className="font-bold text-[#C99700] hover:underline"
           >
-            Hapus pencarian
+            <T>{"Hapus pencarian"}</T>
           </button>
         </div>
       )}
@@ -217,7 +226,9 @@ export function DaftarArtikel() {
       {!isLoading && (
         <>
           {isFetching && artikel.length > 0 && (
-            <p className="text-xs text-gray-400">Memperbarui artikel...</p>
+            <p className="text-xs text-gray-400">
+              <T>{"Memperbarui artikel..."}</T>
+            </p>
           )}
 
           {artikel.length > 0 ? (
@@ -233,15 +244,19 @@ export function DaftarArtikel() {
               </div>
 
               <h2 className="mt-5 text-base font-black text-[#171717]">
-                {hasFilter
-                  ? "Artikel tidak ditemukan"
-                  : "Belum ada artikel saat ini"}
+                <T>
+                  {hasFilter
+                    ? "Artikel tidak ditemukan"
+                    : "Belum ada artikel saat ini"}
+                </T>
               </h2>
 
               <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-gray-500">
-                {hasFilter
-                  ? "Belum ada artikel yang cocok dengan kata kunci atau kategori yang kamu pilih."
-                  : "Konten artikel dan panduan foto ZUGOCAM masih dikosongkan dan akan segera tersedia."}
+                <T>
+                  {hasFilter
+                    ? "Belum ada artikel yang cocok dengan kata kunci atau kategori yang kamu pilih."
+                    : "Konten artikel dan panduan foto ZUGOCAM masih dikosongkan dan akan segera tersedia."}
+                </T>
               </p>
 
               <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -251,7 +266,7 @@ export function DaftarArtikel() {
                     onClick={resetSemuaFilter}
                     className="rounded-full bg-[#FFD400] px-5 py-2.5 text-xs font-extrabold text-[#171717] transition-colors hover:bg-[#E9BD00]"
                   >
-                    Tampilkan semua artikel
+                    <T>{"Tampilkan semua artikel"}</T>
                   </button>
                 )}
 
@@ -264,7 +279,7 @@ export function DaftarArtikel() {
                     className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-xs font-bold text-[#171717] transition-colors hover:border-[#FFD400]"
                   >
                     <RefreshCw className="size-3.5" />
-                    Muat ulang
+                    <T>{"Muat ulang"}</T>
                   </button>
                 )}
               </div>
@@ -276,20 +291,26 @@ export function DaftarArtikel() {
       {/* Paginasi 10 artikel per halaman */}
       <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-200/80 pt-4 sm:flex-row">
         <p className="text-xs text-gray-500">
-          Halaman <strong className="text-[#171717]">{currentPage}</strong> dari{" "}
-          <strong className="text-[#171717]">{totalPages}</strong> · Maks.{" "}
-          {ARTIKEL_PER_HALAMAN} artikel/halaman
+          <T>{"Halaman "}</T>
+          <strong className="text-[#171717]">{currentPage}</strong>
+          <T>{" dari"}</T>
+          <T> </T>
+          <strong className="text-[#171717]">{totalPages}</strong>
+          <T>{" · Maks."}</T>
+          <T> </T>
+          <T>{ARTIKEL_PER_HALAMAN}</T>
+          <T>{" artikel/halaman"}</T>
         </p>
 
         <nav
-          aria-label="Paginasi artikel"
+          aria-label={t("Paginasi artikel")}
           className="flex items-center gap-1.5"
         >
           <button
             type="button"
             onClick={() => setPage((nilai) => Math.max(1, nilai - 1))}
             disabled={currentPage <= 1 || isFetching}
-            aria-label="Halaman sebelumnya"
+            aria-label={t("Halaman sebelumnya")}
             className={`flex size-8 items-center justify-center rounded-xl border transition-colors ${
               currentPage <= 1 || isFetching
                 ? "cursor-not-allowed border-gray-200 bg-gray-50 text-gray-300"
@@ -313,7 +334,7 @@ export function DaftarArtikel() {
                 type="button"
                 disabled={isFetching}
                 onClick={() => setPage(item)}
-                aria-label={`Halaman ${item}`}
+                aria-label={t(`Halaman ${item}`)}
                 aria-current={item === currentPage ? "page" : undefined}
                 className={`h-8 min-w-8 rounded-xl border px-2.5 text-xs transition-all ${
                   item === currentPage
@@ -330,7 +351,7 @@ export function DaftarArtikel() {
             type="button"
             onClick={() => setPage((nilai) => Math.min(totalPages, nilai + 1))}
             disabled={currentPage >= totalPages || isFetching}
-            aria-label="Halaman berikutnya"
+            aria-label={t("Halaman berikutnya")}
             className={`flex size-8 items-center justify-center rounded-xl border transition-colors ${
               currentPage >= totalPages || isFetching
                 ? "cursor-not-allowed border-gray-200 bg-gray-50 text-gray-300"

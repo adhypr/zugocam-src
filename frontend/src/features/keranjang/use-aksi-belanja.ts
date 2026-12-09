@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/i18n/language.store";
 
 import { useEffect } from "react";
 
@@ -24,7 +25,7 @@ export function terapkanPendingCartItem(): boolean {
   void useKeranjangStore.persist.rehydrate();
   useKeranjangStore.getState().tambahItem(pending.produk, pending.quantity);
 
-  toast.success(`${pending.produk.name} ditambahkan ke keranjang.`);
+  toast.success(t(`${pending.produk.name} ditambahkan ke keranjang.`));
   return true;
 }
 
@@ -73,9 +74,9 @@ export function useAksiBelanja() {
     const ditambahkan = toggleWishlistStore(produk, categoryName);
 
     if (ditambahkan) {
-      toast.success(`${produk.name} disimpan ke wishlist.`);
+      toast.success(t(`${produk.name} disimpan ke wishlist.`));
     } else {
-      toast(`${produk.name} dihapus dari wishlist.`);
+      toast(t(`${produk.name} dihapus dari wishlist.`));
     }
 
     return ditambahkan;
@@ -83,12 +84,12 @@ export function useAksiBelanja() {
 
   function tambahKeKeranjang(produk: ProdukKeranjang, quantity = 1): boolean {
     if (produk.stock < 1) {
-      toast.error("Stok produk sedang habis.");
+      toast.error(t("Stok produk sedang habis."));
       return false;
     }
 
     if (isAuthLoading) {
-      toast.info("Sedang memeriksa sesi akun, silakan coba sesaat lagi.");
+      toast.info(t("Sedang memeriksa sesi akun, silakan coba sesaat lagi."));
       return false;
     }
 
@@ -98,7 +99,7 @@ export function useAksiBelanja() {
     }
 
     useKeranjangStore.getState().tambahItem(produk, quantity);
-    toast.success(`${produk.name} ditambahkan ke keranjang.`);
+    toast.success(t(`${produk.name} ditambahkan ke keranjang.`));
     return true;
   }
 

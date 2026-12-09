@@ -1,19 +1,13 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import { useState } from "react";
 
 import Link from "next/link";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  ClipboardList,
-  RefreshCw,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, ClipboardList, RefreshCw } from "lucide-react";
 
-import {
-  useDaftarPesanan,
-} from "@/features/pesanan/pesanan.hooks";
+import { useDaftarPesanan } from "@/features/pesanan/pesanan.hooks";
 
 import { KartuPesanan } from "./kartu-pesanan";
 
@@ -21,13 +15,10 @@ import { KartuPesanan } from "./kartu-pesanan";
 export function DaftarPesanan() {
   const [page, setPage] = useState(1);
 
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-    isFetching,
-  } = useDaftarPesanan(page, 10);
+  const { data, isLoading, isError, refetch, isFetching } = useDaftarPesanan(
+    page,
+    10,
+  );
 
   if (isLoading) {
     return (
@@ -46,7 +37,7 @@ export function DaftarPesanan() {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
         <p className="text-sm font-semibold text-red-700">
-          Riwayat pesanan belum dapat dimuat.
+          <T>{"Riwayat pesanan belum dapat dimuat."}</T>
         </p>
 
         <button
@@ -57,7 +48,7 @@ export function DaftarPesanan() {
           className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-red-700"
         >
           <RefreshCw className="size-4" />
-          Coba lagi
+          <T>{"Coba lagi"}</T>
         </button>
       </div>
     );
@@ -74,18 +65,18 @@ export function DaftarPesanan() {
         </div>
 
         <h2 className="mt-5 text-lg font-extrabold text-neutral-950">
-          Belum ada pesanan
+          <T>{"Belum ada pesanan"}</T>
         </h2>
 
         <p className="mt-2 text-sm text-neutral-500">
-          Pesanan yang berhasil dibuat akan muncul di sini.
+          <T>{"Pesanan yang berhasil dibuat akan muncul di sini."}</T>
         </p>
 
         <Link
           href="/produk"
           className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-yellow-400 px-5 text-sm font-bold text-neutral-950 transition hover:bg-yellow-300"
         >
-          Mulai belanja
+          <T>{"Mulai belanja"}</T>
           <ArrowRight className="size-4" />
         </Link>
       </div>
@@ -96,15 +87,12 @@ export function DaftarPesanan() {
     <div className="space-y-4">
       {isFetching && (
         <p className="text-xs text-neutral-400">
-          Memperbarui riwayat pesanan...
+          <T>{"Memperbarui riwayat pesanan..."}</T>
         </p>
       )}
 
       {daftar.map((order) => (
-        <KartuPesanan
-          key={order.id}
-          order={order}
-        />
+        <KartuPesanan key={order.id} order={order} />
       ))}
 
       {meta && meta.totalPages > 1 && (
@@ -113,14 +101,12 @@ export function DaftarPesanan() {
             type="button"
             disabled={page <= 1 || isFetching}
             onClick={() => {
-              setPage((current) =>
-                Math.max(1, current - 1),
-              );
+              setPage((current) => Math.max(1, current - 1));
             }}
             className="flex h-10 items-center gap-2 rounded-xl border border-neutral-200 px-4 text-xs font-bold text-neutral-700 hover:bg-neutral-100 disabled:opacity-40"
           >
             <ArrowLeft className="size-4" />
-            Sebelumnya
+            <T>{"Sebelumnya"}</T>
           </button>
 
           <span className="text-xs font-semibold text-neutral-500">
@@ -129,18 +115,13 @@ export function DaftarPesanan() {
 
           <button
             type="button"
-            disabled={
-              page >= meta.totalPages ||
-              isFetching
-            }
+            disabled={page >= meta.totalPages || isFetching}
             onClick={() => {
-              setPage((current) =>
-                Math.min(meta.totalPages, current + 1),
-              );
+              setPage((current) => Math.min(meta.totalPages, current + 1));
             }}
             className="flex h-10 items-center gap-2 rounded-xl border border-neutral-200 px-4 text-xs font-bold text-neutral-700 hover:bg-neutral-100 disabled:opacity-40"
           >
-            Berikutnya
+            <T>{"Berikutnya"}</T>
             <ArrowRight className="size-4" />
           </button>
         </div>

@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -30,32 +32,41 @@ export default function HalamanKontak() {
               className="inline-flex items-center gap-1 transition-colors hover:text-[#FFD400]"
             >
               <Home size={13} />
-              <span>Beranda</span>
+              <span>
+                <T>{"Beranda"}</T>
+              </span>
             </Link>
             <ChevronRight size={13} />
             <Link
               href="/pusat-bantuan"
               className="transition-colors hover:text-[#FFD400]"
             >
-              Pusat Bantuan
+              <T>{"Pusat Bantuan"}</T>
             </Link>
             <ChevronRight size={13} />
-            <span className="text-gray-200">Kontak</span>
+            <span className="text-gray-200">
+              <T>{"Kontak"}</T>
+            </span>
           </nav>
 
           <p className="mb-2 text-[11px] font-black uppercase tracking-widest text-[#FFD400]">
-            HUBUNGI KAMI
+            <T>{"HUBUNGI KAMI"}</T>
           </p>
 
           <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl md:text-[42px]">
-            Ada pertanyaan?{" "}
-            <span className="text-[#FFD400]">Kami siap bantu.</span>
+            <T>{"Ada pertanyaan?"}</T>
+            <T> </T>
+            <span className="text-[#FFD400]">
+              <T>{"Kami siap bantu."}</T>
+            </span>
           </h1>
 
           <p className="mt-3.5 max-w-2xl text-xs leading-relaxed text-gray-300 sm:text-sm">
-            Mau tanya stok kamera, ketersediaan lensa, atau status pesanan?
-            Hubungi kami lewat WhatsApp untuk respon tercepat, atau kirim pesan
-            lewat form di bawah.
+            <T>
+              {
+                "Mau tanya stok kamera, ketersediaan lensa, atau status pesanan? Hubungi kami lewat WhatsApp untuk respon tercepat, atau kirim pesan lewat form di bawah."
+              }
+            </T>
           </p>
         </div>
       </section>
@@ -63,7 +74,7 @@ export default function HalamanKontak() {
       <Suspense
         fallback={
           <div className="container-zugocam py-12 text-xs text-[#737987]">
-            Memuat informasi kontak...
+            <T>{"Memuat informasi kontak..."}</T>
           </div>
         }
       >

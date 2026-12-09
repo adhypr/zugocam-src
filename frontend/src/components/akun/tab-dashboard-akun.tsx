@@ -1,4 +1,8 @@
 "use client";
+import { getIntlLocale } from "@/i18n/language.store";
+
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -42,7 +46,7 @@ interface TabDashboardAkunProps {
 function formatTanggalPendek(iso: string): string {
   const tgl = new Date(iso);
   if (Number.isNaN(tgl.getTime())) return "-";
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getIntlLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -106,6 +110,8 @@ export function TabDashboardAkun({
   jumlahFavorit,
   aktivitas,
 }: TabDashboardAkunProps) {
+  const { t } = useBahasa();
+
   const statusSelesaiSet = new Set(["COMPLETED", "DELIVERED"]);
   const statusBatalSet = new Set(["CANCELLED", "EXPIRED", "REFUNDED"]);
 
@@ -126,12 +132,15 @@ export function TabDashboardAkun({
         <div className="flex items-center gap-2.5">
           <span className="h-7 w-1.5 bg-[#FFD400]" />
           <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
-            Dashboard Akun
+            <T>{"Dashboard Akun"}</T>
           </h1>
         </div>
         <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-          Selamat datang kembali di ZUGOCAM. Kelola pesanan, koleksi favorit,
-          dan informasi akun Anda.
+          <T>
+            {
+              "Selamat datang kembali di ZUGOCAM. Kelola pesanan, koleksi favorit, dan informasi akun Anda."
+            }
+          </T>
         </p>
       </div>
 
@@ -159,14 +168,19 @@ export function TabDashboardAkun({
 
           <div className="max-w-xl sm:pl-4">
             <h2 className="flex flex-wrap items-center gap-2 text-xl font-black text-[#171717] sm:text-2xl">
-              <span>Halo,</span>
+              <span>
+                <T>{"Halo,"}</T>
+              </span>
               <span className="bg-[#FFD400] px-2.5 py-0.5 text-[#171717]">
                 {namaPengguna}!
               </span>
             </h2>
             <p className="mt-2 text-xs leading-relaxed text-[#404040] sm:text-sm">
-              Kelola akun, pantau pesanan, atur alamat, dan nikmati pengalaman
-              belanja kamera &amp; perlengkapan fotografi terbaik di ZUGOCAM.
+              <T>
+                {
+                  "Kelola akun, pantau pesanan, atur alamat, dan nikmati pengalaman belanja kamera & perlengkapan fotografi terbaik di ZUGOCAM."
+                }
+              </T>
             </p>
           </div>
         </div>
@@ -184,7 +198,7 @@ export function TabDashboardAkun({
             </span>
             <div>
               <p className="text-[11px] font-bold text-[#525252]">
-                Total Pesanan
+                <T>{"Total Pesanan"}</T>
               </p>
               <p className="mt-0.5 text-2xl font-black leading-none text-[#171717]">
                 {totalPesanan}
@@ -204,7 +218,7 @@ export function TabDashboardAkun({
             </span>
             <div>
               <p className="text-[11px] font-bold text-[#525252]">
-                Pesanan Aktif
+                <T>{"Pesanan Aktif"}</T>
               </p>
               <p className="mt-0.5 text-2xl font-black leading-none text-[#171717]">
                 {pesananAktif}
@@ -224,7 +238,7 @@ export function TabDashboardAkun({
             </span>
             <div>
               <p className="text-[11px] font-bold text-[#525252]">
-                Pesanan Selesai
+                <T>{"Pesanan Selesai"}</T>
               </p>
               <p className="mt-0.5 text-2xl font-black leading-none text-[#171717]">
                 {pesananSelesai}
@@ -244,7 +258,7 @@ export function TabDashboardAkun({
             </span>
             <div>
               <p className="text-[11px] font-bold text-[#525252]">
-                Total Produk Favorit
+                <T>{"Total Produk Favorit"}</T>
               </p>
               <p className="mt-0.5 text-2xl font-black leading-none text-[#171717]">
                 {jumlahFavorit}
@@ -259,7 +273,9 @@ export function TabDashboardAkun({
       <section className="space-y-3">
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 bg-[#FFD400]" />
-          <h2 className="text-sm font-black text-[#171717]">Aksi Cepat</h2>
+          <h2 className="text-sm font-black text-[#171717]">
+            <T>{"Aksi Cepat"}</T>
+          </h2>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -269,7 +285,7 @@ export function TabDashboardAkun({
           >
             <Package className="size-6 stroke-[1.7] text-[#171717]" />
             <span className="text-xs font-bold text-[#171717]">
-              Lihat Pesanan
+              <T>{"Lihat Pesanan"}</T>
             </span>
           </Link>
 
@@ -279,7 +295,7 @@ export function TabDashboardAkun({
           >
             <MapPin className="size-6 stroke-[1.7] text-[#171717]" />
             <span className="text-xs font-bold text-[#171717]">
-              Kelola Alamat
+              <T>{"Kelola Alamat"}</T>
             </span>
           </Link>
 
@@ -297,7 +313,7 @@ export function TabDashboardAkun({
           >
             <Star className="size-6 stroke-[1.7] text-[#171717]" />
             <span className="text-xs font-bold text-[#171717]">
-              Review Saya
+              <T>{"Review Saya"}</T>
             </span>
           </Link>
 
@@ -307,7 +323,7 @@ export function TabDashboardAkun({
           >
             <Headphones className="size-6 stroke-[1.7] text-[#171717]" />
             <span className="text-xs font-bold text-[#171717]">
-              Bantuan Pelanggan
+              <T>{"Bantuan Pelanggan"}</T>
             </span>
           </Link>
         </div>
@@ -319,7 +335,7 @@ export function TabDashboardAkun({
           <div className="flex items-center gap-2.5">
             <span className="h-5 w-1.5 bg-[#FFD400]" />
             <h2 className="text-sm font-black text-[#171717]">
-              Pesanan Terbaru
+              <T>{"Pesanan Terbaru"}</T>
             </h2>
           </div>
 
@@ -327,7 +343,9 @@ export function TabDashboardAkun({
             href="/akun/pesanan-saya"
             className="inline-flex items-center gap-1 text-xs font-bold text-[#171717] hover:underline"
           >
-            <span>Lihat Semua Pesanan</span>
+            <span>
+              <T>{"Lihat Semua Pesanan"}</T>
+            </span>
             <ArrowRight className="size-3.5" />
           </Link>
         </div>
@@ -336,17 +354,22 @@ export function TabDashboardAkun({
           {pesananTerbaru.length === 0 ? (
             <div className="px-6 py-10 text-center">
               <p className="text-xs font-bold text-[#171717]">
-                Belum ada pesanan yang tercatat
+                <T>{"Belum ada pesanan yang tercatat"}</T>
               </p>
               <p className="mt-1 text-xs text-[#737373]">
-                Riwayat pesanan terbaru Anda akan tampil di tabel ini setelah
-                melakukan checkout.
+                <T>
+                  {
+                    "Riwayat pesanan terbaru Anda akan tampil di tabel ini setelah melakukan checkout."
+                  }
+                </T>
               </p>
               <Link
                 href="/produk"
                 className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717] hover:bg-[#E5BE00]"
               >
-                <span>Mulai Belanja</span>
+                <span>
+                  <T>{"Mulai Belanja"}</T>
+                </span>
                 <ArrowRight className="size-3.5" />
               </Link>
             </div>
@@ -354,15 +377,25 @@ export function TabDashboardAkun({
             <table className="w-full min-w-[720px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[#E5E7EB] bg-[#F4F5F7] text-[11px] font-black text-[#171717]">
-                  <th className="px-3.5 py-2.5">No. Pesanan</th>
-                  <th className="px-3.5 py-2.5">Tanggal</th>
-                  <th className="px-3.5 py-2.5">Produk</th>
+                  <th className="px-3.5 py-2.5">
+                    <T>{"No. Pesanan"}</T>
+                  </th>
+                  <th className="px-3.5 py-2.5">
+                    <T>{"Tanggal"}</T>
+                  </th>
+                  <th className="px-3.5 py-2.5">
+                    <T>{"Produk"}</T>
+                  </th>
                   <th className="px-3.5 py-2.5">Total</th>
                   <th className="px-3.5 py-2.5 text-center">
-                    Status Pembayaran
+                    <T>{"Status Pembayaran"}</T>
                   </th>
-                  <th className="px-3.5 py-2.5 text-center">Status Pesanan</th>
-                  <th className="px-3.5 py-2.5 text-center">Aksi</th>
+                  <th className="px-3.5 py-2.5 text-center">
+                    <T>{"Status Pesanan"}</T>
+                  </th>
+                  <th className="px-3.5 py-2.5 text-center">
+                    <T>{"Aksi"}</T>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5E7EB]">
@@ -376,7 +409,7 @@ export function TabDashboardAkun({
                       <td className="px-3.5 py-3 font-mono text-[11px] font-black text-[#171717]">
                         <Link
                           href={`/pesanan/${encodeURIComponent(order.orderNumber)}`}
-                          title="Lihat Detail & Invoice Pesanan"
+                          title={t("Lihat Detail & Invoice Pesanan")}
                           className="underline decoration-[#FFD400] decoration-2 underline-offset-2 hover:text-[#9A7D00]"
                         >
                           #{order.orderNumber}
@@ -403,13 +436,17 @@ export function TabDashboardAkun({
                           </div>
                           <div className="min-w-0">
                             <p className="line-clamp-1 font-bold text-[#171717]">
-                              {itemPertama?.productName ?? "Produk ZUGOCAM"}
+                              <T>
+                                {itemPertama?.productName ?? "Produk ZUGOCAM"}
+                              </T>
                             </p>
                             <p className="text-[11px] text-[#737373]">
                               × {itemPertama?.quantity ?? 1}
-                              {sisaItem > 0
-                                ? ` (+${sisaItem} produk lain)`
-                                : ""}
+                              <T>
+                                {sisaItem > 0
+                                  ? ` (+${sisaItem} produk lain)`
+                                  : ""}
+                              </T>
                             </p>
                           </div>
                         </div>
@@ -452,7 +489,7 @@ export function TabDashboardAkun({
           <div className="flex items-center gap-2.5">
             <span className="h-5 w-1.5 bg-[#FFD400]" />
             <h2 className="text-sm font-black text-[#171717]">
-              Aktivitas Akun Terbaru
+              <T>{"Aktivitas Akun Terbaru"}</T>
             </h2>
           </div>
 
@@ -460,7 +497,9 @@ export function TabDashboardAkun({
             href="/akun/notifikasi"
             className="inline-flex items-center gap-1 text-xs font-bold text-[#171717] hover:underline"
           >
-            <span>Lihat Semua Aktivitas</span>
+            <span>
+              <T>{"Lihat Semua Aktivitas"}</T>
+            </span>
             <ArrowRight className="size-3.5" />
           </Link>
         </div>
@@ -486,7 +525,7 @@ export function TabDashboardAkun({
                   <Icon className="size-4 shrink-0 text-[#404040]" />
                   <div>
                     <p className="text-xs font-semibold text-[#171717]">
-                      {item.teks}
+                      <T>{item.teks}</T>
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#737373]">
                       {item.waktu}

@@ -1,3 +1,5 @@
+"use client";
+import { t } from "@/i18n/language.store";
 import { toast } from "sonner";
 import { create } from "zustand";
 
@@ -27,7 +29,9 @@ export const usePerbandinganStore = create<PerbandinganState>()((set, get) => ({
     }
 
     if (daftarSaatIni.length >= MAKSIMAL_BANDINGKAN) {
-      toast.info(`Maksimal ${MAKSIMAL_BANDINGKAN} produk untuk dibandingkan.`);
+      toast.info(
+        t(`Maksimal ${MAKSIMAL_BANDINGKAN} produk untuk dibandingkan.`),
+      );
       return;
     }
 

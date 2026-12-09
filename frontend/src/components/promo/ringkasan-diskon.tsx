@@ -1,13 +1,12 @@
 "use client";
+import { getIntlLocale } from "@/i18n/language.store";
+import { useBahasa } from "@/i18n/language.store";
 
-import {
-  CheckCircle2,
-  Tag,
-} from "lucide-react";
+import { T } from "@/i18n/text";
 
-import type {
-  PromoValidationResult,
-} from "../../features/promo/promo.types";
+import { CheckCircle2, Tag } from "lucide-react";
+
+import type { PromoValidationResult } from "../../features/promo/promo.types";
 
 interface RingkasanDiskonProps {
   readonly subtotal: number;
@@ -16,7 +15,7 @@ interface RingkasanDiskonProps {
 }
 
 const formatRupiah = (nilai: number): string => {
-  return new Intl.NumberFormat("id-ID", {
+  return new Intl.NumberFormat(getIntlLocale(), {
     style: "currency",
     currency: "IDR",
     maximumFractionDigits: 0,
@@ -28,6 +27,8 @@ export function RingkasanDiskon({
   promo,
   onRemove,
 }: RingkasanDiskonProps) {
+  useBahasa();
+
   if (!promo) {
     return null;
   }
@@ -41,7 +42,7 @@ export function RingkasanDiskon({
           <CheckCircle2 className="h-5 w-5 text-emerald-600" />
 
           <h3 className="font-semibold text-emerald-900 dark:text-emerald-300">
-            Promo diterapkan
+            <T>{"Promo diterapkan"}</T>
           </h3>
         </div>
 
@@ -51,7 +52,7 @@ export function RingkasanDiskon({
             onClick={onRemove}
             className="text-xs font-semibold text-rose-600 transition hover:text-rose-700"
           >
-            Hapus
+            <T>{"Hapus"}</T>
           </button>
         )}
       </div>
@@ -78,7 +79,9 @@ export function RingkasanDiskon({
         </div>
 
         <div className="flex justify-between gap-3 text-emerald-700 dark:text-emerald-400">
-          <span>Potongan promo</span>
+          <span>
+            <T>{"Potongan promo"}</T>
+          </span>
 
           <span className="font-semibold">
             - {formatRupiah(perhitungan.discountAmount)}
@@ -88,7 +91,7 @@ export function RingkasanDiskon({
         <div className="border-t border-emerald-200 pt-3 dark:border-emerald-900">
           <div className="flex items-center justify-between gap-3">
             <span className="font-semibold text-neutral-900 dark:text-white">
-              Subtotal setelah diskon
+              <T>{"Subtotal setelah diskon"}</T>
             </span>
 
             <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400">

@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import { MapPin, Package, Truck, ClipboardCheck } from "lucide-react";
 
 // Informasi pengiriman Zugocam.
@@ -34,17 +36,22 @@ export function InformasiPengiriman() {
           <Truck className="size-6" />
         </div>
 
-        <h2 className="mt-5 text-2xl font-extrabold">Informasi pengiriman</h2>
+        <h2 className="mt-5 text-2xl font-extrabold">
+          <T>{"Informasi pengiriman"}</T>
+        </h2>
 
         <p className="mt-3 max-w-2xl text-sm leading-7 text-neutral-300">
-          Informasi biaya dan pilihan pengiriman harus mengikuti rincian yang
-          ditampilkan saat checkout dan konfirmasi pesanan.
+          <T>
+            {
+              "Informasi biaya dan pilihan pengiriman harus mengikuti rincian yang ditampilkan saat checkout dan konfirmasi pesanan."
+            }
+          </T>
         </p>
       </section>
 
       <section>
         <h2 className="text-lg font-extrabold text-neutral-950">
-          Tahapan pesanan
+          <T>{"Tahapan pesanan"}</T>
         </h2>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -62,15 +69,16 @@ export function InformasiPengiriman() {
 
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                    Tahap {index + 1}
+                    <T>{"Tahap "}</T>
+                    {index + 1}
                   </p>
 
                   <h3 className="mt-1 text-sm font-extrabold text-neutral-950">
-                    {langkah.title}
+                    <T>{langkah.title}</T>
                   </h3>
 
                   <p className="mt-2 text-xs leading-6 text-neutral-500">
-                    {langkah.description}
+                    <T>{langkah.description}</T>
                   </p>
                 </div>
               </article>
@@ -81,13 +89,15 @@ export function InformasiPengiriman() {
 
       <section className="rounded-none border border-[#FFD400] bg-[#FFFBEB] p-5">
         <h2 className="text-sm font-extrabold text-neutral-950">
-          Biaya dan estimasi pengiriman
+          <T>{"Biaya dan estimasi pengiriman"}</T>
         </h2>
 
         <p className="mt-2 text-xs leading-7 text-neutral-600">
-          Biaya, pilihan layanan, dan estimasi waktu pengiriman perlu diperiksa
-          pada rincian transaksi. Tarif kurir dan estimasi tidak boleh dianggap
-          tersedia sebelum sistem pengiriman dikonfigurasi.
+          <T>
+            {
+              "Biaya, pilihan layanan, dan estimasi waktu pengiriman perlu diperiksa pada rincian transaksi. Tarif kurir dan estimasi tidak boleh dianggap tersedia sebelum sistem pengiriman dikonfigurasi."
+            }
+          </T>
         </p>
       </section>
     </div>

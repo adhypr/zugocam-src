@@ -1,18 +1,14 @@
 "use client";
+import { getIntlLocale } from "@/i18n/language.store";
+import { useBahasa } from "@/i18n/language.store";
 
-import {
-  useEffect,
-} from "react";
+import { T } from "@/i18n/text";
 
-import {
-  CalendarDays,
-  Clock3,
-  UserRound,
-} from "lucide-react";
+import { useEffect } from "react";
 
-import type {
-  ArtikelRingkas,
-} from "@/features/artikel/artikel.types";
+import { CalendarDays, Clock3, UserRound } from "lucide-react";
+
+import type { ArtikelRingkas } from "@/features/artikel/artikel.types";
 
 // Properti metadata artikel.
 interface MetaArtikelProps {
@@ -22,9 +18,7 @@ interface MetaArtikelProps {
 }
 
 // Memformat tanggal publikasi.
-function formatTanggal(
-  tanggal: string | null,
-): string {
+function formatTanggal(tanggal: string | null): string {
   if (!tanggal) {
     return "Belum tersedia";
   }
@@ -35,7 +29,7 @@ function formatTanggal(
     return "Tanggal tidak tersedia";
   }
 
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getIntlLocale(), {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -43,49 +37,35 @@ function formatTanggal(
 }
 
 // Memperkirakan waktu baca artikel.
-function hitungWaktuBaca(
-  konten: string,
-): number {
-  const jumlahKata = konten
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
+function hitungWaktuBaca(konten: string): number {
+  const jumlahKata = konten.trim().split(/\s+/).filter(Boolean).length;
 
-  return Math.max(
-    1,
-    Math.ceil(jumlahKata / 200),
-  );
+  return Math.max(1, Math.ceil(jumlahKata / 200));
 }
 
 // Menampilkan metadata dan informasi SEO artikel.
-export function MetaArtikel({
-  artikel,
-}: MetaArtikelProps) {
-  const judulMeta =
-    artikel.metaTitle?.trim() ||
-    artikel.title;
+export function MetaArtikel({ artikel }: MetaArtikelProps) {
+  useBahasa();
+
+  const judulMeta = artikel.metaTitle?.trim() || artikel.title;
 
   const deskripsiMeta =
     artikel.metaDescription?.trim() ||
     artikel.excerpt ||
     "Baca artikel terbaru dari Zugocam.";
 
-  const waktuBaca = hitungWaktuBaca(
-    artikel.content ?? artikel.excerpt ?? "",
-  );
+  const waktuBaca = hitungWaktuBaca(artikel.content ?? artikel.excerpt ?? "");
 
   // Memperbarui judul dan deskripsi halaman secara dinamis.
   useEffect(() => {
     document.title = `${judulMeta} | ZUGOCAM`;
 
-    let metaDescription =
-      document.querySelector<HTMLMetaElement>(
-        'meta[name="description"]',
-      );
+    let metaDescription = document.querySelector<HTMLMetaElement>(
+      'meta[name="description"]',
+    );
 
     if (!metaDescription) {
-      metaDescription =
-        document.createElement("meta");
+      metaDescription = document.createElement("meta");
 
       metaDescription.name = "description";
 
@@ -93,10 +73,7 @@ export function MetaArtikel({
     }
 
     metaDescription.content = deskripsiMeta;
-  }, [
-    judulMeta,
-    deskripsiMeta,
-  ]);
+  }, [judulMeta, deskripsiMeta]);
 
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-neutral-500">
@@ -121,7 +98,8 @@ export function MetaArtikel({
       {artikel.content && (
         <span className="inline-flex items-center gap-1.5">
           <Clock3 className="size-3.5" />
-          {waktuBaca} menit baca
+          {waktuBaca}
+          <T>{" menit baca"}</T>
         </span>
       )}
     </div>

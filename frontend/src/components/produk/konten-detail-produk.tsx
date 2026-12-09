@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -35,6 +37,8 @@ import { formatRupiah } from "@/lib/format-rupiah";
 import { useTerakhirDilihatStore } from "@/features/produk/terakhir-dilihat.store";
 
 export function KontenDetailProduk() {
+  const { t } = useBahasa();
+
   const params = useParams<{ slug: string }>();
   const router = useRouter();
   const slug = typeof params.slug === "string" ? params.slug : "";
@@ -98,10 +102,14 @@ export function KontenDetailProduk() {
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <div className="rounded-none border border-[#E5E7EB] bg-white p-10">
             <h1 className="text-xl font-black uppercase text-[#171717]">
-              Produk tidak ditemukan
+              <T>{"Produk tidak ditemukan"}</T>
             </h1>
             <p className="mt-2 text-sm text-[#737373]">
-              Produk mungkin sudah tidak aktif atau gagal dimuat dari server.
+              <T>
+                {
+                  "Produk mungkin sudah tidak aktif atau gagal dimuat dari server."
+                }
+              </T>
             </p>
             <div className="mt-6 flex justify-center gap-3">
               <button
@@ -109,13 +117,13 @@ export function KontenDetailProduk() {
                 onClick={() => refetch()}
                 className="rounded-none border border-[#171717] px-5 py-2.5 text-xs font-bold uppercase text-[#171717] transition hover:bg-[#171717] hover:text-white"
               >
-                Coba Lagi
+                <T>{"Coba Lagi"}</T>
               </button>
               <Link
                 href="/produk"
                 className="rounded-none bg-[#FFD400] px-5 py-2.5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
               >
-                Ke Katalog Produk
+                <T>{"Ke Katalog Produk"}</T>
               </Link>
             </div>
           </div>
@@ -187,11 +195,13 @@ export function KontenDetailProduk() {
             className="inline-flex items-center gap-1 font-medium hover:text-[#171717]"
           >
             <Home className="size-3.5" />
-            <span>Beranda</span>
+            <span>
+              <T>{"Beranda"}</T>
+            </span>
           </Link>
           <ChevronRight className="size-3.5 text-[#A3A3A3]" />
           <Link href="/produk" className="font-medium hover:text-[#171717]">
-            Produk
+            <T>{"Produk"}</T>
           </Link>
           <ChevronRight className="size-3.5 text-[#A3A3A3]" />
           <Link
@@ -237,14 +247,16 @@ export function KontenDetailProduk() {
 
                 {/* Brand & SKU */}
                 <p className="text-xs text-[#525252]">
-                  Brand:{" "}
+                  <T>{"Brand:"}</T>
+                  <T> </T>
                   <Link
                     href={`/produk?brand=${encodeURIComponent(brandProduk)}`}
                     className="font-bold text-[#171717] hover:underline"
                   >
                     {brandProduk}
-                  </Link>{" "}
-                  &nbsp;|&nbsp; SKU:{" "}
+                  </Link>
+                  <T> </T>
+                  &nbsp;|&nbsp; SKU:<T> </T>
                   <span className="font-semibold text-[#171717]">
                     {produk.sku}
                   </span>
@@ -268,7 +280,10 @@ export function KontenDetailProduk() {
                       />
                     ))}
                   </span>
-                  <span className="font-semibold">({totalReviews} Review)</span>
+                  <span className="font-semibold">
+                    ({totalReviews}
+                    <T>{" Review)"}</T>
+                  </span>
                 </button>
 
                 {/* Harga */}
@@ -282,13 +297,18 @@ export function KontenDetailProduk() {
                 <div className="flex items-center gap-2 border-l-4 border-[#FFD400] bg-[#FFFBEB] px-3.5 py-2.5 text-xs text-[#171717]">
                   <Tag className="size-3.5 shrink-0 text-[#171717]" />
                   <span>
-                    <strong>Promo Spesial:</strong> Garansi resmi &amp;
-                    penawaran menarik tersedia di halaman{" "}
+                    <strong>
+                      <T>{"Promo Spesial:"}</T>
+                    </strong>
+                    <T>
+                      {" Garansi resmi & penawaran menarik tersedia di halaman"}
+                    </T>
+                    <T> </T>
                     <Link
                       href="/promo"
                       className="font-bold underline hover:text-[#525252]"
                     >
-                      Promo ZUGOCAM
+                      <T>{"Promo ZUGOCAM"}</T>
                     </Link>
                     .
                   </span>
@@ -300,18 +320,19 @@ export function KontenDetailProduk() {
                     <>
                       <XCircle className="size-4 text-[#DC2626]" />
                       <span className="font-black uppercase text-[#DC2626]">
-                        Stok Habis
+                        <T>{"Stok Habis"}</T>
                       </span>
                     </>
                   ) : (
                     <>
                       <CheckCircle2 className="size-4 text-[#16A34A]" />
                       <span className="font-black uppercase text-[#16A34A]">
-                        Tersedia
+                        <T>{"Tersedia"}</T>
                       </span>
                       <span className="text-[#D4D4D4]">|</span>
                       <span className="font-medium text-[#525252]">
-                        Stok:{" "}
+                        <T>{"Stok:"}</T>
+                        <T> </T>
                         <strong className="text-[#171717]">
                           {produk.stock} unit
                         </strong>
@@ -323,14 +344,14 @@ export function KontenDetailProduk() {
                 {/* Baris Jumlah + Wishlist + Bagikan */}
                 <div className="flex flex-wrap items-center gap-2.5 pt-2">
                   <span className="text-xs font-bold text-[#525252]">
-                    Jumlah:
+                    <T>{"Jumlah:"}</T>
                   </span>
                   <div className="inline-flex h-10 items-center rounded-none border border-[#D4D4D4] bg-white">
                     <button
                       type="button"
                       onClick={() => setQty((prev) => Math.max(1, prev - 1))}
                       disabled={stokHabis || qtyAktif <= 1}
-                      aria-label="Kurangi jumlah"
+                      aria-label={t("Kurangi jumlah")}
                       className="flex h-full w-9 items-center justify-center border-r border-[#D4D4D4] text-[#525252] transition hover:bg-[#F9FAFB] disabled:opacity-40"
                     >
                       <Minus className="size-3.5" />
@@ -344,7 +365,7 @@ export function KontenDetailProduk() {
                         setQty((prev) => Math.min(produk.stock, prev + 1))
                       }
                       disabled={stokHabis || qtyAktif >= produk.stock}
-                      aria-label="Tambah jumlah"
+                      aria-label={t("Tambah jumlah")}
                       className="flex h-full w-9 items-center justify-center border-l border-[#D4D4D4] text-[#525252] transition hover:bg-[#F9FAFB] disabled:opacity-40"
                     >
                       <Plus className="size-3.5" />
@@ -363,7 +384,7 @@ export function KontenDetailProduk() {
                     <Heart
                       className={`size-3.5 ${diWishlist ? "fill-white" : ""}`}
                     />
-                    {diWishlist ? "Tersimpan" : "Wishlist"}
+                    <T>{diWishlist ? "Tersimpan" : "Wishlist"}</T>
                   </button>
 
                   <button
@@ -372,7 +393,7 @@ export function KontenDetailProduk() {
                     className="inline-flex h-10 items-center gap-1.5 rounded-none border border-[#D4D4D4] bg-white px-4 text-xs font-bold text-[#171717] transition hover:border-[#171717]"
                   >
                     <Share2 className="size-3.5" />
-                    {linkDisalin ? "Tersalin!" : "Bagikan"}
+                    <T>{linkDisalin ? "Tersalin!" : "Bagikan"}</T>
                   </button>
                 </div>
 
@@ -385,11 +406,13 @@ export function KontenDetailProduk() {
                     className="flex h-12 w-full items-center justify-center gap-2 rounded-none bg-[#FFD400] px-6 text-xs font-black uppercase tracking-wider text-[#171717] transition hover:bg-[#E5BE00] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <ShoppingCart className="size-4" />
-                    {stokHabis
-                      ? "Stok Habis"
-                      : sedangBeli
-                        ? "Memproses..."
-                        : "Beli Sekarang"}
+                    <T>
+                      {stokHabis
+                        ? "Stok Habis"
+                        : sedangBeli
+                          ? "Memproses..."
+                          : "Beli Sekarang"}
+                    </T>
                   </button>
 
                   <button
@@ -399,7 +422,7 @@ export function KontenDetailProduk() {
                     className="flex h-11 w-full items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-6 text-xs font-black uppercase tracking-wider text-[#171717] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <ShoppingCart className="size-4" />
-                    Tambah ke Keranjang
+                    <T>{"Tambah ke Keranjang"}</T>
                   </button>
                 </div>
               </div>
@@ -410,10 +433,10 @@ export function KontenDetailProduk() {
                   <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#171717]" />
                   <div>
                     <p className="text-[11px] font-bold text-[#171717]">
-                      Produk Original
+                      <T>{"Produk Original"}</T>
                     </p>
                     <p className="text-[10px] text-[#737373]">
-                      Jaminan keaslian
+                      <T>{"Jaminan keaslian"}</T>
                     </p>
                   </div>
                 </div>
@@ -421,10 +444,10 @@ export function KontenDetailProduk() {
                   <PackageCheck className="mt-0.5 size-4 shrink-0 text-[#171717]" />
                   <div>
                     <p className="text-[11px] font-bold text-[#171717]">
-                      Pengemasan
+                      <T>{"Pengemasan"}</T>
                     </p>
                     <p className="text-[10px] text-[#737373]">
-                      Aman &amp; rapi
+                      <T>{"Aman & rapi"}</T>
                     </p>
                   </div>
                 </div>
@@ -432,10 +455,10 @@ export function KontenDetailProduk() {
                   <Truck className="mt-0.5 size-4 shrink-0 text-[#171717]" />
                   <div>
                     <p className="text-[11px] font-bold text-[#171717]">
-                      Pengiriman
+                      <T>{"Pengiriman"}</T>
                     </p>
                     <p className="text-[10px] text-[#737373]">
-                      Cepat &amp; terpercaya
+                      <T>{"Cepat & terpercaya"}</T>
                     </p>
                   </div>
                 </div>
@@ -443,10 +466,10 @@ export function KontenDetailProduk() {
                   <CreditCard className="mt-0.5 size-4 shrink-0 text-[#171717]" />
                   <div>
                     <p className="text-[11px] font-bold text-[#171717]">
-                      Pembayaran
+                      <T>{"Pembayaran"}</T>
                     </p>
                     <p className="text-[10px] text-[#737373]">
-                      Aman &amp; beragam
+                      <T>{"Aman & beragam"}</T>
                     </p>
                   </div>
                 </div>

@@ -1,8 +1,8 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
-import type {
-  ChangeEvent,
-} from "react";
+import type { ChangeEvent } from "react";
 
 // Informasi identitas penerima.
 export interface DataPenerima {
@@ -24,17 +24,13 @@ export function FormulirPenerima({
   onChange,
   disabled = false,
 }: FormulirPenerimaProps) {
+  const { t } = useBahasa();
+
   // Memperbarui satu field tanpa menghapus field lainnya.
-  function ubahField(
-    event: ChangeEvent<HTMLInputElement>,
-  ) {
+  function ubahField(event: ChangeEvent<HTMLInputElement>) {
     const { name, value: nilai } = event.target;
 
-    if (
-      name !== "name" &&
-      name !== "email" &&
-      name !== "phone"
-    ) {
+    if (name !== "name" && name !== "email" && name !== "phone") {
       return;
     }
 
@@ -48,23 +44,26 @@ export function FormulirPenerima({
     <section className="rounded-2xl border border-neutral-200 bg-white p-5">
       <div className="mb-5">
         <p className="text-xs font-bold uppercase tracking-wider text-yellow-700">
-          Langkah 01
+          <T>{"Langkah 01"}</T>
         </p>
 
         <h2 className="mt-1 text-lg font-extrabold text-neutral-950">
-          Informasi penerima
+          <T>{"Informasi penerima"}</T>
         </h2>
 
         <p className="mt-1 text-xs leading-5 text-neutral-500">
-          Masukkan informasi yang dapat digunakan toko
-          untuk menghubungimu.
+          <T>
+            {
+              "Masukkan informasi yang dapat digunakan toko untuk menghubungimu."
+            }
+          </T>
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-2 sm:col-span-2">
           <span className="text-xs font-semibold text-neutral-700">
-            Nama lengkap
+            <T>{"Nama lengkap"}</T>
           </span>
 
           <input
@@ -76,15 +75,13 @@ export function FormulirPenerima({
             maxLength={120}
             disabled={disabled}
             autoComplete="name"
-            placeholder="Nama penerima"
+            placeholder={t("Nama penerima")}
             className="h-11 w-full rounded-xl border border-neutral-200 px-3 text-sm outline-none transition focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/10 disabled:bg-neutral-100"
           />
         </label>
 
         <label className="space-y-2">
-          <span className="text-xs font-semibold text-neutral-700">
-            Email
-          </span>
+          <span className="text-xs font-semibold text-neutral-700">Email</span>
 
           <input
             type="email"
@@ -95,14 +92,14 @@ export function FormulirPenerima({
             maxLength={191}
             disabled={disabled}
             autoComplete="email"
-            placeholder="nama@email.com"
+            placeholder={t("nama@email.com")}
             className="h-11 w-full rounded-xl border border-neutral-200 px-3 text-sm outline-none transition focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/10 disabled:bg-neutral-100"
           />
         </label>
 
         <label className="space-y-2">
           <span className="text-xs font-semibold text-neutral-700">
-            Nomor telepon
+            <T>{"Nomor telepon"}</T>
           </span>
 
           <input

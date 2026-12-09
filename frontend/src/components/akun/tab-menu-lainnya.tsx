@@ -1,4 +1,8 @@
 "use client";
+import { getIntlLocale } from "@/i18n/language.store";
+
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -42,7 +46,7 @@ import {
 function formatTanggalPendek(iso: string): string {
   const tgl = new Date(iso);
   if (Number.isNaN(tgl.getTime())) return "-";
-  return new Intl.DateTimeFormat("id-ID", {
+  return new Intl.DateTimeFormat(getIntlLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -57,6 +61,8 @@ export function TabPesananSaya({
 }: {
   readonly pesananList: Pesanan[];
 }) {
+  const { t } = useBahasa();
+
   const [filterStatus, setFilterStatus] = useState<string>("semua");
 
   const daftarTerfilter = pesananList.filter((order) => {
@@ -97,12 +103,15 @@ export function TabPesananSaya({
         <div className="flex items-center gap-2.5">
           <span className="h-7 w-1.5 bg-[#FFD400]" />
           <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
-            Pesanan Saya
+            <T>{"Pesanan Saya"}</T>
           </h1>
         </div>
         <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-          Pantau seluruh transaksi, selesaikan pembayaran, dan cek status
-          pengiriman pesanan Anda.
+          <T>
+            {
+              "Pantau seluruh transaksi, selesaikan pembayaran, dan cek status pengiriman pesanan Anda."
+            }
+          </T>
         </p>
       </div>
 
@@ -119,7 +128,7 @@ export function TabPesananSaya({
                 : "border-[#D4D4D4] bg-white text-[#525252] hover:border-[#171717] hover:text-[#171717]"
             }`}
           >
-            {tab.label}
+            <T>{tab.label}</T>
           </button>
         ))}
       </div>
@@ -130,13 +139,15 @@ export function TabPesananSaya({
           <div className="px-6 py-12 text-center">
             <Package className="mx-auto size-10 text-[#9CA3AF]" />
             <p className="mt-3 text-xs font-black uppercase text-[#171717]">
-              Tidak Ada Pesanan pada Filter Ini
+              <T>{"Tidak Ada Pesanan pada Filter Ini"}</T>
             </p>
             <Link
               href="/produk"
               className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717]"
             >
-              <span>Jelajahi Katalog</span>
+              <span>
+                <T>{"Jelajahi Katalog"}</T>
+              </span>
               <ArrowRight className="size-3.5" />
             </Link>
           </div>
@@ -144,13 +155,25 @@ export function TabPesananSaya({
           <table className="w-full min-w-[720px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[#E5E7EB] bg-[#F4F5F7] text-[11px] font-black text-[#171717]">
-                <th className="px-3.5 py-2.5">No. Pesanan</th>
-                <th className="px-3.5 py-2.5">Tanggal</th>
-                <th className="px-3.5 py-2.5">Produk</th>
+                <th className="px-3.5 py-2.5">
+                  <T>{"No. Pesanan"}</T>
+                </th>
+                <th className="px-3.5 py-2.5">
+                  <T>{"Tanggal"}</T>
+                </th>
+                <th className="px-3.5 py-2.5">
+                  <T>{"Produk"}</T>
+                </th>
                 <th className="px-3.5 py-2.5">Total</th>
-                <th className="px-3.5 py-2.5 text-center">Status Bayar</th>
-                <th className="px-3.5 py-2.5 text-center">Status Pesanan</th>
-                <th className="px-3.5 py-2.5 text-center">Aksi</th>
+                <th className="px-3.5 py-2.5 text-center">
+                  <T>{"Status Bayar"}</T>
+                </th>
+                <th className="px-3.5 py-2.5 text-center">
+                  <T>{"Status Pesanan"}</T>
+                </th>
+                <th className="px-3.5 py-2.5 text-center">
+                  <T>{"Aksi"}</T>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5E7EB]">
@@ -163,7 +186,7 @@ export function TabPesananSaya({
                     <td className="px-3.5 py-3 font-mono text-[11px] font-black text-[#171717]">
                       <Link
                         href={`/pesanan/${encodeURIComponent(order.orderNumber)}`}
-                        title="Lihat Detail & Invoice Pesanan"
+                        title={t("Lihat Detail & Invoice Pesanan")}
                         className="underline decoration-[#FFD400] decoration-2 underline-offset-2 hover:text-[#9A7D00]"
                       >
                         #{order.orderNumber}
@@ -190,7 +213,9 @@ export function TabPesananSaya({
                         </div>
                         <div className="min-w-0">
                           <p className="line-clamp-1 font-bold text-[#171717]">
-                            {itemPertama?.productName ?? "Produk ZUGOCAM"}
+                            <T>
+                              {itemPertama?.productName ?? "Produk ZUGOCAM"}
+                            </T>
                           </p>
                           <p className="text-[11px] text-[#737373]">
                             × {itemPertama?.quantity ?? 1}
@@ -251,6 +276,8 @@ export function TabReviewSaya({
   readonly ulasanList: UlasanSayaItem[];
   readonly pesananList?: Pesanan[];
 }) {
+  const { t } = useBahasa();
+
   const daftarUlasan = Array.isArray(ulasanList) ? ulasanList : [];
   const daftarPesanan = Array.isArray(pesananList) ? pesananList : [];
 
@@ -291,10 +318,10 @@ export function TabReviewSaya({
     try {
       await hapusMutation.mutateAsync(reviewId);
       setKonfirmasiHapusId(null);
-      toast.success("Ulasan berhasil dihapus.");
+      toast.success(t("Ulasan berhasil dihapus."));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Gagal menghapus ulasan.",
+        t(error instanceof Error ? error.message : "Gagal menghapus ulasan."),
       );
     }
   }
@@ -305,12 +332,15 @@ export function TabReviewSaya({
         <div className="flex items-center gap-2.5">
           <span className="h-7 w-1.5 bg-[#FFD400]" />
           <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
-            Review Saya
+            <T>{"Review Saya"}</T>
           </h1>
         </div>
         <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-          Tulis rating untuk pesanan yang telah selesai atau kelola ulasan
-          produk Anda di ZUGOCAM.
+          <T>
+            {
+              "Tulis rating untuk pesanan yang telah selesai atau kelola ulasan produk Anda di ZUGOCAM."
+            }
+          </T>
         </p>
       </div>
 
@@ -320,10 +350,13 @@ export function TabReviewSaya({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#171717]">
               <Star className="size-4 fill-[#FFD400] text-[#171717]" />
-              <span>Menunggu Ulasan Kamu ({menungguUlasan.length})</span>
+              <span>
+                <T>{"Menunggu Ulasan Kamu ("}</T>
+                {menungguUlasan.length})
+              </span>
             </h2>
             <span className="bg-[#171717] px-2 py-0.5 text-[10px] font-black uppercase text-[#FFD400]">
-              Pesanan Selesai
+              <T>{"Pesanan Selesai"}</T>
             </span>
           </div>
 
@@ -380,7 +413,9 @@ export function TabReviewSaya({
                   className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-none border border-[#171717] bg-[#FFD400] px-3.5 text-[11px] font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
                 >
                   <Star className="size-3.5 fill-[#171717] text-[#171717]" />
-                  <span>Tulis Ulasan</span>
+                  <span>
+                    <T>{"Tulis Ulasan"}</T>
+                  </span>
                 </button>
               </div>
             ))}
@@ -393,19 +428,23 @@ export function TabReviewSaya({
         <div className="rounded-none border border-dashed border-[#D4D4D4] bg-white px-6 py-12 text-center">
           <Star className="mx-auto size-10 text-[#9CA3AF]" />
           <p className="mt-3 text-xs font-black uppercase text-[#171717]">
-            Belum Ada Ulasan Terbit
+            <T>{"Belum Ada Ulasan Terbit"}</T>
           </p>
           <p className="mt-1 text-xs text-[#737373]">
-            {menungguUlasan.length > 0
-              ? "Pilih salah satu produk di atas untuk mulai memberikan rating & ulasan."
-              : "Ulasan yang Anda tulis setelah pesanan berstatus Selesai akan muncul di sini."}
+            <T>
+              {menungguUlasan.length > 0
+                ? "Pilih salah satu produk di atas untuk mulai memberikan rating & ulasan."
+                : "Ulasan yang Anda tulis setelah pesanan berstatus Selesai akan muncul di sini."}
+            </T>
           </p>
           {menungguUlasan.length === 0 && (
             <Link
               href="/akun/pesanan-saya"
               className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717]"
             >
-              <span>Cek Pesanan Saya</span>
+              <span>
+                <T>{"Cek Pesanan Saya"}</T>
+              </span>
               <ArrowRight className="size-3.5" />
             </Link>
           )}
@@ -485,7 +524,7 @@ export function TabReviewSaya({
                 {konfirmasiHapusId === item.id ? (
                   <>
                     <span className="mr-1 text-[11px] font-semibold text-red-700">
-                      Hapus ulasan ini?
+                      <T>{"Hapus ulasan ini?"}</T>
                     </span>
                     <button
                       type="button"
@@ -493,14 +532,16 @@ export function TabReviewSaya({
                       onClick={() => void handleHapusUlasan(item.id)}
                       className="h-7 rounded-none bg-red-600 px-2.5 text-[11px] font-black text-white transition hover:bg-red-700 disabled:opacity-50"
                     >
-                      {hapusMutation.isPending ? "Menghapus..." : "Ya, Hapus"}
+                      <T>
+                        {hapusMutation.isPending ? "Menghapus..." : "Ya, Hapus"}
+                      </T>
                     </button>
                     <button
                       type="button"
                       onClick={() => setKonfirmasiHapusId(null)}
                       className="h-7 rounded-none border border-[#D4D4D4] bg-white px-2.5 text-[11px] font-bold text-[#171717]"
                     >
-                      Batal
+                      <T>{"Batal"}</T>
                     </button>
                   </>
                 ) : (
@@ -533,7 +574,9 @@ export function TabReviewSaya({
                       className="inline-flex h-7 items-center gap-1 rounded-none border border-red-200 bg-red-50 px-2.5 text-[11px] font-bold text-red-700 transition hover:bg-red-600 hover:text-white"
                     >
                       <Trash2 className="size-3" />
-                      <span>Hapus</span>
+                      <span>
+                        <T>{"Hapus"}</T>
+                      </span>
                     </button>
                   </>
                 )}
@@ -559,6 +602,8 @@ export function TabReturSaya({
 }: {
   readonly returList: ReturSayaItem[];
 }) {
+  useBahasa();
+
   const daftarRetur = Array.isArray(returList) ? returList : [];
 
   return (
@@ -568,11 +613,15 @@ export function TabReturSaya({
           <div className="flex items-center gap-2.5">
             <span className="h-7 w-1.5 bg-[#FFD400]" />
             <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
-              Pengembalian &amp; Refund
+              <T>{"Pengembalian & Refund"}</T>
             </h1>
           </div>
           <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-            Pantau status pengajuan retur barang atau pengembalian dana Anda.
+            <T>
+              {
+                "Pantau status pengajuan retur barang atau pengembalian dana Anda."
+              }
+            </T>
           </p>
         </div>
 
@@ -580,7 +629,9 @@ export function TabReturSaya({
           href="/kebijakan"
           className="inline-flex h-9 items-center gap-1.5 rounded-none border border-[#171717] bg-white px-4 text-xs font-bold text-[#171717] hover:bg-[#171717] hover:text-white"
         >
-          <span>Kebijakan Pengembalian</span>
+          <span>
+            <T>{"Kebijakan Pengembalian"}</T>
+          </span>
           <ArrowRight className="size-3.5" />
         </Link>
       </div>
@@ -589,17 +640,22 @@ export function TabReturSaya({
         <div className="rounded-none border border-dashed border-[#D4D4D4] bg-white px-6 py-12 text-center">
           <RotateCcw className="mx-auto size-10 text-[#9CA3AF]" />
           <p className="mt-3 text-xs font-black uppercase text-[#171717]">
-            Belum Ada Pengajuan Retur / Refund
+            <T>{"Belum Ada Pengajuan Retur / Refund"}</T>
           </p>
           <p className="mt-1 text-xs text-[#737373]">
-            Jika ada kendala pada unit yang diterima, hubungi Pusat Bantuan
-            ZUGOCAM untuk proses klaim cepat.
+            <T>
+              {
+                "Jika ada kendala pada unit yang diterima, hubungi Pusat Bantuan ZUGOCAM untuk proses klaim cepat."
+              }
+            </T>
           </p>
           <Link
             href="/pusat-bantuan"
             className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase text-[#171717]"
           >
-            <span>Hubungi Bantuan</span>
+            <span>
+              <T>{"Hubungi Bantuan"}</T>
+            </span>
             <ArrowRight className="size-3.5" />
           </Link>
         </div>
@@ -615,10 +671,12 @@ export function TabReturSaya({
                   {item.returnNumber}
                 </p>
                 <p className="mt-0.5 text-[#525252]">
-                  Pesanan #{item.order.orderNumber} • {item.reason}
+                  <T>{"Pesanan #"}</T>
+                  {item.order.orderNumber} • {item.reason}
                 </p>
                 <p className="mt-1 text-[11px] text-[#737373]">
-                  Diajukan: {formatTanggalPendek(item.submittedAt)}
+                  <T>{"Diajukan: "}</T>
+                  {formatTanggalPendek(item.submittedAt)}
                 </p>
               </div>
               <div className="text-right">
@@ -645,17 +703,23 @@ export function TabNotifikasiAkun({
 }: {
   readonly aktivitas: AktivitasAkunItem[];
 }) {
+  useBahasa();
+
   return (
     <div className="space-y-5">
       <div>
         <div className="flex items-center gap-2.5">
           <span className="h-7 w-1.5 bg-[#FFD400]" />
           <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
-            Notifikasi &amp; Aktivitas
+            <T>{"Notifikasi & Aktivitas"}</T>
           </h1>
         </div>
         <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-          Riwayat pembaruan pesanan, pengiriman, ulasan, dan promo terbaru.
+          <T>
+            {
+              "Riwayat pembaruan pesanan, pengiriman, ulasan, dan promo terbaru."
+            }
+          </T>
         </p>
       </div>
 
@@ -682,7 +746,7 @@ export function TabNotifikasiAkun({
                 </span>
                 <div>
                   <p className="text-xs font-bold text-[#171717]">
-                    {item.teks}
+                    <T>{item.teks}</T>
                   </p>
                   <p className="mt-0.5 text-[11px] text-[#737373]">
                     {item.waktu}
@@ -710,17 +774,23 @@ export function TabKeamananAkun({
   readonly sedangLogout: boolean;
   readonly onLogout: () => void;
 }) {
+  useBahasa();
+
   return (
     <div className="space-y-5">
       <div>
         <div className="flex items-center gap-2.5">
           <span className="h-7 w-1.5 bg-[#FFD400]" />
           <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
-            Keamanan Akun
+            <T>{"Keamanan Akun"}</T>
           </h1>
         </div>
         <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-          Informasi status verifikasi dan sesi login aktif akun ZUGOCAM Anda.
+          <T>
+            {
+              "Informasi status verifikasi dan sesi login aktif akun ZUGOCAM Anda."
+            }
+          </T>
         </p>
       </div>
 
@@ -732,27 +802,34 @@ export function TabKeamananAkun({
             </span>
             <div>
               <p className="text-xs font-black uppercase text-[#171717]">
-                Status Keamanan: Aktif &amp; Terverifikasi
+                <T>{"Status Keamanan: Aktif & Terverifikasi"}</T>
               </p>
               <p className="text-xs text-[#525252]">
-                Login terlindungi dengan sesi cookie HttpOnly aman untuk{" "}
+                <T>
+                  {"Login terlindungi dengan sesi cookie HttpOnly aman untuk"}
+                </T>
+                <T> </T>
                 <strong>{profil.email}</strong>.
               </p>
             </div>
           </div>
           <span className="inline-flex items-center gap-1 bg-[#ECFDF5] px-3 py-1 text-xs font-bold text-[#15803D]">
             <CheckCircle2 className="size-3.5" />
-            Terverifikasi
+            <T>{"Terverifikasi"}</T>
           </span>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-bold text-[#171717]">
-              Akhiri Sesi di Perangkat Ini
+              <T>{"Akhiri Sesi di Perangkat Ini"}</T>
             </p>
             <p className="text-xs text-[#737373]">
-              Keluar dengan aman jika Anda sedang menggunakan perangkat bersama.
+              <T>
+                {
+                  "Keluar dengan aman jika Anda sedang menggunakan perangkat bersama."
+                }
+              </T>
             </p>
           </div>
 
@@ -763,7 +840,9 @@ export function TabKeamananAkun({
             className="inline-flex h-10 items-center gap-2 rounded-none border border-red-300 bg-red-50 px-4 text-xs font-black uppercase text-red-700 transition hover:bg-red-600 hover:text-white disabled:opacity-50"
           >
             <LogOut className="size-4" />
-            <span>{sedangLogout ? "Keluar..." : "Keluar dari Akun"}</span>
+            <span>
+              <T>{sedangLogout ? "Keluar..." : "Keluar dari Akun"}</T>
+            </span>
           </button>
         </div>
       </div>
@@ -775,6 +854,8 @@ export function TabKeamananAkun({
  * TAB PENGATURAN
  * ========================================================= */
 export function TabPengaturanAkun() {
+  useBahasa();
+
   const [notifPesanan, setNotifPesanan] = useState(true);
   const [notifPromo, setNotifPromo] = useState(true);
 
@@ -784,11 +865,13 @@ export function TabPengaturanAkun() {
         <div className="flex items-center gap-2.5">
           <span className="h-7 w-1.5 bg-[#FFD400]" />
           <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
-            Pengaturan
+            <T>{"Pengaturan"}</T>
           </h1>
         </div>
         <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-          Atur preferensi notifikasi dan akses informasi layanan ZUGOCAM.
+          <T>
+            {"Atur preferensi notifikasi dan akses informasi layanan ZUGOCAM."}
+          </T>
         </p>
       </div>
 
@@ -796,11 +879,14 @@ export function TabPengaturanAkun() {
         <label className="flex cursor-pointer items-center justify-between gap-4 p-4">
           <div>
             <p className="text-xs font-black text-[#171717]">
-              Notifikasi Status Pesanan
+              <T>{"Notifikasi Status Pesanan"}</T>
             </p>
             <p className="text-xs text-[#737373]">
-              Tampilkan pembaruan pembayaran, pengemasan, dan pengiriman di
-              dashboard akun.
+              <T>
+                {
+                  "Tampilkan pembaruan pembayaran, pengemasan, dan pengiriman di dashboard akun."
+                }
+              </T>
             </p>
           </div>
           <input
@@ -814,11 +900,14 @@ export function TabPengaturanAkun() {
         <label className="flex cursor-pointer items-center justify-between gap-4 p-4">
           <div>
             <p className="text-xs font-black text-[#171717]">
-              Info Promo &amp; Rilis Gear Terbaru
+              <T>{"Info Promo & Rilis Gear Terbaru"}</T>
             </p>
             <p className="text-xs text-[#737373]">
-              Terima pengingat promo eksklusif kamera, lensa, dan aksesoris
-              ZUGOCAM.
+              <T>
+                {
+                  "Terima pengingat promo eksklusif kamera, lensa, dan aksesoris ZUGOCAM."
+                }
+              </T>
             </p>
           </div>
           <input
@@ -831,20 +920,20 @@ export function TabPengaturanAkun() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <p className="text-xs font-bold text-[#171717]">
-            Bantuan &amp; Kebijakan Layanan
+            <T>{"Bantuan & Kebijakan Layanan"}</T>
           </p>
           <div className="flex flex-wrap gap-2">
             <Link
               href="/pusat-bantuan"
               className="rounded-none border border-[#D4D4D4] px-3 py-1.5 text-xs font-bold text-[#171717] hover:border-[#171717]"
             >
-              Pusat Bantuan
+              <T>{"Pusat Bantuan"}</T>
             </Link>
             <Link
               href="/kebijakan"
               className="rounded-none border border-[#D4D4D4] px-3 py-1.5 text-xs font-bold text-[#171717] hover:border-[#171717]"
             >
-              Kebijakan &amp; Privasi
+              <T>{"Kebijakan & Privasi"}</T>
             </Link>
           </div>
         </div>

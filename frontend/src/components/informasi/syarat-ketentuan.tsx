@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import {
   FileCheck2,
   ShoppingBag,
@@ -65,11 +67,16 @@ export function SyaratKetentuan() {
           <FileCheck2 className="size-6" />
         </div>
 
-        <h2 className="mt-5 text-2xl font-extrabold">Syarat dan ketentuan</h2>
+        <h2 className="mt-5 text-2xl font-extrabold">
+          <T>{"Syarat dan ketentuan"}</T>
+        </h2>
 
         <p className="mt-3 max-w-2xl text-sm leading-7 text-neutral-300">
-          Ketentuan umum untuk penggunaan situs, katalog produk, akun pelanggan,
-          dan proses transaksi di Zugocam.
+          <T>
+            {
+              "Ketentuan umum untuk penggunaan situs, katalog produk, akun pelanggan, dan proses transaksi di Zugocam."
+            }
+          </T>
         </p>
       </section>
 
@@ -88,11 +95,12 @@ export function SyaratKetentuan() {
 
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                  Bagian {index + 1}
+                  <T>{"Bagian "}</T>
+                  {index + 1}
                 </p>
 
                 <h3 className="mt-1 text-lg font-extrabold text-neutral-950">
-                  {item.title}
+                  <T>{item.title}</T>
                 </h3>
 
                 <ul className="mt-4 space-y-3">
@@ -103,7 +111,9 @@ export function SyaratKetentuan() {
                     >
                       <span className="mt-2 size-1.5 shrink-0 rounded-full bg-yellow-500" />
 
-                      <span>{paragraph}</span>
+                      <span>
+                        <T>{paragraph}</T>
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -115,10 +125,11 @@ export function SyaratKetentuan() {
 
       <section className="rounded-none border border-[#FFD400] bg-[#FFFBEB] p-5">
         <p className="text-xs leading-6 text-amber-900">
-          Dokumen ini merupakan naskah awal untuk halaman informasi situs.
-          Sebelum diberlakukan sebagai perjanjian resmi, sesuaikan dengan
-          kebijakan operasional, ketentuan retur, garansi, pembayaran, dan
-          ketentuan hukum yang berlaku.
+          <T>
+            {
+              "Dokumen ini merupakan naskah awal untuk halaman informasi situs. Sebelum diberlakukan sebagai perjanjian resmi, sesuaikan dengan kebijakan operasional, ketentuan retur, garansi, pembayaran, dan ketentuan hukum yang berlaku."
+            }
+          </T>
         </p>
       </section>
     </div>

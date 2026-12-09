@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
@@ -17,7 +19,7 @@ export default function HalamanKebijakan() {
     <Suspense
       fallback={
         <div className="container-zugocam py-16 text-xs text-[#525866]">
-          Memuat halaman kebijakan...
+          <T>{"Memuat halaman kebijakan..."}</T>
         </div>
       }
     >

@@ -1,12 +1,10 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
-import type {
-  FormEvent,
-} from "react";
+import type { FormEvent } from "react";
 
 import {
   MapPin,
@@ -51,12 +49,9 @@ const ALAMAT_AWAL: BuatAlamatInput = {
 
 // Formulir pengelolaan alamat pelanggan.
 export function FormulirAlamat() {
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-  } = useDaftarAlamatPengguna();
+  const { t } = useBahasa();
+
+  const { data, isLoading, isError, refetch } = useDaftarAlamatPengguna();
 
   const tambahMutation = useBuatAlamatPengguna();
 
@@ -64,14 +59,11 @@ export function FormulirAlamat() {
 
   const hapusMutation = useHapusAlamatPengguna();
 
-  const [form, setForm] =
-    useState<BuatAlamatInput>(ALAMAT_AWAL);
+  const [form, setForm] = useState<BuatAlamatInput>(ALAMAT_AWAL);
 
-  const [editingId, setEditingId] =
-    useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
-  const [formTerbuka, setFormTerbuka] =
-    useState(false);
+  const [formTerbuka, setFormTerbuka] = useState(false);
 
   const alamat = data?.data ?? [];
 
@@ -102,9 +94,7 @@ export function FormulirAlamat() {
   }
 
   // Membuka formulir pengeditan.
-  function bukaFormEdit(
-    item: AlamatPengguna,
-  ) {
+  function bukaFormEdit(item: AlamatPengguna) {
     setEditingId(item.id);
 
     setForm({
@@ -132,9 +122,7 @@ export function FormulirAlamat() {
   }
 
   // Menyimpan alamat baru atau perubahan alamat.
-  async function simpanAlamat(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function simpanAlamat(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const payload: BuatAlamatInput = {
@@ -148,8 +136,7 @@ export function FormulirAlamat() {
       village: form.village?.trim() || null,
       postalCode: form.postalCode.trim(),
       addressLine: form.addressLine.trim(),
-      deliveryNote:
-        form.deliveryNote?.trim() || null,
+      deliveryNote: form.deliveryNote?.trim() || null,
     };
 
     try {
@@ -159,27 +146,23 @@ export function FormulirAlamat() {
           payload,
         });
 
-        toast.success("Alamat berhasil diperbarui.");
+        toast.success(t("Alamat berhasil diperbarui."));
       } else {
         await tambahMutation.mutateAsync(payload);
 
-        toast.success("Alamat berhasil ditambahkan.");
+        toast.success(t("Alamat berhasil ditambahkan."));
       }
 
       tutupForm();
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Alamat gagal disimpan.",
+        t(error instanceof Error ? error.message : "Alamat gagal disimpan."),
       );
     }
   }
 
   // Menghapus alamat setelah persetujuan.
-  async function hapusAlamat(
-    addressId: string,
-  ) {
+  async function hapusAlamat(addressId: string) {
     const disetujui = window.confirm(
       "Apakah kamu yakin ingin menghapus alamat ini?",
     );
@@ -195,12 +178,10 @@ export function FormulirAlamat() {
         tutupForm();
       }
 
-      toast.success("Alamat berhasil dihapus.");
+      toast.success(t("Alamat berhasil dihapus."));
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Alamat gagal dihapus.",
+        t(error instanceof Error ? error.message : "Alamat gagal dihapus."),
       );
     }
   }
@@ -218,7 +199,7 @@ export function FormulirAlamat() {
     return (
       <section className="rounded-2xl border border-red-200 bg-white p-6">
         <p className="text-sm font-bold text-red-700">
-          Alamat belum dapat dimuat.
+          <T>{"Alamat belum dapat dimuat."}</T>
         </p>
 
         <button
@@ -229,7 +210,7 @@ export function FormulirAlamat() {
           className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-neutral-700"
         >
           <RefreshCw className="size-4" />
-          Coba lagi
+          <T>{"Coba lagi"}</T>
         </button>
       </section>
     );
@@ -245,11 +226,12 @@ export function FormulirAlamat() {
 
           <div>
             <h2 className="text-base font-extrabold text-neutral-950">
-              Alamat pengiriman
+              <T>{"Alamat pengiriman"}</T>
             </h2>
 
             <p className="mt-1 text-xs text-neutral-500">
-              {alamat.length} alamat tersimpan
+              {alamat.length}
+              <T>{" alamat tersimpan"}</T>
             </p>
           </div>
         </div>
@@ -261,7 +243,7 @@ export function FormulirAlamat() {
             className="inline-flex h-10 items-center gap-2 rounded-xl bg-yellow-400 px-4 text-xs font-bold text-neutral-950 transition hover:bg-yellow-300"
           >
             <Plus className="size-4" />
-            Tambah alamat
+            <T>{"Tambah alamat"}</T>
           </button>
         )}
       </div>
@@ -273,11 +255,11 @@ export function FormulirAlamat() {
             <MapPin className="mx-auto size-7 text-neutral-300" />
 
             <p className="mt-3 text-sm font-bold text-neutral-800">
-              Belum ada alamat
+              <T>{"Belum ada alamat"}</T>
             </p>
 
             <p className="mt-1 text-xs text-neutral-500">
-              Tambahkan alamat agar checkout lebih mudah.
+              <T>{"Tambahkan alamat agar checkout lebih mudah."}</T>
             </p>
           </div>
         )}
@@ -291,13 +273,13 @@ export function FormulirAlamat() {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-sm font-bold text-neutral-950">
-                    {item.label}
+                    <T>{item.label}</T>
                   </h3>
 
                   {item.isDefault && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-2.5 py-1 text-[10px] font-bold text-yellow-800">
                       <Star className="size-3" />
-                      Utama
+                      <T>{"Utama"}</T>
                     </span>
                   )}
                 </div>
@@ -306,9 +288,7 @@ export function FormulirAlamat() {
                   {item.recipientName}
                 </p>
 
-                <p className="mt-1 text-xs text-neutral-500">
-                  {item.phone}
-                </p>
+                <p className="mt-1 text-xs text-neutral-500">{item.phone}</p>
 
                 <p className="mt-2 text-xs leading-6 text-neutral-600">
                   {item.addressLine}
@@ -326,7 +306,8 @@ export function FormulirAlamat() {
 
                 {item.deliveryNote && (
                   <p className="mt-2 text-[11px] text-neutral-400">
-                    Catatan: {item.deliveryNote}
+                    <T>{"Catatan: "}</T>
+                    {item.deliveryNote}
                   </p>
                 )}
               </div>
@@ -338,7 +319,7 @@ export function FormulirAlamat() {
                     bukaFormEdit(item);
                   }}
                   disabled={isPending}
-                  aria-label={`Ubah alamat ${item.label}`}
+                  aria-label={t(`Ubah alamat ${item.label}`)}
                   className="flex size-9 items-center justify-center rounded-lg text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-950 disabled:opacity-50"
                 >
                   <Pencil className="size-4" />
@@ -350,7 +331,7 @@ export function FormulirAlamat() {
                     void hapusAlamat(item.id);
                   }}
                   disabled={isPending}
-                  aria-label={`Hapus alamat ${item.label}`}
+                  aria-label={t(`Hapus alamat ${item.label}`)}
                   className="flex size-9 items-center justify-center rounded-lg text-neutral-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                 >
                   <Trash2 className="size-4" />
@@ -371,16 +352,14 @@ export function FormulirAlamat() {
         >
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-sm font-extrabold text-neutral-950">
-              {editingId
-                ? "Ubah alamat"
-                : "Alamat baru"}
+              <T>{editingId ? "Ubah alamat" : "Alamat baru"}</T>
             </h3>
 
             <button
               type="button"
               onClick={tutupForm}
               disabled={isPending}
-              aria-label="Tutup formulir alamat"
+              aria-label={t("Tutup formulir alamat")}
               className="flex size-8 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100"
             >
               <X className="size-4" />
@@ -390,7 +369,7 @@ export function FormulirAlamat() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-2">
               <span className="text-xs font-semibold text-neutral-700">
-                Label alamat
+                <T>{"Label alamat"}</T>
               </span>
 
               <input
@@ -400,7 +379,7 @@ export function FormulirAlamat() {
                 }}
                 required
                 maxLength={60}
-                placeholder="Rumah / Kantor"
+                placeholder={t("Rumah / Kantor")}
                 disabled={isPending}
                 className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-yellow-400"
               />
@@ -408,7 +387,7 @@ export function FormulirAlamat() {
 
             <label className="space-y-2">
               <span className="text-xs font-semibold text-neutral-700">
-                Nama penerima
+                <T>{"Nama penerima"}</T>
               </span>
 
               <input
@@ -426,7 +405,7 @@ export function FormulirAlamat() {
 
             <label className="space-y-2">
               <span className="text-xs font-semibold text-neutral-700">
-                Nomor telepon
+                <T>{"Nomor telepon"}</T>
               </span>
 
               <input
@@ -445,7 +424,7 @@ export function FormulirAlamat() {
 
             <label className="space-y-2">
               <span className="text-xs font-semibold text-neutral-700">
-                Provinsi
+                <T>{"Provinsi"}</T>
               </span>
 
               <input
@@ -462,7 +441,7 @@ export function FormulirAlamat() {
 
             <label className="space-y-2">
               <span className="text-xs font-semibold text-neutral-700">
-                Kota / Kabupaten
+                <T>{"Kota / Kabupaten"}</T>
               </span>
 
               <input
@@ -479,7 +458,7 @@ export function FormulirAlamat() {
 
             <label className="space-y-2">
               <span className="text-xs font-semibold text-neutral-700">
-                Kecamatan
+                <T>{"Kecamatan"}</T>
               </span>
 
               <input
@@ -495,7 +474,7 @@ export function FormulirAlamat() {
 
             <label className="space-y-2">
               <span className="text-xs font-semibold text-neutral-700">
-                Kelurahan / Desa
+                <T>{"Kelurahan / Desa"}</T>
               </span>
 
               <input
@@ -511,7 +490,7 @@ export function FormulirAlamat() {
 
             <label className="space-y-2">
               <span className="text-xs font-semibold text-neutral-700">
-                Kode pos
+                <T>{"Kode pos"}</T>
               </span>
 
               <input
@@ -529,7 +508,7 @@ export function FormulirAlamat() {
 
             <label className="space-y-2 sm:col-span-2">
               <span className="text-xs font-semibold text-neutral-700">
-                Alamat lengkap
+                <T>{"Alamat lengkap"}</T>
               </span>
 
               <textarea
@@ -542,14 +521,14 @@ export function FormulirAlamat() {
                 maxLength={500}
                 rows={3}
                 disabled={isPending}
-                placeholder="Nama jalan, nomor rumah, RT/RW, dan patokan."
+                placeholder={t("Nama jalan, nomor rumah, RT/RW, dan patokan.")}
                 className="w-full resize-y rounded-lg border border-neutral-200 bg-white px-3 py-3 text-sm outline-none focus:border-yellow-400"
               />
             </label>
 
             <label className="space-y-2 sm:col-span-2">
               <span className="text-xs font-semibold text-neutral-700">
-                Catatan pengiriman
+                <T>{"Catatan pengiriman"}</T>
               </span>
 
               <textarea
@@ -560,7 +539,7 @@ export function FormulirAlamat() {
                 maxLength={500}
                 rows={2}
                 disabled={isPending}
-                placeholder="Opsional, misalnya rumah pagar hitam."
+                placeholder={t("Opsional, misalnya rumah pagar hitam.")}
                 className="w-full resize-y rounded-lg border border-neutral-200 bg-white px-3 py-3 text-sm outline-none focus:border-yellow-400"
               />
             </label>
@@ -576,8 +555,7 @@ export function FormulirAlamat() {
               disabled={isPending}
               className="size-4 accent-yellow-500"
             />
-
-            Jadikan alamat utama
+            <T>{"Jadikan alamat utama"}</T>
           </label>
 
           <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-100 pt-4">
@@ -587,7 +565,7 @@ export function FormulirAlamat() {
               disabled={isPending}
               className="h-10 rounded-xl border border-neutral-200 bg-white px-4 text-xs font-bold text-neutral-600 hover:bg-neutral-100"
             >
-              Batal
+              <T>{"Batal"}</T>
             </button>
 
             <button
@@ -598,12 +576,12 @@ export function FormulirAlamat() {
               {isPending ? (
                 <>
                   <LoaderCircle className="size-4 animate-spin" />
-                  Menyimpan...
+                  <T>{"Menyimpan..."}</T>
                 </>
               ) : (
                 <>
                   <Save className="size-4" />
-                  Simpan alamat
+                  <T>{"Simpan alamat"}</T>
                 </>
               )}
             </button>

@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -56,6 +58,8 @@ function isProdukBaru(createdAt: string): boolean {
 }
 
 export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
+  const { t } = useBahasa();
+
   const router = useRouter();
   const { isInWishlist, toggleWishlist, tambahKeKeranjang } = useAksiBelanja();
   const bandingkanItems = usePerbandinganStore((state) => state.items);
@@ -88,7 +92,7 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
     >
       <Link
         href={hrefProduk}
-        aria-label={`Lihat ${produk.name}`}
+        aria-label={t(`Lihat ${produk.name}`)}
         className="block size-full"
       >
         {produk.imageUrl ? (
@@ -103,7 +107,7 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
         ) : (
           <div
             className="flex h-full items-center justify-center"
-            aria-label="Gambar produk belum tersedia"
+            aria-label={t("Gambar produk belum tersedia")}
             role="img"
           >
             <Camera size={60} strokeWidth={1.1} className="text-[#C6CAD2]" />
@@ -114,7 +118,7 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
       {/* Badge Kiri Atas (Tanpa Pre-Order) */}
       {produk.isFeatured ? (
         <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-none bg-[#171717] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#FFD400]">
-          UNGGULAN
+          <T>{"UNGGULAN"}</T>
         </span>
       ) : baru ? (
         <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-none bg-[#FFD400] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#171717]">
@@ -126,11 +130,11 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
       <button
         type="button"
         onClick={() => toggleWishlist(produkPayload, produk.category.name)}
-        aria-label={
+        aria-label={t(
           disukai
             ? `Hapus ${produk.name} dari wishlist`
-            : `Simpan ${produk.name} ke wishlist`
-        }
+            : `Simpan ${produk.name} ke wishlist`,
+        )}
         aria-pressed={disukai}
         className={`absolute right-2.5 top-2.5 flex size-8 items-center justify-center rounded-none border shadow-2xs transition-all ${
           disukai
@@ -162,7 +166,9 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
         }`}
       >
         <Zap size={13} />
-        <span>{produk.stock > 0 ? "Beli Sekarang" : "Stok Habis"}</span>
+        <span>
+          <T>{produk.stock > 0 ? "Beli Sekarang" : "Stok Habis"}</T>
+        </span>
       </button>
 
       <button
@@ -176,7 +182,9 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
         }`}
       >
         <ShoppingCart size={13} />
-        <span>Tambah ke Keranjang</span>
+        <span>
+          <T>{"Tambah ke Keranjang"}</T>
+        </span>
       </button>
 
       <label className="flex cursor-pointer items-center justify-center gap-1.5 border-t border-[#F1F3F5] pt-2 text-[11px] font-semibold text-[#525866] select-none hover:text-[#171717]">
@@ -186,7 +194,9 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
           onChange={() => toggleBandingkan(produk)}
           className="size-3.5 cursor-pointer accent-[#171717]"
         />
-        <span>Bandingkan</span>
+        <span>
+          <T>{"Bandingkan"}</T>
+        </span>
       </label>
     </div>
   );
@@ -234,7 +244,7 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
               <div className="mt-0.5 flex items-center gap-2 text-[11px]">
                 <span className="inline-flex items-center gap-1 text-[#737987]">
                   <ShieldCheck size={13} className="text-[#D6AC00]" />
-                  Original &amp; Garansi Resmi
+                  <T>{"Original & Garansi Resmi"}</T>
                 </span>
               </div>
             </div>
@@ -244,7 +254,7 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
                 className={`size-2 shrink-0 rounded-none ${statusStok.dotClass}`}
               />
               <span className={`text-[11px] font-bold ${statusStok.textClass}`}>
-                {statusStok.label}
+                <T>{statusStok.label}</T>
               </span>
             </div>
           </div>
@@ -279,7 +289,9 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
 
           <div className="mt-1.5 flex items-center gap-1 text-[11px] text-[#737987]">
             <ShieldCheck size={13} className="shrink-0 text-[#D6AC00]" />
-            <span className="truncate">Original &amp; Garansi Resmi</span>
+            <span className="truncate">
+              <T>{"Original & Garansi Resmi"}</T>
+            </span>
           </div>
 
           <p className="mt-2 truncate text-base font-black tracking-tight text-[#171717]">
@@ -291,7 +303,7 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
               className={`size-2 shrink-0 rounded-none ${statusStok.dotClass}`}
             />
             <span className={`text-[11px] font-bold ${statusStok.textClass}`}>
-              {statusStok.label}
+              <T>{statusStok.label}</T>
             </span>
           </div>
         </Link>

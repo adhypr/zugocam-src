@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -56,6 +58,8 @@ export function SidebarFilterProduk({
   onReset,
   onTutup,
 }: SidebarFilterProdukProps) {
+  const { t } = useBahasa();
+
   const [cariBrand, setCariBrand] = useState("");
   const [minInput, setMinInput] = useState(
     minPriceAktif !== undefined ? String(minPriceAktif) : "",
@@ -120,14 +124,16 @@ export function SidebarFilterProduk({
       <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3">
         <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#171717]">
           <SlidersHorizontal size={14} />
-          <span>Filter Produk</span>
+          <span>
+            <T>{"Filter Produk"}</T>
+          </span>
         </div>
 
         {onTutup && (
           <button
             type="button"
             onClick={onTutup}
-            aria-label="Sembunyikan panel filter"
+            aria-label={t("Sembunyikan panel filter")}
             className="flex size-6 items-center justify-center rounded-none text-[#525866] transition-colors hover:bg-[#F4F5F7] hover:text-[#171717]"
           >
             <X size={15} />
@@ -142,7 +148,9 @@ export function SidebarFilterProduk({
           onClick={() => setBukaKategori((prev) => !prev)}
           className="flex w-full items-center justify-between text-left text-xs font-extrabold text-[#171717]"
         >
-          <span>Kategori</span>
+          <span>
+            <T>{"Kategori"}</T>
+          </span>
           <ChevronDown
             size={14}
             className={`transition-transform ${bukaKategori ? "rotate-180" : ""}`}
@@ -164,7 +172,7 @@ export function SidebarFilterProduk({
                   kategoriAktif === "" ? "font-bold text-[#171717]" : ""
                 }
               >
-                Semua Kategori
+                <T>{"Semua Kategori"}</T>
               </span>
             </label>
 
@@ -226,7 +234,7 @@ export function SidebarFilterProduk({
                 type="text"
                 value={cariBrand}
                 onChange={(event) => setCariBrand(event.target.value)}
-                placeholder="Cari brand..."
+                placeholder={t("Cari brand...")}
                 className="h-8 w-full rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-8 pr-2.5 text-xs text-[#171717] placeholder:text-[#858B96] focus:border-[#171717] focus:bg-white focus:outline-none"
               />
             </div>
@@ -245,7 +253,7 @@ export function SidebarFilterProduk({
                     brandAktif === "" ? "font-bold text-[#171717]" : ""
                   }
                 >
-                  Semua Brand
+                  <T>{"Semua Brand"}</T>
                 </span>
               </label>
 
@@ -281,7 +289,9 @@ export function SidebarFilterProduk({
           onClick={() => setBukaHarga((prev) => !prev)}
           className="flex w-full items-center justify-between text-left text-xs font-extrabold text-[#171717]"
         >
-          <span>Rentang Harga</span>
+          <span>
+            <T>{"Rentang Harga"}</T>
+          </span>
           <ChevronDown
             size={14}
             className={`transition-transform ${bukaHarga ? "rotate-180" : ""}`}
@@ -315,7 +325,7 @@ export function SidebarFilterProduk({
                 type="submit"
                 className="h-8 w-full rounded-none bg-[#FFD400] text-[11px] font-black uppercase tracking-wider text-[#171717] transition-colors hover:bg-[#E9BD00]"
               >
-                Terapkan
+                <T>{"Terapkan"}</T>
               </button>
             </form>
 
@@ -336,7 +346,7 @@ export function SidebarFilterProduk({
                       className="size-3.5 cursor-pointer accent-[#FFD400]"
                     />
                     <span className={aktif ? "font-bold text-[#171717]" : ""}>
-                      {preset.label}
+                      <T>{preset.label}</T>
                     </span>
                   </label>
                 );
@@ -353,7 +363,9 @@ export function SidebarFilterProduk({
           onClick={() => setBukaStok((prev) => !prev)}
           className="flex w-full items-center justify-between text-left text-xs font-extrabold text-[#171717]"
         >
-          <span>Ketersediaan</span>
+          <span>
+            <T>{"Ketersediaan"}</T>
+          </span>
           <ChevronDown
             size={14}
             className={`transition-transform ${bukaStok ? "rotate-180" : ""}`}
@@ -383,7 +395,7 @@ export function SidebarFilterProduk({
                     className="size-3.5 cursor-pointer accent-[#FFD400]"
                   />
                   <span className={aktif ? "font-bold text-[#171717]" : ""}>
-                    {opsi.label}
+                    <T>{opsi.label}</T>
                   </span>
                 </label>
               );
@@ -399,7 +411,7 @@ export function SidebarFilterProduk({
           onClick={() => handleSubmitHarga()}
           className="h-9 w-full rounded-none bg-[#FFD400] text-[11px] font-black uppercase tracking-wider text-[#171717] transition-colors hover:bg-[#E9BD00]"
         >
-          Terapkan Filter
+          <T>{"Terapkan Filter"}</T>
         </button>
 
         <button
@@ -407,7 +419,7 @@ export function SidebarFilterProduk({
           onClick={onReset}
           className="h-9 w-full rounded-none border border-[#D1D5DB] bg-white text-[11px] font-extrabold uppercase tracking-wider text-[#171717] transition-colors hover:border-[#171717]"
         >
-          Reset Semua
+          <T>{"Reset Semua"}</T>
         </button>
       </div>
     </aside>

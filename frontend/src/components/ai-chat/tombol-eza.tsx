@@ -1,15 +1,12 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useState } from "react";
 
-import {
-  MessageCircle,
-  X,
-} from "lucide-react";
+import { MessageCircle, X } from "lucide-react";
 
-import type {
-  AiMode,
-} from "@/features/ai-chat/ai-chat.types";
+import type { AiMode } from "@/features/ai-chat/ai-chat.types";
 
 import { PanelEza } from "./panel-eza";
 
@@ -21,11 +18,9 @@ interface TombolEzaProps {
 }
 
 // Tombol floating untuk membuka panel Eza.
-export function TombolEza({
-  mode,
-  productSlug,
-  productName,
-}: TombolEzaProps) {
+export function TombolEza({ mode, productSlug, productName }: TombolEzaProps) {
+  const { t } = useBahasa();
+
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -33,16 +28,8 @@ export function TombolEza({
       {isOpen && (
         <PanelEza
           mode={mode}
-          {...(
-            productSlug === undefined
-              ? {}
-              : { productSlug }
-          )}
-          {...(
-            productName === undefined
-              ? {}
-              : { productName }
-          )}
+          {...(productSlug === undefined ? {} : { productSlug })}
+          {...(productName === undefined ? {} : { productName })}
           onClose={() => setIsOpen(false)}
         />
       )}
@@ -50,11 +37,7 @@ export function TombolEza({
       <button
         type="button"
         onClick={() => setIsOpen((current) => !current)}
-        aria-label={
-          isOpen
-            ? "Tutup asisten Eza"
-            : "Buka asisten Eza"
-        }
+        aria-label={t(isOpen ? "Tutup asisten Eza" : "Buka asisten Eza")}
         aria-expanded={isOpen}
         className="fixed bottom-5 right-4 z-70 flex h-14 items-center gap-2 rounded-full bg-yellow-400 px-5 text-sm font-bold text-neutral-950 shadow-xl transition hover:-translate-y-1 hover:bg-yellow-300 hover:shadow-2xl sm:right-6"
       >
@@ -65,7 +48,7 @@ export function TombolEza({
         )}
 
         <span>
-          {isOpen ? "Tutup Eza" : "Tanya Eza"}
+          <T>{isOpen ? "Tutup Eza" : "Tanya Eza"}</T>
         </span>
       </button>
     </>

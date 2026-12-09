@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -9,6 +11,8 @@ import { PanelEza } from "@/components/ai-chat/panel-eza";
 import { useDaftarKategori } from "@/features/kategori/kategori.hooks";
 
 export function PencarianGlobal() {
+  const { t } = useBahasa();
+
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -69,7 +73,7 @@ export function PencarianGlobal() {
         {/* Dropdown Kategori */}
         <div className="relative hidden shrink-0 items-center border-r border-[#E5E7EB] pl-2.5 pr-2 sm:flex">
           <label htmlFor="pencarian-kategori" className="sr-only">
-            Kategori pencarian
+            <T>{"Kategori pencarian"}</T>
           </label>
           <select
             id="pencarian-kategori"
@@ -79,7 +83,7 @@ export function PencarianGlobal() {
           >
             {kategoriPencarian.map((item) => (
               <option key={item.value} value={item.value}>
-                {item.label}
+                <T>{item.label}</T>
               </option>
             ))}
           </select>
@@ -91,7 +95,7 @@ export function PencarianGlobal() {
 
         {/* Input Pencarian */}
         <label htmlFor="pencarian-input" className="sr-only">
-          Cari kamera dan perlengkapan fotografi
+          <T>{"Cari kamera dan perlengkapan fotografi"}</T>
         </label>
         <input
           id="pencarian-input"
@@ -99,7 +103,7 @@ export function PencarianGlobal() {
           type="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Cari produk, brand, atau kategori kamera..."
+          placeholder={t("Cari produk, brand, atau kategori kamera...")}
           className="min-w-0 flex-1 bg-transparent px-3 py-1.5 text-xs text-[#171717] placeholder:text-[#858B96] focus:outline-none"
         />
 
@@ -108,7 +112,7 @@ export function PencarianGlobal() {
           <button
             type="button"
             onClick={handleClearQuery}
-            aria-label="Bersihkan pencarian"
+            aria-label={t("Bersihkan pencarian")}
             className="shrink-0 p-1.5 text-[#858B96] transition-colors hover:text-[#171717]"
           >
             <X size={14} />
@@ -121,7 +125,9 @@ export function PencarianGlobal() {
             type="button"
             onClick={() => setIsEzaOpen((prev) => !prev)}
             aria-expanded={isEzaOpen}
-            title="Tanya asisten AI Eza untuk rekomendasi & pencarian kamera"
+            title={t(
+              "Tanya asisten AI Eza untuk rekomendasi & pencarian kamera",
+            )}
             className={`flex shrink-0 items-center gap-1.5 rounded-none border px-2.5 py-1.5 text-[11px] font-extrabold transition-all ${
               isEzaOpen
                 ? "border-[#FFD400] bg-[#FFF5B8] text-[#171717]"
@@ -129,16 +135,20 @@ export function PencarianGlobal() {
             }`}
           >
             <Bot size={14} className="text-[#D6AC00]" />
-            <span>Tanya Eza</span>
+            <span>
+              <T>{"Tanya Eza"}</T>
+            </span>
           </button>
 
           <button
             type="submit"
-            aria-label="Cari produk"
+            aria-label={t("Cari produk")}
             className="flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-none bg-[#FFD400] px-3 text-xs font-bold text-[#171717] transition-colors hover:bg-[#E9BD00]"
           >
             <Search size={15} strokeWidth={2.5} />
-            <span className="hidden xl:inline">Cari</span>
+            <span className="hidden xl:inline">
+              <T>{"Cari"}</T>
+            </span>
           </button>
         </div>
       </form>

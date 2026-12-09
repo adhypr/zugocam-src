@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -29,6 +31,8 @@ import { useValidasiPromo } from "@/features/promo/promo.hooks";
 import { formatRupiah } from "@/lib/format-rupiah";
 
 export function KontenKeranjang() {
+  const { t } = useBahasa();
+
   const router = useRouter();
   const { data: user, isLoading: isAuthLoading } = usePenggunaAktif();
 
@@ -136,11 +140,11 @@ export function KontenKeranjang() {
     event.preventDefault();
     const kode = kodeVoucherInput.trim().toUpperCase();
     if (!kode) {
-      toast.error("Masukkan kode voucher terlebih dahulu.");
+      toast.error(t("Masukkan kode voucher terlebih dahulu."));
       return;
     }
     if (subtotalTerpilih <= 0) {
-      toast.error("Pilih minimal 1 produk untuk memakai voucher.");
+      toast.error(t("Pilih minimal 1 produk untuk memakai voucher."));
       return;
     }
 
@@ -154,7 +158,7 @@ export function KontenKeranjang() {
         name: hasil.promo.name,
         discountAmount: hasil.calculation.discountAmount,
       });
-      toast.success(`Voucher ${hasil.promo.code} berhasil diterapkan!`);
+      toast.success(t(`Voucher ${hasil.promo.code} berhasil diterapkan!`));
     } catch {
       // Error toast sudah ditangani oleh hook useValidasiPromo
     }
@@ -162,7 +166,7 @@ export function KontenKeranjang() {
 
   function handleLanjutCheckout() {
     if (itemTerpilih.length === 0) {
-      toast.error("Pilih minimal 1 produk untuk dilanjutkan ke checkout.");
+      toast.error(t("Pilih minimal 1 produk untuk dilanjutkan ke checkout."));
       return;
     }
     setSelectedIdsStore(idTerpilih);
@@ -183,26 +187,36 @@ export function KontenKeranjang() {
               className="inline-flex items-center gap-1 font-medium hover:text-[#171717]"
             >
               <Home className="size-3.5" />
-              <span>Beranda</span>
+              <span>
+                <T>{"Beranda"}</T>
+              </span>
             </Link>
             <ChevronRight className="size-3.5 text-[#A3A3A3]" />
-            <span className="font-bold text-[#171717]">Keranjang Belanja</span>
+            <span className="font-bold text-[#171717]">
+              <T>{"Keranjang Belanja"}</T>
+            </span>
           </nav>
 
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717] sm:text-3xl">
-                Keranjang Belanja
+                <T>{"Keranjang Belanja"}</T>
               </h1>
               <p className="mt-1 text-xs text-[#525252] sm:text-sm">
-                Periksa koleksi kamera &amp; perlengkapan pilihan Anda sebelum
-                melanjutkan ke proses checkout.
+                <T>
+                  {
+                    "Periksa koleksi kamera & perlengkapan pilihan Anda sebelum melanjutkan ke proses checkout."
+                  }
+                </T>
               </p>
               {user && isHydrated && items.length > 0 && (
                 <p className="mt-1 text-xs font-semibold text-[#171717]">
-                  Keranjang Anda berisi{" "}
+                  <T>{"Keranjang Anda berisi"}</T>
+                  <T> </T>
                   <strong>
-                    {items.length} produk ({totalQtySemua} item)
+                    {items.length}
+                    <T>{" produk ("}</T>
+                    {totalQtySemua} item)
                   </strong>
                   .
                 </p>
@@ -228,12 +242,15 @@ export function KontenKeranjang() {
             </div>
 
             <h2 className="mt-5 text-xl font-black uppercase text-[#171717]">
-              Masuk untuk Melihat Keranjang
+              <T>{"Masuk untuk Melihat Keranjang"}</T>
             </h2>
 
             <p className="mt-2 max-w-md text-xs leading-relaxed text-[#525252] sm:text-sm">
-              Kamu perlu masuk ke akun ZUGOCAM terlebih dahulu untuk menambahkan
-              produk ke keranjang dan melanjutkan proses checkout.
+              <T>
+                {
+                  "Kamu perlu masuk ke akun ZUGOCAM terlebih dahulu untuk menambahkan produk ke keranjang dan melanjutkan proses checkout."
+                }
+              </T>
             </p>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -241,7 +258,9 @@ export function KontenKeranjang() {
                 href="/masuk?next=%2Fkeranjang"
                 className="inline-flex h-11 items-center gap-2 rounded-none bg-[#FFD400] px-6 text-xs font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#E5BE00]"
               >
-                <span>Masuk ke Akun</span>
+                <span>
+                  <T>{"Masuk ke Akun"}</T>
+                </span>
                 <ArrowRight className="size-4" />
               </Link>
 
@@ -250,7 +269,9 @@ export function KontenKeranjang() {
                 className="inline-flex h-11 items-center gap-2 rounded-none border border-[#171717] bg-white px-5 text-xs font-bold uppercase text-[#171717] transition hover:bg-[#F9FAFB]"
               >
                 <Heart className="size-4" />
-                <span>Lihat Wishlist</span>
+                <span>
+                  <T>{"Lihat Wishlist"}</T>
+                </span>
               </Link>
             </div>
           </div>
@@ -261,19 +282,24 @@ export function KontenKeranjang() {
             </div>
 
             <h2 className="mt-5 text-xl font-black uppercase text-[#171717]">
-              Keranjang Belanja Kosong
+              <T>{"Keranjang Belanja Kosong"}</T>
             </h2>
 
             <p className="mt-2 max-w-md text-xs leading-relaxed text-[#525252] sm:text-sm">
-              Belum ada kamera, lensa, atau aksesoris di keranjang Anda. Yuk
-              jelajahi katalog resmi ZUGOCAM!
+              <T>
+                {
+                  "Belum ada kamera, lensa, atau aksesoris di keranjang Anda. Yuk jelajahi katalog resmi ZUGOCAM!"
+                }
+              </T>
             </p>
 
             <Link
               href="/produk"
               className="mt-6 inline-flex h-11 items-center gap-2 rounded-none bg-[#FFD400] px-6 text-xs font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#E5BE00]"
             >
-              <span>Jelajahi Katalog</span>
+              <span>
+                <T>{"Jelajahi Katalog"}</T>
+              </span>
               <ArrowRight className="size-4" />
             </Link>
           </div>
@@ -291,7 +317,10 @@ export function KontenKeranjang() {
                       onChange={togglePilihSemua}
                       className="size-4 cursor-pointer accent-[#171717]"
                     />
-                    <span>Pilih Semua ({items.length})</span>
+                    <span>
+                      <T>{"Pilih Semua ("}</T>
+                      {items.length})
+                    </span>
                   </label>
 
                   <button
@@ -301,7 +330,9 @@ export function KontenKeranjang() {
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-[#525252] transition hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Trash2 className="size-3.5" />
-                    <span>Hapus Produk Terpilih</span>
+                    <span>
+                      <T>{"Hapus Produk Terpilih"}</T>
+                    </span>
                   </button>
                 </div>
 
@@ -321,7 +352,7 @@ export function KontenKeranjang() {
                           <input
                             type="checkbox"
                             checked={terpilih}
-                            aria-label={`Pilih ${item.name}`}
+                            aria-label={t(`Pilih ${item.name}`)}
                             onChange={() => togglePilihSatu(item.productId)}
                             className="mt-1 size-4 shrink-0 cursor-pointer accent-[#171717]"
                           />
@@ -359,7 +390,10 @@ export function KontenKeranjang() {
                             </p>
                             <p className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
                               <span className="size-2 bg-emerald-500" />
-                              <span>Tersedia (Stok: {item.stock})</span>
+                              <span>
+                                <T>{"Tersedia (Stok: "}</T>
+                                {item.stock})
+                              </span>
                             </p>
                             <p className="text-xs font-bold text-[#171717]">
                               {formatRupiah(item.price)} / unit
@@ -372,7 +406,7 @@ export function KontenKeranjang() {
                           <div className="inline-flex h-9 items-center rounded-none border border-[#D4D4D4] bg-white">
                             <button
                               type="button"
-                              aria-label={`Kurangi jumlah ${item.name}`}
+                              aria-label={t(`Kurangi jumlah ${item.name}`)}
                               disabled={item.quantity <= 1}
                               onClick={() =>
                                 ubahKuantitas(item.productId, item.quantity - 1)
@@ -386,7 +420,7 @@ export function KontenKeranjang() {
                             </span>
                             <button
                               type="button"
-                              aria-label={`Tambah jumlah ${item.name}`}
+                              aria-label={t(`Tambah jumlah ${item.name}`)}
                               disabled={item.quantity >= item.stock}
                               onClick={() =>
                                 ubahKuantitas(item.productId, item.quantity + 1)
@@ -405,7 +439,7 @@ export function KontenKeranjang() {
 
                           <button
                             type="button"
-                            aria-label={`Hapus ${item.name}`}
+                            aria-label={t(`Hapus ${item.name}`)}
                             onClick={() => {
                               hapusItem(item.productId);
                               toast(`${item.name} dihapus dari keranjang.`);
@@ -428,7 +462,9 @@ export function KontenKeranjang() {
                   className="inline-flex h-10 items-center gap-2 rounded-none border border-[#D4D4D4] bg-white px-4 text-xs font-bold text-[#171717] transition hover:border-[#171717]"
                 >
                   <ArrowLeft className="size-3.5" />
-                  <span>Lanjutkan Belanja</span>
+                  <span>
+                    <T>{"Lanjutkan Belanja"}</T>
+                  </span>
                 </Link>
 
                 <button
@@ -437,7 +473,9 @@ export function KontenKeranjang() {
                   className="inline-flex h-10 items-center gap-2 rounded-none border border-[#D4D4D4] bg-white px-4 text-xs font-bold text-[#525252] transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
                 >
                   <Trash2 className="size-3.5" />
-                  <span>Kosongkan Keranjang</span>
+                  <span>
+                    <T>{"Kosongkan Keranjang"}</T>
+                  </span>
                 </button>
               </div>
             </div>
@@ -447,7 +485,7 @@ export function KontenKeranjang() {
               {/* Kartu Kode Voucher */}
               <div className="rounded-none border border-[#E5E7EB] bg-white p-4">
                 <h2 className="text-xs font-black uppercase tracking-wide text-[#171717]">
-                  Masukkan Kode Voucher
+                  <T>{"Masukkan Kode Voucher"}</T>
                 </h2>
 
                 <form
@@ -460,7 +498,7 @@ export function KontenKeranjang() {
                     onChange={(event) =>
                       setKodeVoucherInput(event.target.value.toUpperCase())
                     }
-                    placeholder="Masukkan kode promo Anda..."
+                    placeholder={t("Masukkan kode promo Anda...")}
                     className="h-9 min-w-0 flex-1 rounded-none border border-[#D4D4D4] px-3 text-xs font-semibold uppercase text-[#171717] placeholder:normal-case placeholder:text-[#9CA3AF] focus:border-[#171717] focus:outline-none"
                   />
                   <button
@@ -468,7 +506,7 @@ export function KontenKeranjang() {
                     disabled={validasiPromoMutation.isPending}
                     className="h-9 shrink-0 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#E5BE00] disabled:opacity-50"
                   >
-                    {validasiPromoMutation.isPending ? "..." : "Gunakan"}
+                    <T>{validasiPromoMutation.isPending ? "..." : "Gunakan"}</T>
                   </button>
                 </form>
 
@@ -483,7 +521,7 @@ export function KontenKeranjang() {
                         setVoucher(null);
                         setKodeVoucherInput("");
                       }}
-                      aria-label="Hapus voucher"
+                      aria-label={t("Hapus voucher")}
                       className="text-[#525252] hover:text-red-600"
                     >
                       <X className="size-3.5" />
@@ -495,12 +533,15 @@ export function KontenKeranjang() {
               {/* Kartu Ringkasan Pesanan */}
               <div className="rounded-none border border-[#E5E7EB] bg-white p-4">
                 <h2 className="border-b border-[#E5E7EB] pb-3 text-xs font-black uppercase tracking-wide text-[#171717]">
-                  Ringkasan Pesanan
+                  <T>{"Ringkasan Pesanan"}</T>
                 </h2>
 
                 <div className="space-y-2.5 py-3 text-xs">
                   <div className="flex items-center justify-between text-[#525252]">
-                    <span>Subtotal Produk ({totalQtyTerpilih} item)</span>
+                    <span>
+                      <T>{"Subtotal Produk ("}</T>
+                      {totalQtyTerpilih} item)
+                    </span>
                     <span className="font-bold text-[#171717]">
                       {formatRupiah(subtotalTerpilih)}
                     </span>
@@ -517,7 +558,7 @@ export function KontenKeranjang() {
                             setVoucher(null);
                             setKodeVoucherInput("");
                           }}
-                          aria-label="Hapus voucher"
+                          aria-label={t("Hapus voucher")}
                         >
                           <X className="size-3" />
                         </button>
@@ -526,15 +567,18 @@ export function KontenKeranjang() {
                   )}
 
                   <p className="pt-1 text-[11px] leading-relaxed text-[#737373]">
-                    Ongkos kirim dan biaya tambahan akan ditampilkan pada tahap
-                    pengiriman setelah alamat tujuan diisi.
+                    <T>
+                      {
+                        "Ongkos kirim dan biaya tambahan akan ditampilkan pada tahap pengiriman setelah alamat tujuan diisi."
+                      }
+                    </T>
                   </p>
                 </div>
 
                 {/* Strip Kuning Total Harga */}
                 <div className="flex items-center justify-between bg-[#FFD400] px-3.5 py-2.5">
                   <span className="text-xs font-black uppercase tracking-wide text-[#171717]">
-                    Total Harga
+                    <T>{"Total Harga"}</T>
                   </span>
                   <span className="text-base font-black text-[#171717]">
                     {formatRupiah(totalPembayaran)}
@@ -548,7 +592,9 @@ export function KontenKeranjang() {
                   className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wider text-[#171717] transition hover:bg-[#E5BE00] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <ShoppingCart className="size-4" />
-                  <span>Lanjut ke Checkout</span>
+                  <span>
+                    <T>{"Lanjut ke Checkout"}</T>
+                  </span>
                   <ArrowRight className="size-4" />
                 </button>
               </div>

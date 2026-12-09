@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LanguageProvider } from "@/i18n/language-provider";
 
 import { PitaPengumuman } from "@/components/layout/pita-pengumuman";
 import { HeaderToko } from "@/components/layout/header-toko";
@@ -15,7 +16,7 @@ interface TokoLayoutProps {
 
 export default function TokoLayout({ children }: TokoLayoutProps) {
   return (
-    <>
+    <LanguageProvider>
       <PitaPengumuman />
 
       <HeaderToko />
@@ -33,6 +34,6 @@ export default function TokoLayout({ children }: TokoLayoutProps) {
       <ModalPromptMasuk />
 
       <BarPerbandingan />
-    </>
+    </LanguageProvider>
   );
 }

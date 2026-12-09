@@ -1,14 +1,9 @@
 "use client";
+import { useBahasa } from "@/i18n/language.store";
 
-import type {
-  KeyboardEvent,
-  SubmitEvent,
-} from "react";
+import type { KeyboardEvent, SubmitEvent } from "react";
 
-import {
-  LoaderCircle,
-  Send,
-} from "lucide-react";
+import { LoaderCircle, Send } from "lucide-react";
 
 // Properti input percakapan.
 interface InputChatProps {
@@ -25,19 +20,17 @@ export function InputChat({
   onChange,
   onSend,
 }: InputChatProps) {
+  const { t } = useBahasa();
+
   // Mengirim pesan melalui formulir.
-  function handleSubmit(
-    event: SubmitEvent<HTMLFormElement>,
-  ) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     onSend(value);
   }
 
   // Enter mengirim pesan, Shift + Enter membuat baris baru.
-  function handleKeyDown(
-    event: KeyboardEvent<HTMLTextAreaElement>,
-  ) {
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (
       event.key === "Enter" &&
       !event.shiftKey &&
@@ -58,8 +51,8 @@ export function InputChat({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="Tulis pertanyaanmu..."
-        aria-label="Pesan untuk Eza"
+        placeholder={t("Tulis pertanyaanmu...")}
+        aria-label={t("Pesan untuk Eza")}
         rows={1}
         maxLength={1500}
         disabled={isLoading}
@@ -69,7 +62,7 @@ export function InputChat({
       <button
         type="submit"
         disabled={isLoading || value.trim().length < 3}
-        aria-label="Kirim pesan"
+        aria-label={t("Kirim pesan")}
         className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400 text-neutral-950 transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isLoading ? (

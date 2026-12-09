@@ -1,8 +1,7 @@
 "use client";
+import { T } from "@/i18n/text";
 
-import type {
-  ArtikelDetail,
-} from "@/features/artikel/artikel.types";
+import type { ArtikelDetail } from "@/features/artikel/artikel.types";
 
 // Properti konten artikel.
 interface KontenArtikelProps {
@@ -11,9 +10,7 @@ interface KontenArtikelProps {
 
 // Menampilkan konten artikel sebagai teks yang aman.
 // Konten tidak dieksekusi sebagai HTML mentah.
-export function KontenArtikel({
-  artikel,
-}: KontenArtikelProps) {
+export function KontenArtikel({ artikel }: KontenArtikelProps) {
   const paragraf = artikel.content
     .trim()
     .split(/\n\s*\n/)
@@ -28,7 +25,7 @@ export function KontenArtikel({
             key={`${index}-${teks.slice(0, 24)}`}
             className="whitespace-pre-wrap wrap-break-word"
           >
-            {teks}
+            <T>{teks}</T>
           </p>
         ))}
       </div>

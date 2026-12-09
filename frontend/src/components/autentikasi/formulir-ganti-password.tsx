@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useState } from "react";
 import { z } from "zod";
@@ -6,11 +8,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import {
-  Eye,
-  EyeOff,
-  LockKeyhole,
-} from "lucide-react";
+import { Eye, EyeOff, LockKeyhole } from "lucide-react";
 
 import { toast } from "sonner";
 
@@ -18,39 +16,25 @@ import { Button } from "@/components/ui/button";
 
 const skemaGantiPassword = z
   .object({
-    currentPassword: z
-      .string()
-      .min(1, "Password saat ini wajib diisi."),
+    currentPassword: z.string().min(1, "Password saat ini wajib diisi."),
 
     newPassword: z
       .string()
       .min(8, "Password baru minimal 8 karakter.")
       .max(128, "Password baru maksimal 128 karakter."),
 
-    confirmPassword: z
-      .string()
-      .min(1, "Konfirmasi password wajib diisi."),
+    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi."),
   })
-  .refine(
-    (values) =>
-      values.newPassword === values.confirmPassword,
-    {
-      message: "Konfirmasi password tidak sama.",
-      path: ["confirmPassword"],
-    },
-  )
-  .refine(
-    (values) =>
-      values.currentPassword !== values.newPassword,
-    {
-      message: "Password baru harus berbeda dari password lama.",
-      path: ["newPassword"],
-    },
-  );
+  .refine((values) => values.newPassword === values.confirmPassword, {
+    message: "Konfirmasi password tidak sama.",
+    path: ["confirmPassword"],
+  })
+  .refine((values) => values.currentPassword !== values.newPassword, {
+    message: "Password baru harus berbeda dari password lama.",
+    path: ["newPassword"],
+  });
 
-type GantiPasswordFormValues = z.infer<
-  typeof skemaGantiPassword
->;
+type GantiPasswordFormValues = z.infer<typeof skemaGantiPassword>;
 
 interface FormulirGantiPasswordProps {
   readonly onSubmit: (input: {
@@ -65,8 +49,9 @@ export function FormulirGantiPassword({
   onSubmit,
   sedangMemproses = false,
 }: FormulirGantiPasswordProps) {
-  const [passwordTerlihat, setPasswordTerlihat] =
-    useState(false);
+  const { t } = useBahasa();
+
+  const [passwordTerlihat, setPasswordTerlihat] = useState(false);
 
   const {
     register,
@@ -82,9 +67,7 @@ export function FormulirGantiPassword({
     },
   });
 
-  async function handleGantiPassword(
-    values: GantiPasswordFormValues,
-  ) {
+  async function handleGantiPassword(values: GantiPasswordFormValues) {
     try {
       await onSubmit({
         currentPassword: values.currentPassword,
@@ -93,9 +76,9 @@ export function FormulirGantiPassword({
 
       reset();
 
-      toast.success("Password berhasil diperbarui.");
+      toast.success(t("Password berhasil diperbarui."));
     } catch {
-      toast.error("Gagal memperbarui password.");
+      toast.error(t("Gagal memperbarui password."));
     }
   }
 
@@ -135,7 +118,7 @@ export function FormulirGantiPassword({
               htmlFor={field.name}
               className="mb-2 block text-sm font-bold text-[#171717]"
             >
-              {field.label}
+              <T>{field.label}</T>
             </label>
 
             <div
@@ -145,16 +128,13 @@ export function FormulirGantiPassword({
                   : "border-[#E5E7EB] focus-within:border-[#D6AC00]"
               }`}
             >
-              <LockKeyhole
-                size={19}
-                className="text-[#858B96]"
-              />
+              <LockKeyhole size={19} className="text-[#858B96]" />
 
               <input
                 id={field.name}
                 type={passwordTerlihat ? "text" : "password"}
                 autoComplete={field.autoComplete}
-                placeholder={field.placeholder}
+                placeholder={t(field.placeholder)}
                 aria-invalid={Boolean(error)}
                 {...register(field.name)}
                 className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none"
@@ -162,27 +142,21 @@ export function FormulirGantiPassword({
 
               <button
                 type="button"
-                aria-label={
+                aria-label={t(
                   passwordTerlihat
                     ? "Sembunyikan password"
-                    : "Tampilkan password"
-                }
-                onClick={() =>
-                  setPasswordTerlihat((value) => !value)
-                }
+                    : "Tampilkan password",
+                )}
+                onClick={() => setPasswordTerlihat((value) => !value)}
                 className="text-[#858B96]"
               >
-                {passwordTerlihat ? (
-                  <EyeOff size={19} />
-                ) : (
-                  <Eye size={19} />
-                )}
+                {passwordTerlihat ? <EyeOff size={19} /> : <Eye size={19} />}
               </button>
             </div>
 
             {error && (
               <p className="mt-1 text-xs text-red-600">
-                {error.message}
+                <T>{error.message}</T>
               </p>
             )}
           </div>
@@ -195,9 +169,9 @@ export function FormulirGantiPassword({
         disabled={sedangMemproses}
         className="w-full rounded-xl"
       >
-        {sedangMemproses
-          ? "Memperbarui password..."
-          : "Simpan Password Baru"}
+        <T>
+          {sedangMemproses ? "Memperbarui password..." : "Simpan Password Baru"}
+        </T>
       </Button>
     </form>
   );

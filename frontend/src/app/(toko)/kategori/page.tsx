@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -79,10 +80,14 @@ export default function KategoriPage() {
               className="inline-flex items-center gap-1 font-medium hover:text-[#171717]"
             >
               <Home className="size-3.5" />
-              <span>Beranda</span>
+              <span>
+                <T>{"Beranda"}</T>
+              </span>
             </Link>
             <ChevronRight className="size-3.5 text-[#A3A3A3]" />
-            <span className="font-bold text-[#171717]">Kategori</span>
+            <span className="font-bold text-[#171717]">
+              <T>{"Kategori"}</T>
+            </span>
           </nav>
 
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -90,13 +95,15 @@ export default function KategoriPage() {
               <div className="flex items-center gap-3">
                 <span className="h-8 w-1.5 bg-[#FFD400]" />
                 <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717] sm:text-3xl">
-                  Kategori Produk
+                  <T>{"Kategori Produk"}</T>
                 </h1>
               </div>
               <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#525252] sm:text-sm">
-                Pilih kategori untuk melihat produknya secara langsung di
-                halaman ini, atau buka katalog lengkap untuk filter brand,
-                harga, dan spesifikasi.
+                <T>
+                  {
+                    "Pilih kategori untuk melihat produknya secara langsung di halaman ini, atau buka katalog lengkap untuk filter brand, harga, dan spesifikasi."
+                  }
+                </T>
               </p>
             </div>
 
@@ -110,7 +117,7 @@ export default function KategoriPage() {
                     {isLoading ? "—" : totalKategori}
                   </p>
                   <p className="mt-1 text-[11px] font-semibold text-[#737373]">
-                    Total Kategori
+                    <T>{"Total Kategori"}</T>
                   </p>
                 </div>
               </div>
@@ -124,7 +131,7 @@ export default function KategoriPage() {
                     {isLoading ? "—" : totalSemuaProduk}
                   </p>
                   <p className="mt-1 text-[11px] font-semibold text-[#737373]">
-                    Total Produk
+                    <T>{"Total Produk"}</T>
                   </p>
                 </div>
               </div>
@@ -146,7 +153,8 @@ export default function KategoriPage() {
           {pencarian && (
             <div className="flex items-center justify-between border border-[#E5E7EB] bg-white px-4 py-2 text-xs">
               <span className="text-[#525252]">
-                Menampilkan hasil pencarian untuk{" "}
+                <T>{"Menampilkan hasil pencarian untuk"}</T>
+                <T> </T>
                 <strong className="text-[#171717]">
                   &ldquo;{pencarian}&rdquo;
                 </strong>
@@ -159,7 +167,7 @@ export default function KategoriPage() {
                 }}
                 className="font-bold text-[#171717] underline"
               >
-                Reset Pencarian
+                <T>{"Reset Pencarian"}</T>
               </button>
             </div>
           )}
@@ -193,14 +201,17 @@ export default function KategoriPage() {
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="border-l-4 border-[#FFD400] pl-4">
               <p className="text-[11px] font-black uppercase tracking-widest text-[#FFD400]">
-                Butuh Rekomendasi Gear?
+                <T>{"Butuh Rekomendasi Gear?"}</T>
               </p>
               <h2 className="mt-1 text-lg font-black uppercase tracking-wide sm:text-xl">
-                Bingung Memilih Kamera atau Lensa yang Pas?
+                <T>{"Bingung Memilih Kamera atau Lensa yang Pas?"}</T>
               </h2>
               <p className="mt-1 text-xs text-gray-300">
-                Konsultasikan kebutuhan fotografi atau videografi Anda dengan
-                Asisten AI Eza, atau cek promo terbaru ZUGOCAM.
+                <T>
+                  {
+                    "Konsultasikan kebutuhan fotografi atau videografi Anda dengan Asisten AI Eza, atau cek promo terbaru ZUGOCAM."
+                  }
+                </T>
               </p>
             </div>
 
@@ -210,7 +221,9 @@ export default function KategoriPage() {
                 href="/promo"
                 className="inline-flex h-10 items-center gap-1.5 rounded-none border border-[#FFD400] bg-transparent px-4 text-xs font-black uppercase tracking-wide text-[#FFD400] transition hover:bg-[#FFD400] hover:text-[#171717]"
               >
-                <span>Lihat Promo</span>
+                <span>
+                  <T>{"Lihat Promo"}</T>
+                </span>
                 <ArrowRight className="size-3.5" />
               </Link>
             </div>

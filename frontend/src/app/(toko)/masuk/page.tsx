@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
@@ -39,14 +41,17 @@ export default function MasukPage() {
               </h2>
 
               <p className="mt-6 max-w-sm text-sm leading-7 text-black/65">
-                Temukan kamera, eksplorasi kreativitas, dan abadikan setiap
-                cerita bersama ZUGOCAM.
+                <T>
+                  {
+                    "Temukan kamera, eksplorasi kreativitas, dan abadikan setiap cerita bersama ZUGOCAM."
+                  }
+                </T>
               </p>
             </div>
 
             <div className="relative flex items-center gap-3 text-sm font-semibold">
               <ShieldCheck size={21} />
-              Pengalaman belanja yang aman dan nyaman.
+              <T>{"Pengalaman belanja yang aman dan nyaman."}</T>
             </div>
 
             <Sparkles

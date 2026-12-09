@@ -1,3 +1,5 @@
+import { T } from "@/i18n/text";
+
 import Link from "next/link";
 
 import { ArrowRight } from "lucide-react";
@@ -48,7 +50,7 @@ export function KoleksiBrand() {
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 rounded-none bg-[#FFD400]" />
           <h2 className="text-base font-black uppercase tracking-wide text-[#171717] sm:text-lg">
-            Koleksi Unggulan
+            <T>{"Koleksi Unggulan"}</T>
           </h2>
         </div>
 
@@ -56,7 +58,9 @@ export function KoleksiBrand() {
           href="/produk"
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] transition-colors hover:text-[#9A7D00]"
         >
-          <span>Lihat Semua Koleksi</span>
+          <span>
+            <T>{"Lihat Semua Koleksi"}</T>
+          </span>
           <ArrowRight size={14} />
         </Link>
       </div>
@@ -70,7 +74,7 @@ export function KoleksiBrand() {
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-lg font-black italic tracking-tight">
-                {brand.nama}
+                <T>{brand.nama}</T>
                 <sup className="ml-0.5 text-[9px] not-italic">®</sup>
               </span>
               <span
@@ -81,7 +85,7 @@ export function KoleksiBrand() {
             </div>
 
             <p className="mt-2 truncate text-[10px] font-bold opacity-80">
-              {brand.subjudul}
+              <T>{brand.subjudul}</T>
             </p>
           </Link>
         ))}

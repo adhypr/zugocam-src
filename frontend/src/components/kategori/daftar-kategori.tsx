@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Link from "next/link";
 import { ArrowRight, FolderSearch, Grid2X2, RotateCw } from "lucide-react";
@@ -58,10 +59,10 @@ export function DaftarKategori({
       <div className="rounded-none border border-red-200 bg-red-50 px-6 py-12 text-center">
         <FolderSearch size={40} className="mx-auto text-red-500" />
         <h3 className="mt-3 text-base font-black uppercase text-[#171717]">
-          Kategori Gagal Dimuat
+          <T>{"Kategori Gagal Dimuat"}</T>
         </h3>
         <p className="mt-1.5 text-xs text-[#737373]">
-          Periksa koneksi backend dan coba muat ulang.
+          <T>{"Periksa koneksi backend dan coba muat ulang."}</T>
         </p>
         <button
           type="button"
@@ -69,7 +70,7 @@ export function DaftarKategori({
           className="mt-4 inline-flex items-center gap-2 rounded-none bg-[#171717] px-5 py-2.5 text-xs font-black uppercase text-white transition hover:bg-[#303030]"
         >
           <RotateCw size={14} />
-          Coba Lagi
+          <T>{"Coba Lagi"}</T>
         </button>
       </div>
     );
@@ -80,10 +81,14 @@ export function DaftarKategori({
       <div className="rounded-none border border-dashed border-[#D4D4D4] bg-white px-6 py-12 text-center">
         <FolderSearch size={40} className="mx-auto text-[#B5BAC4]" />
         <h3 className="mt-3 text-base font-black uppercase text-[#171717]">
-          Kategori Tidak Ditemukan
+          <T>{"Kategori Tidak Ditemukan"}</T>
         </h3>
         <p className="mt-1 text-xs text-[#737373]">
-          Coba kata kunci pencarian lain atau lihat semua produk di katalog.
+          <T>
+            {
+              "Coba kata kunci pencarian lain atau lihat semua produk di katalog."
+            }
+          </T>
         </p>
       </div>
     );
@@ -111,7 +116,7 @@ export function DaftarKategori({
       >
         {semuaAktif && (
           <span className="absolute right-0 top-0 bg-[#FFD400] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#171717]">
-            Dipilih
+            <T>{"Dipilih"}</T>
           </span>
         )}
 
@@ -122,11 +127,14 @@ export function DaftarKategori({
 
           <div className="min-w-0 flex-1 pr-6">
             <h3 className="truncate text-sm font-black uppercase tracking-wide text-[#171717]">
-              Semua Kategori
+              <T>{"Semua Kategori"}</T>
             </h3>
             <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#737373]">
-              Tampilkan produk unggulan dari seluruh kategori kamera &amp;
-              fotografi.
+              <T>
+                {
+                  "Tampilkan produk unggulan dari seluruh kategori kamera & fotografi."
+                }
+              </T>
             </p>
           </div>
         </div>
@@ -139,7 +147,8 @@ export function DaftarKategori({
                 : "bg-[#F4F5F7] text-[#171717]"
             }`}
           >
-            {totalSemuaProduk} Produk
+            {totalSemuaProduk}
+            <T>{" Produk"}</T>
           </span>
 
           <Link
@@ -147,7 +156,9 @@ export function DaftarKategori({
             onClick={(event) => event.stopPropagation()}
             className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-[#525252] transition hover:text-[#171717] hover:underline"
           >
-            <span>Katalog</span>
+            <span>
+              <T>{"Katalog"}</T>
+            </span>
             <ArrowRight className="size-3" />
           </Link>
         </div>

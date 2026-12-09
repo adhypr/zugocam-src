@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import { useEffect } from "react";
 import Image from "next/image";
@@ -54,7 +55,7 @@ export function TerakhirDilihat() {
         <div className="flex items-center gap-2.5">
           <span className="h-5 w-1.5 rounded-none bg-[#FFD400]" />
           <h2 className="text-base font-black uppercase tracking-wide text-[#171717] sm:text-lg">
-            {dariRiwayat ? "Terakhir Dilihat" : "Rekomendasi Pilihan"}
+            <T>{dariRiwayat ? "Terakhir Dilihat" : "Rekomendasi Pilihan"}</T>
           </h2>
         </div>
 
@@ -62,7 +63,9 @@ export function TerakhirDilihat() {
           href="/produk"
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] transition-colors hover:text-[#9A7D00]"
         >
-          <span>Lihat Riwayat Produk</span>
+          <span>
+            <T>{"Lihat Riwayat Produk"}</T>
+          </span>
           <ArrowRight size={14} />
         </Link>
       </div>

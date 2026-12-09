@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -84,13 +85,15 @@ function KebijakanGaransiRetur() {
         </div>
 
         <h2 className="mt-5 text-2xl font-extrabold">
-          Kebijakan garansi &amp; retur
+          <T>{"Kebijakan garansi & retur"}</T>
         </h2>
 
         <p className="mt-3 max-w-2xl text-sm leading-7 text-neutral-300">
-          Perlindungan purnajual untuk setiap pembelian kamera, lensa, drone,
-          dan aksesori resmi di ZUGOCAM — transparan, aman, dan bergaransi
-          resmi.
+          <T>
+            {
+              "Perlindungan purnajual untuk setiap pembelian kamera, lensa, drone, dan aksesori resmi di ZUGOCAM — transparan, aman, dan bergaransi resmi."
+            }
+          </T>
         </p>
       </section>
 
@@ -101,10 +104,11 @@ function KebijakanGaransiRetur() {
             className="border-b border-[#E5E7EB] pb-6 last:border-0"
           >
             <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-              Bagian {index + 1}
+              <T>{"Bagian "}</T>
+              {index + 1}
             </p>
             <h3 className="mt-1 text-lg font-extrabold text-[#171717]">
-              {item.title}
+              <T>{item.title}</T>
             </h3>
             <ul className="mt-3 space-y-2.5">
               {item.points.map((point) => (
@@ -113,7 +117,9 @@ function KebijakanGaransiRetur() {
                   className="flex items-start gap-2.5 text-sm leading-7 text-[#525866]"
                 >
                   <span className="mt-2.5 size-1.5 shrink-0 bg-[#FFD400]" />
-                  <span>{point}</span>
+                  <span>
+                    <T>{point}</T>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -123,17 +129,22 @@ function KebijakanGaransiRetur() {
 
       <section className="rounded-none border border-[#FFD400] bg-[#FFFBEB] p-5">
         <h3 className="text-sm font-extrabold text-[#171717]">
-          Butuh bantuan klaim garansi atau retur sekarang?
+          <T>{"Butuh bantuan klaim garansi atau retur sekarang?"}</T>
         </h3>
         <p className="mt-1.5 text-xs leading-6 text-[#525866]">
-          Sertakan nomor pesanan Anda dan hubungi tim kami agar penanganan
-          berjalan lebih cepat.
+          <T>
+            {
+              "Sertakan nomor pesanan Anda dan hubungi tim kami agar penanganan berjalan lebih cepat."
+            }
+          </T>
         </p>
         <Link
           href="/kontak"
           className="mt-4 inline-flex items-center gap-2 rounded-none bg-[#171717] px-4 py-2 text-xs font-black uppercase tracking-wider text-[#FFD400] transition-colors hover:bg-[#2c2c2c]"
         >
-          <span>Hubungi Tim Support</span>
+          <span>
+            <T>{"Hubungi Tim Support"}</T>
+          </span>
         </Link>
       </section>
     </div>
@@ -174,17 +185,21 @@ export function KontenKebijakan() {
               className="inline-flex items-center gap-1 transition-colors hover:text-[#171717]"
             >
               <Home size={13} />
-              <span>Beranda</span>
+              <span>
+                <T>{"Beranda"}</T>
+              </span>
             </Link>
             <ChevronRight size={13} />
             <Link
               href="/pusat-bantuan"
               className="transition-colors hover:text-[#171717]"
             >
-              Pusat Bantuan
+              <T>{"Pusat Bantuan"}</T>
             </Link>
             <ChevronRight size={13} />
-            <span className="font-bold text-[#171717]">Kebijakan Resmi</span>
+            <span className="font-bold text-[#171717]">
+              <T>{"Kebijakan Resmi"}</T>
+            </span>
           </nav>
 
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -192,15 +207,18 @@ export function KontenKebijakan() {
               <div className="inline-flex items-center gap-2">
                 <span className="h-4 w-1 rounded-none bg-[#FFD400]" />
                 <span className="text-[11px] font-black uppercase tracking-widest text-[#171717]">
-                  Informasi Legal &amp; Layanan
+                  <T>{"Informasi Legal & Layanan"}</T>
                 </span>
               </div>
               <h1 className="mt-2 text-3xl font-black uppercase tracking-tight text-[#171717] sm:text-4xl">
-                Kebijakan Resmi ZUGOCAM
+                <T>{"Kebijakan Resmi ZUGOCAM"}</T>
               </h1>
               <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#525866] sm:text-sm">
-                Pelajari ketentuan layanan, perlindungan privasi data, panduan
-                pembayaran, pengiriman, serta garansi resmi ZUGOCAM.
+                <T>
+                  {
+                    "Pelajari ketentuan layanan, perlindungan privasi data, panduan pembayaran, pengiriman, serta garansi resmi ZUGOCAM."
+                  }
+                </T>
               </p>
             </div>
 
@@ -209,7 +227,9 @@ export function KontenKebijakan() {
               className="inline-flex items-center gap-1.5 rounded-none border border-[#171717] bg-white px-4 py-2 text-xs font-black uppercase tracking-wider text-[#171717] transition-colors hover:bg-[#FFD400]"
             >
               <ArrowLeft size={14} />
-              <span>Kembali ke Pusat Bantuan</span>
+              <span>
+                <T>{"Kembali ke Pusat Bantuan"}</T>
+              </span>
             </Link>
           </div>
         </div>
@@ -235,7 +255,9 @@ export function KontenKebijakan() {
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon size={15} />
-                    <span>{tab.label}</span>
+                    <span>
+                      <T>{tab.label}</T>
+                    </span>
                   </span>
                   <ChevronRight size={14} />
                 </button>

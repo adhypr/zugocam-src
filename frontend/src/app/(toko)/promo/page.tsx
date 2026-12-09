@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Link from "next/link";
 import {
@@ -77,11 +78,13 @@ export default function PromoPage() {
               className="inline-flex items-center gap-1 transition-colors hover:text-[#FFD400]"
             >
               <Home className="size-3.5" />
-              <span>Beranda</span>
+              <span>
+                <T>{"Beranda"}</T>
+              </span>
             </Link>
             <ChevronRight className="size-3.5" />
             <span className="font-bold text-[#FFD400]">
-              Promo &amp; Voucher
+              <T>{"Promo & Voucher"}</T>
             </span>
           </nav>
 
@@ -90,12 +93,14 @@ export default function PromoPage() {
               <span className="mt-1 h-8 w-1.5 shrink-0 bg-[#FFD400]" />
               <div>
                 <h1 className="text-2xl font-black uppercase tracking-tight text-white sm:text-3xl">
-                  Promo &amp; Kode Voucher ZUGOCAM
+                  <T>{"Promo & Kode Voucher ZUGOCAM"}</T>
                 </h1>
                 <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-neutral-300 sm:text-sm">
-                  Cek daftar kode voucher resmi yang sedang berlangsung lengkap
-                  dengan masa berlaku, besaran potongan, syarat minimal belanja,
-                  dan produk ZUGOCAM yang dapat dibeli.
+                  <T>
+                    {
+                      "Cek daftar kode voucher resmi yang sedang berlangsung lengkap dengan masa berlaku, besaran potongan, syarat minimal belanja, dan produk ZUGOCAM yang dapat dibeli."
+                    }
+                  </T>
                 </p>
               </div>
             </div>
@@ -110,7 +115,7 @@ export default function PromoPage() {
                     {isLoading ? "—" : jumlahPromo}
                   </p>
                   <p className="mt-1 text-[11px] text-neutral-300">
-                    Promo Aktif
+                    <T>{"Promo Aktif"}</T>
                   </p>
                 </div>
               </div>
@@ -121,10 +126,10 @@ export default function PromoPage() {
                 </span>
                 <div>
                   <p className="text-xs font-black uppercase text-white">
-                    Semua Gear
+                    <T>{"Semua Gear"}</T>
                   </p>
                   <p className="mt-0.5 text-[11px] text-neutral-400">
-                    Sesuai S&amp;K Voucher
+                    <T>{"Sesuai S&K Voucher"}</T>
                   </p>
                 </div>
               </div>
@@ -141,12 +146,15 @@ export default function PromoPage() {
               <div className="flex items-center gap-2.5">
                 <span className="h-5 w-1.5 bg-[#FFD400]" />
                 <h2 className="text-base font-black uppercase tracking-wide text-[#171717] sm:text-lg">
-                  Voucher Promo Tersedia
+                  <T>{"Voucher Promo Tersedia"}</T>
                 </h2>
               </div>
               <p className="mt-1 text-xs text-[#525252]">
-                Salin kode voucher aktif di bawah ini dan gunakan di halaman
-                Keranjang sebelum checkout.
+                <T>
+                  {
+                    "Salin kode voucher aktif di bawah ini dan gunakan di halaman Keranjang sebelum checkout."
+                  }
+                </T>
               </p>
             </div>
 
@@ -159,7 +167,9 @@ export default function PromoPage() {
               <RefreshCw
                 className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
               />
-              <span>Segarkan</span>
+              <span>
+                <T>{"Segarkan"}</T>
+              </span>
             </button>
           </div>
 
@@ -175,10 +185,10 @@ export default function PromoPage() {
           ) : isError ? (
             <div className="rounded-none border border-[#171717] bg-white p-8 text-center shadow-[4px_4px_0px_0px_#171717]">
               <h3 className="text-sm font-black uppercase text-[#171717]">
-                Promo Gagal Dimuat
+                <T>{"Promo Gagal Dimuat"}</T>
               </h3>
               <p className="mt-1.5 text-xs text-[#525252]">
-                Periksa koneksi ke server ZUGOCAM lalu coba kembali.
+                <T>{"Periksa koneksi ke server ZUGOCAM lalu coba kembali."}</T>
               </p>
               <button
                 type="button"
@@ -186,7 +196,9 @@ export default function PromoPage() {
                 className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-none bg-[#FFD400] px-5 text-xs font-black uppercase text-[#171717]"
               >
                 <RefreshCw className="size-3.5" />
-                <span>Coba Lagi</span>
+                <span>
+                  <T>{"Coba Lagi"}</T>
+                </span>
               </button>
             </div>
           ) : promos && promos.length > 0 ? (
@@ -201,13 +213,14 @@ export default function PromoPage() {
                 <Gift className="size-7" />
               </div>
               <h3 className="mt-4 text-base font-black uppercase text-[#171717]">
-                Belum Ada Kode Promo Aktif
+                <T>{"Belum Ada Kode Promo Aktif"}</T>
               </h3>
               <p className="mx-auto mt-1.5 max-w-lg text-xs leading-relaxed text-[#525252]">
-                Saat ini belum ada voucher promo aktif yang dijadwalkan di
-                database. Admin dapat menambahkan kode voucher baru (tanggal
-                mulai–berakhir, diskon % / nominal) melalui menu Manajemen Promo
-                di dashboard admin.
+                <T>
+                  {
+                    "Saat ini belum ada voucher promo aktif yang dijadwalkan di database. Admin dapat menambahkan kode voucher baru (tanggal mulai–berakhir, diskon % / nominal) melalui menu Manajemen Promo di dashboard admin."
+                  }
+                </T>
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <Link
@@ -215,14 +228,18 @@ export default function PromoPage() {
                   className="inline-flex h-10 items-center gap-1.5 rounded-none bg-[#FFD400] px-5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00]"
                 >
                   <Tag className="size-3.5" />
-                  <span>Jelajahi Katalog Produk</span>
+                  <span>
+                    <T>{"Jelajahi Katalog Produk"}</T>
+                  </span>
                 </Link>
                 <Link
                   href="/keranjang"
                   className="inline-flex h-10 items-center gap-1.5 rounded-none border border-[#171717] bg-white px-5 text-xs font-bold uppercase text-[#171717] hover:bg-[#F9FAFB]"
                 >
                   <ShoppingCart className="size-3.5" />
-                  <span>Ke Keranjang</span>
+                  <span>
+                    <T>{"Ke Keranjang"}</T>
+                  </span>
                 </Link>
               </div>
             </div>
@@ -234,7 +251,7 @@ export default function PromoPage() {
           <div className="flex items-center gap-2.5">
             <span className="h-5 w-1.5 bg-[#FFD400]" />
             <h2 className="text-base font-black uppercase tracking-wide text-[#171717] sm:text-lg">
-              Cara Menggunakan Kode Voucher
+              <T>{"Cara Menggunakan Kode Voucher"}</T>
             </h2>
           </div>
 
@@ -245,13 +262,14 @@ export default function PromoPage() {
                 className="rounded-none border border-[#171717] bg-white p-4 shadow-[4px_4px_0px_0px_#171717]"
               >
                 <span className="inline-block bg-[#FFD400] px-2.5 py-0.5 font-mono text-xs font-black text-[#171717]">
-                  LANGKAH {langkah.nomor}
+                  <T>{"LANGKAH "}</T>
+                  <T>{langkah.nomor}</T>
                 </span>
                 <h3 className="mt-3 text-sm font-black uppercase text-[#171717]">
-                  {langkah.judul}
+                  <T>{langkah.judul}</T>
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#525252]">
-                  {langkah.deskripsi}
+                  <T>{langkah.deskripsi}</T>
                 </p>
               </div>
             ))}
@@ -266,12 +284,15 @@ export default function PromoPage() {
                 <div className="flex items-center gap-2.5">
                   <span className="h-5 w-1.5 bg-[#FFD400]" />
                   <h2 className="text-base font-black uppercase tracking-wide text-[#171717] sm:text-lg">
-                    Produk Pilihan yang Bisa Memakai Voucher
+                    <T>{"Produk Pilihan yang Bisa Memakai Voucher"}</T>
                   </h2>
                 </div>
                 <p className="mt-1 text-xs text-[#525252]">
-                  Semua produk di bawah dapat menggunakan voucher aktif selama
-                  memenuhi syarat minimal belanja.
+                  <T>
+                    {
+                      "Semua produk di bawah dapat menggunakan voucher aktif selama memenuhi syarat minimal belanja."
+                    }
+                  </T>
                 </p>
               </div>
 
@@ -279,7 +300,9 @@ export default function PromoPage() {
                 href="/produk"
                 className="inline-flex items-center gap-1 text-xs font-black uppercase text-[#171717] hover:underline"
               >
-                <span>Lihat Semua Produk</span>
+                <span>
+                  <T>{"Lihat Semua Produk"}</T>
+                </span>
                 <ArrowRight className="size-3.5" />
               </Link>
             </div>
@@ -297,11 +320,14 @@ export default function PromoPage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-xl font-black uppercase text-[#171717]">
-                Siap Upgrade Gear Fotografi Anda?
+                <T>{"Siap Upgrade Gear Fotografi Anda?"}</T>
               </h2>
               <p className="mt-1 text-xs font-semibold text-[#171717]/80 sm:text-sm">
-                Jelajahi kamera mirrorless, lensa prime, drone, dan aksesoris
-                resmi ZUGOCAM lalu terapkan voucher Anda di keranjang.
+                <T>
+                  {
+                    "Jelajahi kamera mirrorless, lensa prime, drone, dan aksesoris resmi ZUGOCAM lalu terapkan voucher Anda di keranjang."
+                  }
+                </T>
               </p>
             </div>
 
@@ -309,7 +335,9 @@ export default function PromoPage() {
               href="/produk"
               className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-none bg-[#171717] px-6 text-xs font-black uppercase tracking-wider text-[#FFD400] transition hover:bg-[#303030]"
             >
-              <span>Belanja Sekarang</span>
+              <span>
+                <T>{"Belanja Sekarang"}</T>
+              </span>
               <ArrowRight className="size-4" />
             </Link>
           </div>

@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/i18n/text";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -44,15 +45,19 @@ export function ExplorerProdukKategori({
           <div className="flex items-center gap-2.5">
             <span className="h-5 w-1.5 bg-[#FFD400]" />
             <h2 className="text-base font-black uppercase tracking-wide text-[#171717]">
-              {slugAktif === "semua"
-                ? "Semua Produk Pilihan"
-                : `Produk Kategori: ${namaKategoriAktif}`}
+              <T>
+                {slugAktif === "semua"
+                  ? "Semua Produk Pilihan"
+                  : `Produk Kategori: ${namaKategoriAktif}`}
+              </T>
             </h2>
           </div>
           <p className="mt-0.5 text-xs text-[#737373]">
-            {isLoading
-              ? "Memuat daftar produk..."
-              : `Menampilkan ${produkList.length} dari ${totalProduk} produk`}
+            <T>
+              {isLoading
+                ? "Memuat daftar produk..."
+                : `Menampilkan ${produkList.length} dari ${totalProduk} produk`}
+            </T>
           </p>
         </div>
 
@@ -62,7 +67,7 @@ export function ExplorerProdukKategori({
               htmlFor="urutkan-explorer-kategori"
               className="font-semibold text-[#525252]"
             >
-              Urutkan:
+              <T>{"Urutkan:"}</T>
             </label>
             <select
               id="urutkan-explorer-kategori"
@@ -72,10 +77,18 @@ export function ExplorerProdukKategori({
               }
               className="h-9 rounded-none border border-[#D4D4D4] bg-white px-2.5 text-xs font-bold text-[#171717] focus:border-[#171717] focus:outline-none"
             >
-              <option value="newest">Terbaru</option>
-              <option value="price_asc">Harga: Termurah</option>
-              <option value="price_desc">Harga: Termahal</option>
-              <option value="name_asc">Nama: A - Z</option>
+              <option value="newest">
+                <T>{"Terbaru"}</T>
+              </option>
+              <option value="price_asc">
+                <T>{"Harga: Termurah"}</T>
+              </option>
+              <option value="price_desc">
+                <T>{"Harga: Termahal"}</T>
+              </option>
+              <option value="name_asc">
+                <T>{"Nama: A - Z"}</T>
+              </option>
             </select>
           </div>
 
@@ -83,7 +96,9 @@ export function ExplorerProdukKategori({
             href={hrefKatalog}
             className="inline-flex h-9 items-center gap-1.5 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wide text-[#171717] transition hover:bg-[#E5BE00]"
           >
-            <span>Lihat di Katalog</span>
+            <span>
+              <T>{"Lihat di Katalog"}</T>
+            </span>
             <ArrowRight className="size-3.5" />
           </Link>
         </div>
@@ -103,7 +118,7 @@ export function ExplorerProdukKategori({
         <div className="rounded-none border border-red-200 bg-red-50 px-6 py-12 text-center">
           <PackageSearch size={36} className="mx-auto text-red-500" />
           <p className="mt-3 text-sm font-black uppercase text-[#171717]">
-            Gagal memuat produk kategori
+            <T>{"Gagal memuat produk kategori"}</T>
           </p>
           <button
             type="button"
@@ -111,24 +126,26 @@ export function ExplorerProdukKategori({
             className="mt-4 inline-flex items-center gap-1.5 rounded-none bg-[#171717] px-4 py-2 text-xs font-bold uppercase text-white"
           >
             <RotateCw className="size-3.5" />
-            Coba Lagi
+            <T>{"Coba Lagi"}</T>
           </button>
         </div>
       ) : produkList.length === 0 ? (
         <div className="rounded-none border border-dashed border-[#D4D4D4] bg-white px-6 py-12 text-center">
           <PackageSearch size={38} className="mx-auto text-[#B5BAC4]" />
           <h3 className="mt-3 text-sm font-black uppercase text-[#171717]">
-            Belum Ada Produk di Kategori Ini
+            <T>{"Belum Ada Produk di Kategori Ini"}</T>
           </h3>
           <p className="mt-1 text-xs text-[#737373]">
-            Pilih kategori lain atau lihat seluruh koleksi produk ZUGOCAM.
+            <T>
+              {"Pilih kategori lain atau lihat seluruh koleksi produk ZUGOCAM."}
+            </T>
           </p>
           <button
             type="button"
             onClick={onResetKeSemua}
             className="mt-4 rounded-none bg-[#FFD400] px-4 py-2 text-xs font-black uppercase text-[#171717] hover:bg-[#E5BE00]"
           >
-            Tampilkan Semua Kategori
+            <T>{"Tampilkan Semua Kategori"}</T>
           </button>
         </div>
       ) : (

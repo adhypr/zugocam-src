@@ -1,4 +1,5 @@
 "use client";
+import { useBahasa } from "@/i18n/language.store";
 
 import { Minus, Plus } from "lucide-react";
 
@@ -17,14 +18,16 @@ export function PengubahKuantitas({
   disabled = false,
   onChange,
 }: PengubahKuantitasProps) {
+  const { t } = useBahasa();
+
   return (
     <div
       className="inline-flex h-10 items-center overflow-hidden rounded-none border border-neutral-200 bg-white"
-      aria-label="Pengubah kuantitas"
+      aria-label={t("Pengubah kuantitas")}
     >
       <button
         type="button"
-        aria-label="Kurangi kuantitas"
+        aria-label={t("Kurangi kuantitas")}
         disabled={disabled || quantity <= 1}
         onClick={() => onChange(quantity - 1)}
         className="flex size-10 items-center justify-center text-neutral-600 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-30"
@@ -41,7 +44,7 @@ export function PengubahKuantitas({
 
       <button
         type="button"
-        aria-label="Tambah kuantitas"
+        aria-label={t("Tambah kuantitas")}
         disabled={disabled || quantity >= stock || quantity >= 99}
         onClick={() => onChange(quantity + 1)}
         className="flex size-10 items-center justify-center text-neutral-600 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-30"

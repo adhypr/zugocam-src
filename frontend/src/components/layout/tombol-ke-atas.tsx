@@ -1,10 +1,13 @@
 "use client";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useEffect, useState } from "react";
 
 import { ArrowUp } from "lucide-react";
 
 export function TombolKeAtas() {
+  const { t } = useBahasa();
+
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -30,7 +33,7 @@ export function TombolKeAtas() {
   return (
     <button
       type="button"
-      aria-label="Kembali ke atas"
+      aria-label={t("Kembali ke atas")}
       onClick={() => {
         window.scrollTo({
           top: 0,

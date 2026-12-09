@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
@@ -64,7 +66,9 @@ function ContactInfoCard({ item }: { item: KartuKontak }) {
       </div>
 
       <div className="min-w-0">
-        <p className="text-[11px] font-medium text-[#737987]">{item.label}</p>
+        <p className="text-[11px] font-medium text-[#737987]">
+          <T>{item.label}</T>
+        </p>
         <p className="mt-0.5 truncate text-xs font-extrabold text-[#171717]">
           {item.value}
         </p>
@@ -93,6 +97,8 @@ function ContactInfoCard({ item }: { item: KartuKontak }) {
  * serta area placement Google Maps toko.
  */
 export function InformasiKontak() {
+  const { t } = useBahasa();
+
   const searchParams = useSearchParams();
   const pesananParam = searchParams.get("pesanan")?.trim() ?? "";
 
@@ -179,11 +185,14 @@ export function InformasiKontak() {
           <div className="lg:col-span-7">
             <div className="rounded-none border border-[#171717] bg-white p-6 shadow-[4px_4px_0px_0px_#171717] sm:p-7">
               <h2 className="text-base font-black uppercase tracking-wide text-[#171717]">
-                Kirim Pesan
+                <T>{"Kirim Pesan"}</T>
               </h2>
               <p className="mt-1 text-xs text-[#525866]">
-                Isi form ini, lalu pesan otomatis terformat untuk dikirim ke
-                WhatsApp resmi ZUGOCAM.
+                <T>
+                  {
+                    "Isi form ini, lalu pesan otomatis terformat untuk dikirim ke WhatsApp resmi ZUGOCAM."
+                  }
+                </T>
               </p>
 
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
@@ -192,7 +201,8 @@ export function InformasiKontak() {
                     htmlFor="contact-name"
                     className="mb-1.5 block text-xs font-bold text-[#171717]"
                   >
-                    Nama <span className="text-[#9A7D00]">*</span>
+                    <T>{"Nama "}</T>
+                    <span className="text-[#9A7D00]">*</span>
                   </label>
                   <input
                     id="contact-name"
@@ -200,7 +210,7 @@ export function InformasiKontak() {
                     required
                     value={nama}
                     onChange={(event) => setNama(event.target.value)}
-                    placeholder="Nama Anda"
+                    placeholder={t("Nama Anda")}
                     className="w-full rounded-none border border-[#E5E7EB] px-3.5 py-2.5 text-xs text-[#171717] placeholder:text-[#858B96] transition-all focus:border-[#171717] focus:outline-none"
                   />
                 </div>
@@ -210,14 +220,14 @@ export function InformasiKontak() {
                     htmlFor="contact-subject"
                     className="mb-1.5 block text-xs font-bold text-[#171717]"
                   >
-                    Subjek
+                    <T>{"Subjek"}</T>
                   </label>
                   <input
                     id="contact-subject"
                     type="text"
                     value={subjek}
                     onChange={(event) => setSubjek(event.target.value)}
-                    placeholder="Mis. ingin tanya stok kamera mirrorless"
+                    placeholder={t("Mis. ingin tanya stok kamera mirrorless")}
                     className="w-full rounded-none border border-[#E5E7EB] px-3.5 py-2.5 text-xs text-[#171717] placeholder:text-[#858B96] transition-all focus:border-[#171717] focus:outline-none"
                   />
                 </div>
@@ -227,7 +237,8 @@ export function InformasiKontak() {
                     htmlFor="contact-message"
                     className="mb-1.5 block text-xs font-bold text-[#171717]"
                   >
-                    Pesan <span className="text-[#9A7D00]">*</span>
+                    <T>{"Pesan "}</T>
+                    <span className="text-[#9A7D00]">*</span>
                   </label>
                   <textarea
                     id="contact-message"
@@ -235,7 +246,7 @@ export function InformasiKontak() {
                     required
                     value={pesan}
                     onChange={(event) => setPesan(event.target.value)}
-                    placeholder="Tulis pesan Anda di sini..."
+                    placeholder={t("Tulis pesan Anda di sini...")}
                     className="w-full resize-y rounded-none border border-[#E5E7EB] px-3.5 py-2.5 text-xs text-[#171717] placeholder:text-[#858B96] transition-all focus:border-[#171717] focus:outline-none"
                   />
                 </div>
@@ -245,14 +256,16 @@ export function InformasiKontak() {
                   className="flex w-full items-center justify-center gap-2 rounded-none bg-[#FFD400] px-6 py-3 text-xs font-black uppercase tracking-wider text-[#171717] transition-colors hover:bg-[#E9BD00]"
                 >
                   <MessageCircle className="size-4" />
-                  <span>Kirim via WhatsApp</span>
+                  <span>
+                    <T>{"Kirim via WhatsApp"}</T>
+                  </span>
                 </button>
 
                 {whatsappUrl && (
                   <div className="flex items-center justify-between gap-2 rounded-none border border-[#FFD400] bg-[#FFFBEB] px-3.5 py-2.5 text-[11px] text-[#171717]">
                     <span className="flex items-center gap-1.5 font-semibold">
                       <CheckCircle2 className="size-4 shrink-0 text-[#9A7D00]" />
-                      Pesan siap dikirim lewat WhatsApp.
+                      <T>{"Pesan siap dikirim lewat WhatsApp."}</T>
                     </span>
                     <a
                       href={whatsappUrl}
@@ -260,7 +273,7 @@ export function InformasiKontak() {
                       rel="noopener noreferrer"
                       className="shrink-0 font-extrabold underline"
                     >
-                      Buka Ulang
+                      <T>{"Buka Ulang"}</T>
                     </a>
                   </div>
                 )}
@@ -269,8 +282,11 @@ export function InformasiKontak() {
                   <div className="space-y-2 rounded-none border border-[#FFD400] bg-[#FFFBEB] px-3.5 py-3 text-[11px] text-[#171717]">
                     <p className="flex items-center gap-1.5 font-bold">
                       <CheckCircle2 className="size-4 shrink-0 text-[#9A7D00]" />
-                      Format pesan WhatsApp siap (nomor WhatsApp env belum
-                      dikonfigurasi):
+                      <T>
+                        {
+                          "Format pesan WhatsApp siap (nomor WhatsApp env belum dikonfigurasi):"
+                        }
+                      </T>
                     </p>
                     <pre className="whitespace-pre-wrap rounded-none border border-[#E5E7EB] bg-white p-2.5 font-sans text-[11px] text-[#525866]">
                       {parsedPreview}
@@ -288,7 +304,7 @@ export function InformasiKontak() {
           <div className="relative overflow-hidden rounded-none border border-[#171717] bg-[#E5E7EB] shadow-[4px_4px_0px_0px_#171717]">
             {STORE_CONTACT.mapsEmbedUrl ? (
               <iframe
-                title="Lokasi Store ZUGOCAM"
+                title={t("Lokasi Store ZUGOCAM")}
                 src={STORE_CONTACT.mapsEmbedUrl}
                 className="block h-[380px] w-full border-0 md:h-[420px]"
                 loading="lazy"
@@ -306,14 +322,16 @@ export function InformasiKontak() {
                     <MapPin className="size-6" />
                   </span>
                   <p className="text-xs font-extrabold text-[#171717]">
-                    Placement Google Maps
+                    <T>{"Placement Google Maps"}</T>
                   </p>
                   <p className="max-w-xs text-[11px] text-[#525866]">
-                    Area peta lokasi toko. Isi{" "}
+                    <T>{"Area peta lokasi toko. Isi"}</T>
+                    <T> </T>
                     <code className="border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[10px] font-semibold">
                       NEXT_PUBLIC_STORE_MAPS_EMBED_URL
-                    </code>{" "}
-                    untuk menampilkan Google Maps.
+                    </code>
+                    <T> </T>
+                    <T>{"untuk menampilkan Google Maps."}</T>
                   </p>
                 </div>
               </div>
@@ -325,20 +343,28 @@ export function InformasiKontak() {
               </div>
 
               <h3 className="text-sm font-black uppercase text-[#171717]">
-                Kunjungi Kami
+                <T>{"Kunjungi Kami"}</T>
               </h3>
               <p className="mt-1 text-[11px] leading-relaxed text-[#525866]">
-                Mampir ke lokasi kami atau buka rute langsung dari Google Maps.
+                <T>
+                  {
+                    "Mampir ke lokasi kami atau buka rute langsung dari Google Maps."
+                  }
+                </T>
               </p>
 
               <ul className="mt-3.5 space-y-1.5 text-[11px] font-medium text-[#171717]">
                 <li className="flex items-center gap-2">
                   <MapPin className="size-3.5 shrink-0 text-[#737987]" />
-                  <span>{STORE_CONTACT.address}</span>
+                  <span>
+                    <T>{STORE_CONTACT.address}</T>
+                  </span>
                 </li>
                 <li className="flex items-center gap-2">
                   <Clock className="size-3.5 shrink-0 text-[#737987]" />
-                  <span>{STORE_CONTACT.hours}</span>
+                  <span>
+                    <T>{STORE_CONTACT.hours}</T>
+                  </span>
                 </li>
               </ul>
 
@@ -350,17 +376,21 @@ export function InformasiKontak() {
                   className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-none bg-[#171717] px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white transition-colors hover:bg-[#2c2c2c]"
                 >
                   <ArrowRight className="size-3.5" />
-                  <span>Buka di Google Maps</span>
+                  <span>
+                    <T>{"Buka di Google Maps"}</T>
+                  </span>
                 </a>
               ) : (
                 <button
                   type="button"
                   disabled
-                  title="Link Google Maps belum diisi"
+                  title={t("Link Google Maps belum diisi")}
                   className="mt-4 flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-none bg-[#171717]/75 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white/80"
                 >
                   <ArrowRight className="size-3.5" />
-                  <span>Buka di Google Maps</span>
+                  <span>
+                    <T>{"Buka di Google Maps"}</T>
+                  </span>
                 </button>
               )}
             </div>

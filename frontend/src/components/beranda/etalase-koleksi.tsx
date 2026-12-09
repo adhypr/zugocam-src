@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -55,6 +57,8 @@ const pilihanRentangHarga = [
 type RentangHargaKey = (typeof pilihanRentangHarga)[number]["key"];
 
 export function EtalaseKoleksi() {
+  const { t } = useBahasa();
+
   const [tabAktif, setTabAktif] = useState<TabEtalase>("terbaru");
   const [kategoriSlug, setKategoriSlug] = useState("");
   const [brandAktif, setBrandAktif] = useState("");
@@ -135,13 +139,13 @@ export function EtalaseKoleksi() {
           <div className="flex items-center gap-2.5">
             <span className="h-5 w-1.5 rounded-none bg-[#FFD400]" />
             <h2 className="text-base font-black uppercase tracking-wide text-[#171717] sm:text-lg">
-              Koleksi Terbaru
+              <T>{"Koleksi Terbaru"}</T>
             </h2>
           </div>
 
           <div
             role="tablist"
-            aria-label="Filter tab koleksi"
+            aria-label={t("Filter tab koleksi")}
             className="flex flex-wrap items-center gap-1.5"
           >
             {daftarTab.map((tab) => {
@@ -159,7 +163,7 @@ export function EtalaseKoleksi() {
                       : "border border-[#E5E7EB] bg-white text-[#525866] hover:border-[#FFD400] hover:text-[#171717]"
                   }`}
                 >
-                  {tab.label}
+                  <T>{tab.label}</T>
                 </button>
               );
             })}
@@ -170,7 +174,9 @@ export function EtalaseKoleksi() {
           href="/produk"
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] transition-colors hover:text-[#9A7D00]"
         >
-          <span>Lihat Semua Produk</span>
+          <span>
+            <T>{"Lihat Semua Produk"}</T>
+          </span>
           <ArrowRight size={14} />
         </Link>
       </div>
@@ -182,7 +188,7 @@ export function EtalaseKoleksi() {
             <span className="inline-flex h-8 items-center gap-1.5 rounded-none bg-[#171717] px-3 text-[11px] font-black uppercase tracking-wide text-white">
               <SlidersHorizontal size={13} className="text-[#FFD400]" />
               <span>
-                Filter Produk
+                <T>{"Filter Produk"}</T>
                 {jumlahFilterAktif > 0 ? ` (${jumlahFilterAktif})` : ""}
               </span>
             </span>
@@ -190,7 +196,7 @@ export function EtalaseKoleksi() {
             {/* Urutkan */}
             <div className="relative flex items-center">
               <label htmlFor="beranda-sort" className="sr-only">
-                Urutkan produk
+                <T>{"Urutkan produk"}</T>
               </label>
               <select
                 id="beranda-sort"
@@ -200,10 +206,18 @@ export function EtalaseKoleksi() {
                 }
                 className="h-8 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
               >
-                <option value="newest">Urutkan: Terbaru</option>
-                <option value="price_asc">Harga Terendah</option>
-                <option value="price_desc">Harga Tertinggi</option>
-                <option value="name_asc">Nama A – Z</option>
+                <option value="newest">
+                  <T>{"Urutkan: Terbaru"}</T>
+                </option>
+                <option value="price_asc">
+                  <T>{"Harga Terendah"}</T>
+                </option>
+                <option value="price_desc">
+                  <T>{"Harga Tertinggi"}</T>
+                </option>
+                <option value="name_asc">
+                  <T>{"Nama A – Z"}</T>
+                </option>
               </select>
               <ChevronDown
                 size={13}
@@ -214,7 +228,7 @@ export function EtalaseKoleksi() {
             {/* Filter Kategori */}
             <div className="relative flex items-center">
               <label htmlFor="filter-kategori-beranda" className="sr-only">
-                Filter kategori
+                <T>{"Filter kategori"}</T>
               </label>
               <select
                 id="filter-kategori-beranda"
@@ -222,7 +236,9 @@ export function EtalaseKoleksi() {
                 onChange={(event) => setKategoriSlug(event.target.value)}
                 className="h-8 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
               >
-                <option value="">Kategori: Semua</option>
+                <option value="">
+                  <T>{"Kategori: Semua"}</T>
+                </option>
                 {daftarKategori.map((kat) => (
                   <option key={kat.id} value={kat.slug}>
                     {kat.name}
@@ -238,7 +254,7 @@ export function EtalaseKoleksi() {
             {/* Filter Brand */}
             <div className="relative flex items-center">
               <label htmlFor="filter-brand-beranda" className="sr-only">
-                Filter brand
+                <T>{"Filter brand"}</T>
               </label>
               <select
                 id="filter-brand-beranda"
@@ -246,10 +262,12 @@ export function EtalaseKoleksi() {
                 onChange={(event) => setBrandAktif(event.target.value)}
                 className="h-8 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
               >
-                <option value="">Brand: Semua</option>
+                <option value="">
+                  <T>{"Brand: Semua"}</T>
+                </option>
                 {daftarBrandPilihan.map((brand) => (
                   <option key={brand} value={brand}>
-                    {brand}
+                    <T>{brand}</T>
                   </option>
                 ))}
               </select>
@@ -262,7 +280,7 @@ export function EtalaseKoleksi() {
             {/* Filter Harga */}
             <div className="relative flex items-center">
               <label htmlFor="filter-harga-beranda" className="sr-only">
-                Filter rentang harga
+                <T>{"Filter rentang harga"}</T>
               </label>
               <select
                 id="filter-harga-beranda"
@@ -274,7 +292,7 @@ export function EtalaseKoleksi() {
               >
                 {pilihanRentangHarga.map((item) => (
                   <option key={item.key} value={item.key}>
-                    {item.key === "semua" ? "Harga: Semua" : item.label}
+                    <T>{item.key === "semua" ? "Harga: Semua" : item.label}</T>
                   </option>
                 ))}
               </select>
@@ -291,7 +309,7 @@ export function EtalaseKoleksi() {
               onClick={hapusSemuaFilter}
               className="text-[11px] font-bold text-[#737987] underline-offset-2 hover:text-[#171717] hover:underline"
             >
-              Hapus Semua
+              <T>{"Hapus Semua"}</T>
             </button>
           )}
         </div>
@@ -305,7 +323,10 @@ export function EtalaseKoleksi() {
                 onClick={() => setKategoriSlug("")}
                 className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
               >
-                <span>Kategori: {labelKategoriAktif}</span>
+                <span>
+                  <T>{"Kategori: "}</T>
+                  {labelKategoriAktif}
+                </span>
                 <X size={11} />
               </button>
             )}
@@ -316,7 +337,10 @@ export function EtalaseKoleksi() {
                 onClick={() => setBrandAktif("")}
                 className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
               >
-                <span>Brand: {brandAktif}</span>
+                <span>
+                  <T>{"Brand: "}</T>
+                  {brandAktif}
+                </span>
                 <X size={11} />
               </button>
             )}
@@ -327,7 +351,10 @@ export function EtalaseKoleksi() {
                 onClick={() => setRentangHargaKey("semua")}
                 className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
               >
-                <span>Harga: {rentangTerpilih.label}</span>
+                <span>
+                  <T>{"Harga: "}</T>
+                  <T>{rentangTerpilih.label}</T>
+                </span>
                 <X size={11} />
               </button>
             )}
@@ -349,7 +376,7 @@ export function EtalaseKoleksi() {
         ) : produkQuery.isError ? (
           <div className="rounded-none border border-red-200 bg-red-50 p-8 text-center">
             <p className="text-sm font-bold text-[#171717]">
-              Gagal memuat koleksi produk dari server.
+              <T>{"Gagal memuat koleksi produk dari server."}</T>
             </p>
             <button
               type="button"
@@ -357,17 +384,21 @@ export function EtalaseKoleksi() {
               className="mt-3 inline-flex items-center gap-1.5 rounded-none bg-[#171717] px-4 py-2 text-xs font-bold text-white"
             >
               <RotateCw size={14} />
-              <span>Coba Lagi</span>
+              <span>
+                <T>{"Coba Lagi"}</T>
+              </span>
             </button>
           </div>
         ) : produkTersaring.length === 0 ? (
           <div className="rounded-none border border-[#E5E7EB] bg-white p-10 text-center">
             <PackageSearch size={36} className="mx-auto text-[#9CA3AF]" />
             <p className="mt-3 text-sm font-bold text-[#171717]">
-              Belum ada produk yang sesuai filter
+              <T>{"Belum ada produk yang sesuai filter"}</T>
             </p>
             <p className="mt-1 text-xs text-[#737987]">
-              Coba ubah tab atau reset filter untuk melihat produk lain.
+              <T>
+                {"Coba ubah tab atau reset filter untuk melihat produk lain."}
+              </T>
             </p>
             {jumlahFilterAktif > 0 && (
               <button
@@ -375,7 +406,7 @@ export function EtalaseKoleksi() {
                 onClick={hapusSemuaFilter}
                 className="mt-4 rounded-none bg-[#FFD400] px-4 py-2 text-xs font-black text-[#171717]"
               >
-                Reset Filter
+                <T>{"Reset Filter"}</T>
               </button>
             )}
           </div>

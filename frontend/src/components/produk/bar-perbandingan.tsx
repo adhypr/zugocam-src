@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useState } from "react";
 
@@ -12,6 +14,8 @@ import { usePerbandinganStore } from "@/features/perbandingan/perbandingan.store
  * Bilah mengambang & modal perbandingan spesifikasi lengkap untuk produk yang dicentang "Bandingkan".
  */
 export function BarPerbandingan() {
+  const { t } = useBahasa();
+
   const { items, hapusProduk, kosongkan } = usePerbandinganStore();
   const { tambahKeKeranjang } = useAksiBelanja();
   const [modalTerbuka, setModalTerbuka] = useState(false);
@@ -31,12 +35,15 @@ export function BarPerbandingan() {
             </span>
             <div>
               <p className="text-xs font-extrabold">
-                Bandingkan Produk ({items.length}/4)
+                <T>{"Bandingkan Produk ("}</T>
+                {items.length}/4)
               </p>
               <p className="text-[10px] text-gray-400">
-                {items.length < 2
-                  ? "Pilih minimal 2 produk untuk melihat perbandingan."
-                  : "Siap dibandingkan berdampingan."}
+                <T>
+                  {items.length < 2
+                    ? "Pilih minimal 2 produk untuk melihat perbandingan."
+                    : "Siap dibandingkan berdampingan."}
+                </T>
               </p>
             </div>
           </div>
@@ -56,7 +63,7 @@ export function BarPerbandingan() {
               onClick={() => setModalTerbuka(true)}
               className="rounded-none bg-[#FFD400] px-4 py-1.5 text-[11px] font-black text-[#171717] transition-colors hover:bg-[#E9BD00] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Lihat Perbandingan
+              <T>{"Lihat Perbandingan"}</T>
             </button>
           </div>
         </div>
@@ -68,7 +75,7 @@ export function BarPerbandingan() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-[1px]"
           role="dialog"
           aria-modal="true"
-          aria-label="Perbandingan Produk"
+          aria-label={t("Perbandingan Produk")}
           onClick={() => setModalTerbuka(false)}
         >
           <div
@@ -81,14 +88,15 @@ export function BarPerbandingan() {
                   ZUGOCAM COMPARE
                 </p>
                 <h2 className="text-lg font-black">
-                  Perbandingan Produk &amp; Spesifikasi ({items.length})
+                  <T>{"Perbandingan Produk & Spesifikasi ("}</T>
+                  {items.length})
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={() => setModalTerbuka(false)}
-                aria-label="Tutup modal perbandingan"
+                aria-label={t("Tutup modal perbandingan")}
                 className="flex size-8 items-center justify-center rounded-none border border-white/20 text-white transition hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
               >
                 <X size={18} />

@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -79,6 +81,8 @@ function buatNomorHalaman(
 }
 
 export function DaftarProduk() {
+  const { t } = useBahasa();
+
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -231,14 +235,16 @@ export function DaftarProduk() {
               className="inline-flex items-center gap-1 transition-colors hover:text-[#FFD400]"
             >
               <Home size={13} />
-              <span>Beranda</span>
+              <span>
+                <T>{"Beranda"}</T>
+              </span>
             </Link>
             <span>›</span>
             <Link
               href="/produk"
               className="transition-colors hover:text-[#FFD400]"
             >
-              Produk
+              <T>{"Produk"}</T>
             </Link>
             {kategoriAktifObj && (
               <>
@@ -266,13 +272,14 @@ export function DaftarProduk() {
 
             <div className="shrink-0 border border-[#FFD400]/40 bg-[#0D0D0D] px-4 py-2.5 text-left md:text-right">
               <p className="text-[11px] uppercase tracking-wider text-neutral-400">
-                Menampilkan
+                <T>{"Menampilkan"}</T>
               </p>
               <p className="text-sm text-white">
                 <span className="text-lg font-black text-[#FFD400]">
                   {meta?.totalItems ?? produkDitampilkan.length}
-                </span>{" "}
-                produk ZUGOCAM.
+                </span>
+                <T> </T>
+                <T>{"produk ZUGOCAM."}</T>
               </p>
             </div>
           </div>
@@ -340,7 +347,7 @@ export function DaftarProduk() {
                   >
                     <SlidersHorizontal size={13} className="text-[#FFD400]" />
                     <span>
-                      Filter Produk
+                      <T>{"Filter Produk"}</T>
                       {jumlahFilterAktif > 0 ? ` (${jumlahFilterAktif})` : ""}
                     </span>
                   </button>
@@ -357,15 +364,17 @@ export function DaftarProduk() {
                       type="text"
                       value={keyword}
                       onChange={(event) => setKeyword(event.target.value)}
-                      placeholder="Cari produk..."
+                      placeholder={t("Cari produk...")}
                       className="h-9 w-44 rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-8 pr-3 text-xs text-[#171717] placeholder:text-[#858B96] focus:border-[#171717] focus:bg-white focus:outline-none sm:w-52"
                     />
                   </form>
 
                   <p className="text-xs text-[#737987]">
-                    {produkQuery.isLoading
-                      ? "Memuat produk..."
-                      : `Menampilkan ${produkDitampilkan.length} dari ${meta?.totalItems ?? 0} produk`}
+                    <T>
+                      {produkQuery.isLoading
+                        ? "Memuat produk..."
+                        : `Menampilkan ${produkDitampilkan.length} dari ${meta?.totalItems ?? 0} produk`}
+                    </T>
                   </p>
                 </div>
 
@@ -373,7 +382,7 @@ export function DaftarProduk() {
                   {/* Urutkan */}
                   <div className="relative flex items-center">
                     <label htmlFor="produk-urutkan" className="sr-only">
-                      Urutkan produk
+                      <T>{"Urutkan produk"}</T>
                     </label>
                     <select
                       id="produk-urutkan"
@@ -383,10 +392,18 @@ export function DaftarProduk() {
                       }
                       className="h-9 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-white pl-3 pr-8 text-xs font-bold text-[#171717] focus:border-[#171717] focus:outline-none"
                     >
-                      <option value="newest">Urutkan: Terbaru</option>
-                      <option value="price_asc">Harga Terendah</option>
-                      <option value="price_desc">Harga Tertinggi</option>
-                      <option value="name_asc">Nama A – Z</option>
+                      <option value="newest">
+                        <T>{"Urutkan: Terbaru"}</T>
+                      </option>
+                      <option value="price_asc">
+                        <T>{"Harga Terendah"}</T>
+                      </option>
+                      <option value="price_desc">
+                        <T>{"Harga Tertinggi"}</T>
+                      </option>
+                      <option value="name_asc">
+                        <T>{"Nama A – Z"}</T>
+                      </option>
                     </select>
                     <ChevronDown
                       size={14}
@@ -399,7 +416,7 @@ export function DaftarProduk() {
                     <button
                       type="button"
                       onClick={() => setTampilan("grid")}
-                      aria-label="Tampilan grid"
+                      aria-label={t("Tampilan grid")}
                       aria-pressed={tampilan === "grid"}
                       className={`flex size-9 items-center justify-center rounded-none transition-colors ${
                         tampilan === "grid"
@@ -413,7 +430,7 @@ export function DaftarProduk() {
                     <button
                       type="button"
                       onClick={() => setTampilan("list")}
-                      aria-label="Tampilan daftar"
+                      aria-label={t("Tampilan daftar")}
                       aria-pressed={tampilan === "list"}
                       className={`flex size-9 items-center justify-center rounded-none border-l border-[#E5E7EB] transition-colors ${
                         tampilan === "list"
@@ -432,7 +449,7 @@ export function DaftarProduk() {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F1F3F5] pt-2.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[11px] font-semibold text-[#737987]">
-                      Filter Aktif:
+                      <T>{"Filter Aktif:"}</T>
                     </span>
 
                     {kategoriUrl && (
@@ -442,7 +459,8 @@ export function DaftarProduk() {
                         className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
                       >
                         <span>
-                          Kategori: {kategoriAktifObj?.name ?? kategoriUrl}
+                          <T>{"Kategori: "}</T>
+                          {kategoriAktifObj?.name ?? kategoriUrl}
                         </span>
                         <X size={11} />
                       </button>
@@ -454,7 +472,10 @@ export function DaftarProduk() {
                         onClick={() => updateQueryUrl({ brand: undefined })}
                         className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
                       >
-                        <span>Brand: {brandUrl}</span>
+                        <span>
+                          <T>{"Brand: "}</T>
+                          {brandUrl}
+                        </span>
                         <X size={11} />
                       </button>
                     )}
@@ -470,7 +491,10 @@ export function DaftarProduk() {
                         }
                         className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
                       >
-                        <span>Harga: {labelHargaAktif}</span>
+                        <span>
+                          <T>{"Harga: "}</T>
+                          {labelHargaAktif}
+                        </span>
                         <X size={11} />
                       </button>
                     )}
@@ -482,10 +506,13 @@ export function DaftarProduk() {
                         className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
                       >
                         <span>
-                          Ketersediaan:{" "}
-                          {stokFilter === "tersedia"
-                            ? "Ready Stock"
-                            : "Stok Terbatas"}
+                          <T>{"Ketersediaan:"}</T>
+                          <T> </T>
+                          <T>
+                            {stokFilter === "tersedia"
+                              ? "Ready Stock"
+                              : "Stok Terbatas"}
+                          </T>
                         </span>
                         <X size={11} />
                       </button>
@@ -497,7 +524,10 @@ export function DaftarProduk() {
                         onClick={() => updateQueryUrl({ q: undefined })}
                         className="inline-flex h-6 items-center gap-1 rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-2 text-[11px] font-semibold text-[#171717] hover:border-[#171717]"
                       >
-                        <span>Cari: {queryUrl}</span>
+                        <span>
+                          <T>{"Cari: "}</T>
+                          {queryUrl}
+                        </span>
                         <X size={11} />
                       </button>
                     )}
@@ -508,7 +538,7 @@ export function DaftarProduk() {
                     onClick={handleReset}
                     className="text-[11px] font-bold text-[#737987] underline-offset-2 hover:text-[#171717] hover:underline"
                   >
-                    Hapus Semua
+                    <T>{"Hapus Semua"}</T>
                   </button>
                 </div>
               )}
@@ -528,10 +558,12 @@ export function DaftarProduk() {
               <div className="rounded-none border border-red-200 bg-red-50 p-10 text-center">
                 <PackageSearch size={40} className="mx-auto text-red-500" />
                 <h2 className="mt-3 text-base font-bold text-[#171717]">
-                  Produk gagal dimuat
+                  <T>{"Produk gagal dimuat"}</T>
                 </h2>
                 <p className="mt-1 text-xs text-[#737987]">
-                  Pastikan koneksi ke server backend berjalan dengan baik.
+                  <T>
+                    {"Pastikan koneksi ke server backend berjalan dengan baik."}
+                  </T>
                 </p>
                 <button
                   type="button"
@@ -539,18 +571,23 @@ export function DaftarProduk() {
                   className="mt-4 inline-flex items-center gap-2 rounded-none bg-[#171717] px-4 py-2 text-xs font-bold text-white hover:bg-[#303030]"
                 >
                   <RotateCw size={14} />
-                  <span>Coba Lagi</span>
+                  <span>
+                    <T>{"Coba Lagi"}</T>
+                  </span>
                 </button>
               </div>
             ) : produkDitampilkan.length === 0 ? (
               <div className="rounded-none border border-[#E5E7EB] bg-white px-6 py-14 text-center">
                 <PackageSearch size={44} className="mx-auto text-[#B5BAC4]" />
                 <h2 className="mt-4 text-lg font-bold text-[#171717]">
-                  Produk tidak ditemukan
+                  <T>{"Produk tidak ditemukan"}</T>
                 </h2>
                 <p className="mt-1.5 text-xs text-[#737987]">
-                  Coba ubah kata kunci, kategori, brand, atau rentang harga
-                  lainnya.
+                  <T>
+                    {
+                      "Coba ubah kata kunci, kategori, brand, atau rentang harga lainnya."
+                    }
+                  </T>
                 </p>
                 {jumlahFilterAktif > 0 && (
                   <button
@@ -558,7 +595,7 @@ export function DaftarProduk() {
                     onClick={handleReset}
                     className="mt-4 rounded-none bg-[#FFD400] px-4 py-2 text-xs font-black text-[#171717] hover:bg-[#E9BD00]"
                   >
-                    Reset Filter
+                    <T>{"Reset Filter"}</T>
                   </button>
                 )}
               </div>
@@ -580,7 +617,9 @@ export function DaftarProduk() {
                       className="inline-flex h-9 items-center gap-1 rounded-none border border-[#E5E7EB] bg-white px-3 text-xs font-bold text-[#171717] transition-colors hover:border-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronLeft size={14} />
-                      <span>Sebelumnya</span>
+                      <span>
+                        <T>{"Sebelumnya"}</T>
+                      </span>
                     </button>
 
                     {nomorHalaman.map((item, idx) =>
@@ -616,7 +655,9 @@ export function DaftarProduk() {
                       onClick={() => updateQueryUrl({ page: page + 1 }, false)}
                       className="inline-flex h-9 items-center gap-1 rounded-none border border-[#E5E7EB] bg-white px-3 text-xs font-bold text-[#171717] transition-colors hover:border-[#171717] disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      <span>Selanjutnya</span>
+                      <span>
+                        <T>{"Selanjutnya"}</T>
+                      </span>
                       <ChevronRight size={14} />
                     </button>
                   </div>

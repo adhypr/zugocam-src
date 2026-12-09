@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/i18n/text";
+import { useBahasa } from "@/i18n/language.store";
 
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
@@ -72,6 +74,8 @@ function KontenModalFormUlasan({
   readonly onTutup: () => void;
   readonly onSukses?: () => void;
 }) {
+  const { t } = useBahasa();
+
   const buatMutation = useBuatUlasan();
   const ubahMutation = useUbahUlasan();
 
@@ -130,7 +134,7 @@ function KontenModalFormUlasan({
           ...(judulBersih ? { title: judulBersih } : {}),
           comment: komentarBersih,
         });
-        toast.success("Terima kasih! Ulasan kamu berhasil dipublikasikan.");
+        toast.success(t("Terima kasih! Ulasan kamu berhasil dipublikasikan."));
       } else {
         await ubahMutation.mutateAsync({
           reviewId: target.reviewId,
@@ -140,7 +144,7 @@ function KontenModalFormUlasan({
             comment: komentarBersih,
           },
         });
-        toast.success("Ulasan berhasil diperbarui.");
+        toast.success(t("Ulasan berhasil diperbarui."));
       }
 
       onSukses?.();
@@ -151,7 +155,7 @@ function KontenModalFormUlasan({
           ? error.message
           : "Gagal menyimpan ulasan. Silakan coba lagi.";
       setErrorForm(pesan);
-      toast.error(pesan);
+      toast.error(t(pesan));
     }
   }
 
@@ -174,16 +178,18 @@ function KontenModalFormUlasan({
               ZUGOCAM REVIEW
             </p>
             <h2 id="judul-modal-ulasan" className="text-base font-black">
-              {target.mode === "buat"
-                ? "Beri Rating & Tulis Ulasan"
-                : "Perbarui Ulasan Produk"}
+              <T>
+                {target.mode === "buat"
+                  ? "Beri Rating & Tulis Ulasan"
+                  : "Perbarui Ulasan Produk"}
+              </T>
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onTutup}
-            aria-label="Tutup form ulasan"
+            aria-label={t("Tutup form ulasan")}
             className="flex size-8 items-center justify-center rounded-none border border-white/20 text-white transition hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
           >
             <X size={16} />
@@ -215,7 +221,7 @@ function KontenModalFormUlasan({
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="inline-flex items-center gap-1 bg-[#FFD400] px-1.5 py-0.5 text-[10px] font-black uppercase text-[#171717]">
                   <ShieldCheck className="size-3" />
-                  Pembelian Terverifikasi
+                  <T>{"Pembelian Terverifikasi"}</T>
                 </span>
                 {target.orderNumber ? (
                   <span className="font-mono text-[10px] font-bold text-[#525252]">
@@ -232,7 +238,8 @@ function KontenModalFormUlasan({
           {/* Pemilih Bintang */}
           <div className="space-y-2">
             <label className="block text-xs font-black uppercase tracking-wide text-[#171717]">
-              Nilai Kualitas Produk <span className="text-red-600">*</span>
+              <T>{"Nilai Kualitas Produk "}</T>
+              <span className="text-red-600">*</span>
             </label>
 
             <div className="flex flex-wrap items-center gap-3 rounded-none border border-[#171717] bg-[#FFFBEB]/50 px-4 py-3">
@@ -249,7 +256,7 @@ function KontenModalFormUlasan({
                       type="button"
                       onMouseEnter={() => setHoverRating(nilai)}
                       onClick={() => setRating(nilai)}
-                      aria-label={`Beri ${nilai} dari 5 bintang`}
+                      aria-label={t(`Beri ${nilai} dari 5 bintang`)}
                       className="rounded-none p-0.5 transition-transform hover:scale-110 focus:outline-none"
                     >
                       <Star
@@ -266,8 +273,8 @@ function KontenModalFormUlasan({
 
               <div className="ml-auto text-right">
                 <span className="inline-block bg-[#171717] px-2.5 py-1 text-[11px] font-black text-[#FFD400]">
-                  {ratingTampil}/5 —{" "}
-                  {LABEL_RATING[ratingTampil] ?? "Sangat Puas!"}
+                  {ratingTampil}/5 —<T> </T>
+                  <T>{LABEL_RATING[ratingTampil] ?? "Sangat Puas!"}</T>
                 </span>
               </div>
             </div>
@@ -279,8 +286,11 @@ function KontenModalFormUlasan({
               htmlFor="ulasan-judul"
               className="block text-xs font-black uppercase tracking-wide text-[#171717]"
             >
-              Judul Singkat{" "}
-              <span className="font-normal text-[#737373]">(Opsional)</span>
+              <T>{"Judul Singkat"}</T>
+              <T> </T>
+              <span className="font-normal text-[#737373]">
+                <T>{"(Opsional)"}</T>
+              </span>
             </label>
             <input
               id="ulasan-judul"
@@ -288,7 +298,7 @@ function KontenModalFormUlasan({
               maxLength={191}
               value={judul}
               onChange={(event) => setJudul(event.target.value)}
-              placeholder="Contoh: Tajam banget, packing kayu super aman!"
+              placeholder={t("Contoh: Tajam banget, packing kayu super aman!")}
               className="h-10 w-full rounded-none border border-[#171717] bg-white px-3 text-xs text-[#171717] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#FFD400]"
             />
           </div>
@@ -300,10 +310,12 @@ function KontenModalFormUlasan({
                 htmlFor="ulasan-komentar"
                 className="block text-xs font-black uppercase tracking-wide text-[#171717]"
               >
-                Ceritakan Pengalamanmu <span className="text-red-600">*</span>
+                <T>{"Ceritakan Pengalamanmu "}</T>
+                <span className="text-red-600">*</span>
               </label>
               <span className="text-[11px] text-[#737373]">
-                {komentar.trim().length}/5000 karakter (min. 5)
+                {komentar.trim().length}
+                <T>{"/5000 karakter (min. 5)"}</T>
               </span>
             </div>
             <textarea
@@ -312,7 +324,9 @@ function KontenModalFormUlasan({
               maxLength={5000}
               value={komentar}
               onChange={(event) => setKomentar(event.target.value)}
-              placeholder="Bagaimana kualitas barang, kelengkapan garansi resmi, dan pengirimannya?"
+              placeholder={t(
+                "Bagaimana kualitas barang, kelengkapan garansi resmi, dan pengirimannya?",
+              )}
               className="w-full resize-y rounded-none border border-[#171717] bg-white p-3 text-xs leading-relaxed text-[#171717] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#FFD400]"
             />
           </div>
@@ -322,7 +336,7 @@ function KontenModalFormUlasan({
               role="alert"
               className="rounded-none border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700"
             >
-              {errorForm}
+              <T>{errorForm}</T>
             </div>
           ) : null}
 
@@ -333,7 +347,7 @@ function KontenModalFormUlasan({
               onClick={onTutup}
               className="h-10 rounded-none border border-[#171717] bg-white px-4 text-xs font-bold uppercase text-[#171717] transition hover:bg-[#F4F5F7] disabled:opacity-50"
             >
-              Batal
+              <T>{"Batal"}</T>
             </button>
 
             <button
@@ -341,11 +355,13 @@ function KontenModalFormUlasan({
               disabled={sedangSimpan}
               className="h-10 rounded-none border border-[#171717] bg-[#FFD400] px-5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#E5BE00] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {sedangSimpan
-                ? "Menyimpan..."
-                : target.mode === "buat"
-                  ? "Kirim Ulasan"
-                  : "Simpan Perubahan"}
+              <T>
+                {sedangSimpan
+                  ? "Menyimpan..."
+                  : target.mode === "buat"
+                    ? "Kirim Ulasan"
+                    : "Simpan Perubahan"}
+              </T>
             </button>
           </div>
         </form>
