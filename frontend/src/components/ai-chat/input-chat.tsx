@@ -56,7 +56,7 @@ export function InputChat({
         rows={1}
         maxLength={1500}
         disabled={isLoading}
-        className="max-h-28 min-h-10 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 text-neutral-900 outline-none placeholder:text-neutral-400 disabled:opacity-60"
+        className="max-h-28 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 text-neutral-900 outline-none placeholder:text-neutral-400 disabled:opacity-60"
       />
 
       <button

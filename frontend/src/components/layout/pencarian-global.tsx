@@ -2,7 +2,7 @@
 import { T } from "@/i18n/text";
 import { useBahasa } from "@/i18n/language.store";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import { Bot, ChevronDown, Search, X } from "lucide-react";
@@ -15,7 +15,10 @@ export function PencarianGlobal() {
   const { t } = useBahasa();
 
   const router = useRouter();
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const ezaTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const panelId = useId();
 
   const { data: kategoriData } = useDaftarKategori({
     page: 1,
@@ -37,6 +40,68 @@ export function PencarianGlobal() {
   const toggleEza = usePanelPencarianEza((state) => state.toggle);
   const tutupEza = usePanelPencarianEza((state) => state.tutup);
 
+  useEffect(() => {
+    if (!isEzaOpen) return;
+
+    function sesuaikanTinggiPanel() {
+      const container = containerRef.current;
+      if (!container) return;
+
+      const viewport = window.visualViewport;
+      const batasBawah = viewport
+        ? viewport.offsetTop + viewport.height
+        : window.innerHeight;
+      const tinggi = Math.max(
+        0,
+        batasBawah - container.getBoundingClientRect().bottom - 12,
+      );
+      container.style.setProperty("--eza-available-height", `${tinggi}px`);
+    }
+
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !containerRef.current?.contains(event.target)
+      ) {
+        tutupEza();
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        tutupEza();
+        ezaTriggerRef.current?.focus({ preventScroll: true });
+      }
+    }
+
+    sesuaikanTinggiPanel();
+    const observer = new ResizeObserver(sesuaikanTinggiPanel);
+    if (containerRef.current) observer.observe(containerRef.current);
+    window.addEventListener("resize", sesuaikanTinggiPanel);
+    window.addEventListener("scroll", sesuaikanTinggiPanel, { passive: true });
+    window.visualViewport?.addEventListener("resize", sesuaikanTinggiPanel);
+    window.visualViewport?.addEventListener("scroll", sesuaikanTinggiPanel);
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", sesuaikanTinggiPanel);
+      window.removeEventListener("scroll", sesuaikanTinggiPanel);
+      window.visualViewport?.removeEventListener(
+        "resize",
+        sesuaikanTinggiPanel,
+      );
+      window.visualViewport?.removeEventListener(
+        "scroll",
+        sesuaikanTinggiPanel,
+      );
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isEzaOpen, tutupEza]);
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -52,6 +117,7 @@ export function PencarianGlobal() {
     }
 
     const qs = params.toString();
+    tutupEza();
     router.push(qs ? `/pencarian?${qs}` : "/pencarian");
   }
 
@@ -63,7 +129,7 @@ export function PencarianGlobal() {
   const hasQuery = query.trim().length > 0;
 
   return (
-    <div className="relative mx-auto w-full max-w-2xl">
+    <div ref={containerRef} className="relative mx-auto w-full max-w-2xl">
       <form
         onSubmit={handleSubmit}
         role="search"
@@ -125,9 +191,12 @@ export function PencarianGlobal() {
         {/* Tombol Eza AI + Search Menyatu */}
         <div className="flex shrink-0 items-center gap-1.5">
           <button
+            ref={ezaTriggerRef}
             type="button"
             onClick={toggleEza}
             aria-expanded={isEzaOpen}
+            aria-controls={isEzaOpen ? panelId : undefined}
+            aria-haspopup="dialog"
             title={t(
               "Tanya asisten AI Eza untuk rekomendasi & pencarian kamera",
             )}
@@ -156,7 +225,17 @@ export function PencarianGlobal() {
         </div>
       </form>
 
-      {isEzaOpen && <PanelEza mode="pencarian" onClose={tutupEza} />}
+      {isEzaOpen && (
+        <PanelEza
+          id={panelId}
+          mode="pencarian"
+          placement="searchbar"
+          onClose={() => {
+            tutupEza();
+            ezaTriggerRef.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -2,11 +2,12 @@
 import { T } from "@/i18n/text";
 import { useBahasa } from "@/i18n/language.store";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { MessageCircle, X } from "lucide-react";
 
 import type { AiMode } from "@/features/ai-chat/ai-chat.types";
+import { usePanelPencarianEza } from "@/features/ai-chat/panel-pencarian.store";
 
 import { PanelEza } from "./panel-eza";
 
@@ -22,6 +23,13 @@ export function TombolEza({ mode, productSlug, productName }: TombolEzaProps) {
   const { t } = useBahasa();
 
   const [isOpen, setIsOpen] = useState(false);
+  const isPencarianOpen = usePanelPencarianEza((state) => state.isOpen);
+
+  useEffect(() => {
+    if (isPencarianOpen) setIsOpen(false);
+  }, [isPencarianOpen]);
+
+  if (isPencarianOpen) return null;
 
   return (
     <>

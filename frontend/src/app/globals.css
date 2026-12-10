@@ -102,6 +102,17 @@
   animation-play-state: paused;
 }
 
+@keyframes eza-expand {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+
 @keyframes promo-marquee {
   from {
     transform: translateX(0);

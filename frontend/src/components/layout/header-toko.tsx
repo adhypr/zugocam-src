@@ -83,7 +83,7 @@ export function HeaderToko() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white shadow-2xs">
-      <div className="container-zugocam flex min-h-16 flex-wrap items-center justify-between gap-x-5 gap-y-2.5 py-2.5 lg:flex-nowrap lg:py-0">
+      <div className="container-zugocam flex min-h-16 flex-wrap items-center justify-between gap-x-5 gap-y-2.5 py-2.5 2xl:flex-nowrap 2xl:py-0">
         {/* Brand Logo */}
         <Link
           href="/"
@@ -108,7 +108,7 @@ export function HeaderToko() {
         <nav
           ref={navRef}
           aria-label={t("Navigasi utama")}
-          className="hidden shrink-0 items-center gap-1 lg:flex"
+          className="hidden shrink-0 items-center gap-1 xl:flex"
         >
           <Link
             href="/"
@@ -287,7 +287,7 @@ export function HeaderToko() {
         </nav>
 
         {/* Search Bar */}
-        <div className="order-3 w-full min-w-0 lg:order-none lg:flex-1">
+        <div className="order-3 w-full min-w-0 2xl:order-none 2xl:flex-1">
           <PencarianGlobal />
         </div>
 

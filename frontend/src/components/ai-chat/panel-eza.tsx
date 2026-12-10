@@ -27,10 +27,12 @@ import { SaranPertanyaan } from "./saran-pertanyaan";
 
 // Properti panel Eza.
 interface PanelEzaProps {
+  readonly id?: string;
   readonly mode: AiMode;
   readonly productSlug?: string;
   readonly productName?: string;
   readonly onClose: () => void;
+  readonly placement?: "floating" | "searchbar";
 }
 
 // Menentukan salam pembuka sesuai mode.
@@ -44,10 +46,12 @@ function buatSalamPembuka(mode: AiMode, productName?: string): string {
 
 // Panel chat utama Eza.
 export function PanelEza({
+  id,
   mode,
   productSlug,
   productName,
   onClose,
+  placement = "floating",
 }: PanelEzaProps) {
   const { t } = useBahasa();
 
@@ -82,13 +86,14 @@ export function PanelEza({
     }
   }, []);
 
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const messagesRef = useRef<HTMLDivElement | null>(null);
 
   // Mengikuti pesan terbaru pada percakapan.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({
+    const container = messagesRef.current;
+    container?.scrollTo({
+      top: container.scrollHeight,
       behavior: "smooth",
-      block: "end",
     });
   }, [messages, isPending]);
 
@@ -137,13 +142,18 @@ export function PanelEza({
 
   return (
     <dialog
+      id={id}
       open
       aria-modal="false"
       aria-label={t("Asisten AI Eza")}
-      className="fixed bottom-24 right-4 z-60 m-0 flex h-[min(680px,calc(100dvh-8rem))] w-[min(410px,calc(100vw-2rem))] max-w-none flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-white p-0 shadow-2xl sm:right-6"
+      className={`z-60 m-0 flex max-w-none flex-col overflow-hidden bg-white p-0 shadow-2xl ${
+        placement === "searchbar"
+          ? "absolute left-0 right-auto top-full bottom-auto h-[min(680px,var(--eza-available-height,60dvh))] w-full origin-top rounded-b-2xl border-2 border-t-0 border-[#FFD400] motion-safe:animate-[eza-expand_180ms_ease-out]"
+          : "fixed bottom-24 right-4 h-[min(680px,calc(100dvh-8rem))] w-[min(410px,calc(100vw-2rem))] rounded-3xl border border-neutral-200 sm:right-6"
+      }`}
     >
       {/* Header panel. */}
-      <header className="flex items-center justify-between border-b border-neutral-100 bg-neutral-950 px-4 py-4 text-white">
+      <header className="flex shrink-0 items-center justify-between border-b border-neutral-100 bg-neutral-950 px-4 py-4 text-white">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-2xl bg-yellow-400 text-neutral-950">
             <Bot className="size-5" />
@@ -192,8 +202,9 @@ export function PanelEza({
 
       {/* Area percakapan. */}
       <div
+        ref={messagesRef}
         aria-live="polite"
-        className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-white p-4"
+        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain bg-white p-4"
       >
         <div className="flex items-center justify-center gap-2 text-[10px] text-neutral-400">
           <Sparkles className="size-3.5 text-yellow-500" />
@@ -236,12 +247,10 @@ export function PanelEza({
             }}
           />
         )}
-
-        <div ref={bottomRef} />
       </div>
 
       {/* Area input pesan. */}
-      <footer className="border-t border-neutral-100 bg-white p-3">
+      <footer className="shrink-0 border-t border-neutral-100 bg-white p-3">
         <InputChat
           value={conversation.draft}
           onChange={(draft) => ubahDraft(key, draft)}
