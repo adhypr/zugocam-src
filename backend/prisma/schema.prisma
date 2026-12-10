@@ -1389,6 +1389,8 @@ model StoreSetting {
   operatingHours       String   @db.VarChar(160)
   defaultShippingCost  Int      @default(25000)
   freeShippingMinOrder Int      @default(2500000)
+  promoPopupEnabled    Boolean  @default(true)
+  promoPopupPromoId    String?  @db.VarChar(40)
   updatedAt            DateTime @updatedAt
 
   @@map("store_settings")

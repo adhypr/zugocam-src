@@ -61,6 +61,14 @@ export const ubahPengaturanTokoSchema = z
       .min(0, "Minimal gratis ongkir tidak boleh negatif.")
       .max(500_000_000, "Minimal gratis ongkir terlalu besar.")
       .optional(),
+    promoPopupEnabled: z.boolean().optional(),
+    promoPopupPromoId: z
+      .string()
+      .trim()
+      .min(1, "ID promo popup tidak boleh kosong.")
+      .max(40, "ID promo popup maksimal 40 karakter.")
+      .nullable()
+      .optional(),
   })
   .refine(
     (data) => Object.keys(data).length > 0,

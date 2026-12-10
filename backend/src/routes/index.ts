@@ -43,7 +43,10 @@ import promoAdminRoutes from "../modules/promo/promo.admin.routes.js";
 import dashboardRoutes from "../modules/dashboard/dashboard.routes.js";
 import artikelRoutes from "../modules/artikel/artikel.routes.js";
 import { artikelAdminRoutesPlugin } from "../modules/artikel/artikel.admin.routes.js";
-import { pengaturanAdminRoutesPlugin } from "../modules/pengaturan/pengaturan.routes.js";
+import {
+  pengaturanAdminRoutesPlugin,
+  pengaturanPublikRoutesPlugin,
+} from "../modules/pengaturan/pengaturan.routes.js";
 import { uploadAdminRoutesPlugin } from "../modules/upload/upload.admin.routes.js";
 
 import faqRoutes from "../modules/faq/faq.routes.js";
@@ -126,6 +129,7 @@ const DAFTAR_ENDPOINT_API = {
   userManagement: "/api/v1/admin/users",
   articles: "/api/v1/articles",
   articleManagement: "/api/v1/admin/articles",
+  publicSettings: "/api/v1/settings/public",
   settings: "/api/v1/admin/settings",
 
   faqs: "/api/v1/faqs",
@@ -559,7 +563,11 @@ const routes: FastifyPluginCallback = (fastify, _options, done) => {
     prefix: "/ai",
   });
 
-  // 27. Modul pengaturan administrator.
+  // 27. Modul pengaturan toko publik dan administrator.
+  fastify.register(pengaturanPublikRoutesPlugin, {
+    prefix: "/settings",
+  });
+
   fastify.register(pengaturanAdminRoutesPlugin, {
     prefix: "/admin/settings",
   });

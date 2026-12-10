@@ -38,6 +38,39 @@ const schemaUbahPasswordAdmin: SchemaDokumentasi = {
     "Memverifikasi password saat ini dan memperbarui password akun administrator yang sedang login.",
 };
 
+const schemaAmbilPengaturanPublik: SchemaDokumentasi = {
+  tags: ["Pengaturan Toko"],
+  summary: "Mengambil pengaturan toko publik dan promo popup beranda",
+  description:
+    "Mengambil informasi toko publik serta konfigurasi dan data promo aktif untuk popup banner beranda.",
+};
+
+export const pengaturanPublikRoutesPlugin: FastifyPluginAsync = async (
+  fastify,
+) => {
+  const service = new PengaturanAdminService(fastify.prisma);
+
+  // GET /settings/public
+  fastify.get(
+    "/public",
+    {
+      schema: schemaAmbilPengaturanPublik,
+    },
+    async (request, reply) => {
+      const data = await service.ambilPengaturanPublik();
+
+      return reply.code(200).send({
+        success: true,
+        message: "Pengaturan toko publik berhasil diambil.",
+        data,
+        requestId: request.id,
+      });
+    },
+  );
+
+  fastify.log.info("Route pengaturan toko publik berhasil didaftarkan.");
+};
+
 export const pengaturanAdminRoutesPlugin: FastifyPluginAsync = async (
   fastify,
 ) => {

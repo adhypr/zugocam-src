@@ -7,6 +7,8 @@ import type {
 
 import { env } from "../../config/environment.js";
 import { AppError } from "../../shared/errors/app-error.js";
+import { PromoRepository } from "../promo/promo.repository.js";
+import { PromoService } from "../promo/promo.service.js";
 
 import type {
   UbahPasswordAdminInput,
@@ -33,6 +35,8 @@ export interface PengaturanToko {
   operatingHours: string;
   defaultShippingCost: number;
   freeShippingMinOrder: number;
+  promoPopupEnabled: boolean;
+  promoPopupPromoId: string | null;
 }
 
 const DEFAULT_PENGATURAN_TOKO: PengaturanToko = {
@@ -47,6 +51,8 @@ const DEFAULT_PENGATURAN_TOKO: PengaturanToko = {
   operatingHours: "Senin - Sabtu, 09.00 - 20.00 WITA",
   defaultShippingCost: 25000,
   freeShippingMinOrder: 2500000,
+  promoPopupEnabled: true,
+  promoPopupPromoId: null,
 };
 
 function serialisasiPengaturanToko(
@@ -67,6 +73,8 @@ function serialisasiPengaturanToko(
     operatingHours: setting.operatingHours,
     defaultShippingCost: setting.defaultShippingCost,
     freeShippingMinOrder: setting.freeShippingMinOrder,
+    promoPopupEnabled: setting.promoPopupEnabled,
+    promoPopupPromoId: setting.promoPopupPromoId,
   };
 }
 
@@ -144,7 +152,61 @@ export class PengaturanAdminService {
     };
   }
 
+  /**
+   * Mengambil pengaturan toko publik yang aman untuk tampilan storefront,
+   * termasuk status dan promo popup banner beranda bila diaktifkan.
+   */
+  async ambilPengaturanPublik() {
+    const storeSetting = await this.prisma.storeSetting.findUnique({
+      where: { id: DEFAULT_STORE_SETTING_ID },
+    });
+
+    const store = serialisasiPengaturanToko(storeSetting);
+    let promoPopup: Awaited<ReturnType<PromoService["daftarPublik"]>>[number] | null =
+      null;
+
+    if (store.promoPopupEnabled) {
+      const promoService = new PromoService(new PromoRepository(this.prisma));
+      const promosAktif = await promoService.daftarPublik();
+
+      if (store.promoPopupPromoId) {
+        promoPopup =
+          promosAktif.find((item) => item.id === store.promoPopupPromoId) ??
+          null;
+      } else {
+        promoPopup =
+          promosAktif.find((item) => Boolean(item.imageUrl?.trim())) ??
+          promosAktif[0] ??
+          null;
+      }
+    }
+
+    return {
+      storeName: store.storeName,
+      storeTagline: store.storeTagline,
+      announcementText: store.announcementText,
+      promoPopupEnabled: store.promoPopupEnabled,
+      promoPopupPromoId: store.promoPopupPromoId,
+      promoPopup,
+    };
+  }
+
   async perbaruiToko(input: UbahPengaturanTokoInput): Promise<PengaturanToko> {
+    if (input.promoPopupPromoId) {
+      const promoTerpilih = await this.prisma.promo.findUnique({
+        where: { id: input.promoPopupPromoId },
+        select: { id: true },
+      });
+
+      if (!promoTerpilih) {
+        throw new AppError(
+          "Promo yang dipilih untuk popup beranda tidak ditemukan.",
+          404,
+          "PROMO_NOT_FOUND",
+        );
+      }
+    }
+
     const existing = await this.prisma.storeSetting.findUnique({
       where: { id: DEFAULT_STORE_SETTING_ID },
     });
@@ -163,6 +225,11 @@ export class PengaturanAdminService {
         input.defaultShippingCost ?? base.defaultShippingCost,
       freeShippingMinOrder:
         input.freeShippingMinOrder ?? base.freeShippingMinOrder,
+      promoPopupEnabled: input.promoPopupEnabled ?? base.promoPopupEnabled,
+      promoPopupPromoId:
+        input.promoPopupPromoId !== undefined
+          ? input.promoPopupPromoId
+          : base.promoPopupPromoId,
     };
 
     const saved = await this.prisma.storeSetting.upsert({
