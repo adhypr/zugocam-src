@@ -328,6 +328,22 @@ export function FormulirStatusPesanan({
                 </button>
               </div>
             )}
+
+            {shipmentIdBiteship && hasBiteshipTracking && onRefreshTracking && (
+              <div className="border border-[#E5E7EB] bg-[#F9FAFB] p-3">
+                <button
+                  type="button"
+                  disabled={isRefreshingTracking}
+                  onClick={() => void onRefreshTracking(shipmentIdBiteship)}
+                  className="inline-flex h-8 w-full items-center justify-center gap-1.5 border border-[#171717] bg-white px-3 text-[11px] font-black uppercase text-[#171717] transition hover:bg-[#FFD400] disabled:opacity-50"
+                >
+                  {isRefreshingTracking && (
+                    <LoaderCircle className="size-3.5 animate-spin" />
+                  )}
+                  <span>Perbarui Status Tracking Biteship</span>
+                </button>
+              </div>
+            )}
           </>
         )}
 
