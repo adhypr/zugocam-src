@@ -14,6 +14,7 @@ import {
   Package,
   RotateCcw,
   Settings,
+  Shield,
   ShieldCheck,
   Star,
   Truck,
@@ -94,6 +95,7 @@ export function getLabelHalamanAkun(pathname: string): string {
 interface SidebarAkunProps {
   readonly nama: string;
   readonly email: string;
+  readonly isAdmin: boolean;
   readonly jumlahNotifikasi: number;
   readonly sedangLogout: boolean;
   readonly onLogout: () => void;
@@ -102,6 +104,7 @@ interface SidebarAkunProps {
 export function SidebarAkun({
   nama,
   email,
+  isAdmin,
   jumlahNotifikasi,
   sedangLogout,
   onLogout,
@@ -175,6 +178,17 @@ export function SidebarAkun({
 
       {/* Tombol Logout */}
       <div className="border-t border-[#E5E7EB] p-1.5">
+        {isAdmin && (
+          <Link
+            href="/admin"
+            className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-xs font-bold text-[#171717] transition hover:bg-[#FFFBDB]"
+          >
+            <Shield className="size-4 shrink-0" />
+            <span>
+              <T>{"Masuk ke Backstore"}</T>
+            </span>
+          </Link>
+        )}
         <button
           type="button"
           disabled={sedangLogout}

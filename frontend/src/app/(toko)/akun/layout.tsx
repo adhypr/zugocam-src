@@ -272,6 +272,7 @@ export default function LayoutAkunSaya({
               <SidebarAkun
                 nama={profil.name}
                 email={profil.email}
+                isAdmin={profil.role === "ADMIN"}
                 jumlahNotifikasi={daftarAktivitas.length}
                 sedangLogout={logoutMutation.isPending}
                 onLogout={() => void handleLogout()}
