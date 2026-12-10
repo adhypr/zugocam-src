@@ -1,3 +1,5 @@
+import type { PromoPublic } from "@/features/promo/promo.types";
+
 export interface PengaturanToko {
   storeName: string;
   storeTagline: string;
@@ -9,6 +11,23 @@ export interface PengaturanToko {
   operatingHours: string;
   defaultShippingCost: number;
   freeShippingMinOrder: number;
+  promoPopupEnabled: boolean;
+  promoPopupPromoId: string | null;
+}
+
+export interface PengaturanTokoPublik {
+  storeName: string;
+  storeTagline: string;
+  announcementText: string;
+  promoPopupEnabled: boolean;
+  promoPopupPromoId: string | null;
+  promoPopup: PromoPublic | null;
+}
+
+export interface PengaturanTokoPublikResponse {
+  success: boolean;
+  message: string;
+  data: PengaturanTokoPublik;
 }
 
 export interface StatusSistemBackend {

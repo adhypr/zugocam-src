@@ -6,6 +6,7 @@ import { HeroSlider } from "@/components/beranda/hero-slider";
 import { HighlightLayanan } from "@/components/beranda/highlight-layanan";
 import { JelajahiKategori } from "@/components/beranda/jelajahi-kategori";
 import { KoleksiBrand } from "@/components/beranda/koleksi-brand";
+import { PopupBannerPromo } from "@/components/beranda/popup-banner-promo";
 import { TerakhirDilihat } from "@/components/beranda/terakhir-dilihat";
 
 export const metadata: Metadata = {
@@ -35,6 +36,8 @@ export default function HomePage() {
       <KoleksiBrand />
 
       <TerakhirDilihat />
+
+      <PopupBannerPromo />
     </div>
   );
 }

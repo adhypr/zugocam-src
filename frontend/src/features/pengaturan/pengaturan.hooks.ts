@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/api-client";
 
 import {
   ambilPengaturanAdmin,
+  ambilPengaturanPublik,
   simpanPengaturanToko,
   ubahPasswordAdmin,
 } from "./pengaturan.api";
@@ -15,8 +16,18 @@ import type {
 
 export const pengaturanKeys = {
   all: ["pengaturan"] as const,
+  publik: () => [...pengaturanKeys.all, "publik"] as const,
   admin: () => [...pengaturanKeys.all, "admin"] as const,
 };
+
+export function usePengaturanPublik() {
+  return useQuery({
+    queryKey: pengaturanKeys.publik(),
+    queryFn: ambilPengaturanPublik,
+    staleTime: 60_000,
+    retry: false,
+  });
+}
 
 export function usePengaturanAdmin() {
   return useQuery({
@@ -35,9 +46,14 @@ export function useSimpanPengaturanToko() {
 
     onSuccess: async (respons) => {
       toast.success(respons.message);
-      await queryClient.invalidateQueries({
-        queryKey: pengaturanKeys.admin(),
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: pengaturanKeys.admin(),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: pengaturanKeys.publik(),
+        }),
+      ]);
     },
 
     onError: (error) => {
