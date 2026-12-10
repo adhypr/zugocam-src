@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { ZodError } from "zod";
 
 import { AppError } from "./app-error.js";
+import { isBiteshipError } from "../../integrations/biteship/biteship.errors.js";
 import { env } from "../../config/environment.js";
 
 interface BentukResponsError {
@@ -129,6 +130,28 @@ function buatResponsErrorUmum(error: unknown): BentukResponsError {
 function klasifikasiError(error: unknown): BentukResponsError {
   if (error instanceof AppError) {
     return buatResponsAppError(error);
+  }
+
+  if (isBiteshipError(error)) {
+    if (error.statusCode === 402) {
+      return {
+        statusCode: 402,
+        errorCode: "BITESHIP_INSUFFICIENT_BALANCE",
+        message:
+          "Saldo akun Biteship belum mencukupi untuk request API ini. Silakan top up saldo di dashboard Biteship.",
+        details: error.details,
+      };
+    }
+
+    return {
+      statusCode:
+        error.statusCode !== undefined && error.statusCode >= 400 && error.statusCode < 500
+          ? error.statusCode
+          : 502,
+      errorCode: "BITESHIP_ERROR",
+      message: error.message,
+      details: error.details,
+    };
   }
 
   if (error instanceof ZodError) {

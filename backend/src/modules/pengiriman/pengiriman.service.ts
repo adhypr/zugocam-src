@@ -1480,8 +1480,30 @@ export class PengirimanService {
   }
 
   // ========================================================
-  // 17. TRACKING PELANGGAN
+  // 17. TRACKING PELANGGAN & ADMIN
   // ========================================================
+
+  private async ambilTrackingDariProvider(
+    provider: PengirimanProvider,
+    pengiriman: PengirimanTersimpan,
+  ): Promise<TrackingPengiriman> {
+    if (pengiriman.trackingId) {
+      return provider.lacakPengiriman(pengiriman.trackingId);
+    }
+
+    if (pengiriman.waybillId && pengiriman.courierCompany) {
+      return provider.lacakPengirimanDenganResi(
+        pengiriman.waybillId,
+        pengiriman.courierCompany,
+      );
+    }
+
+    throw new AppError(
+      "Nomor tracking atau nomor resi belum tersedia.",
+      409,
+      "SHIPPING_TRACKING_NOT_AVAILABLE",
+    );
+  }
 
   // Mengambil tracking terbaru untuk pelanggan.
   async lacak(
@@ -1504,16 +1526,9 @@ export class PengirimanService {
       );
     }
 
-    if (!pengiriman.trackingId) {
-      throw new AppError(
-        "Nomor tracking belum tersedia.",
-        409,
-        "SHIPPING_TRACKING_NOT_AVAILABLE",
-      );
-    }
-
-    const tracking = await provider.lacakPengiriman(
-      pengiriman.trackingId,
+    const tracking = await this.ambilTrackingDariProvider(
+      provider,
+      pengiriman,
     );
 
     const hasil = await this.perbaruiDariTracking(
@@ -1544,16 +1559,9 @@ export class PengirimanService {
       );
     }
 
-    if (!pengiriman.trackingId) {
-      throw new AppError(
-        "Nomor tracking belum tersedia.",
-        409,
-        "SHIPPING_TRACKING_NOT_AVAILABLE",
-      );
-    }
-
-    const tracking = await provider.lacakPengiriman(
-      pengiriman.trackingId,
+    const tracking = await this.ambilTrackingDariProvider(
+      provider,
+      pengiriman,
     );
 
     const hasil = await this.perbaruiDariTracking(

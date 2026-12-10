@@ -528,4 +528,28 @@ export class BiteshipClient {
       `/v1/trackings/${encodeURIComponent(id)}`,
     );
   }
+
+  // Mengambil informasi tracking publik berdasarkan nomor resi dan kode kurir.
+  async lacakPengirimanDenganResi(
+    nomorResi: string,
+    kodeKurir: string,
+  ): Promise<BiteshipTrackingResponse> {
+    const waybill = nomorResi.trim();
+    const courier = kodeKurir.trim().toLowerCase();
+
+    if (waybill.length === 0 || courier.length === 0) {
+      throw new BiteshipError(
+        "Nomor resi dan kode kurir wajib diisi untuk pelacakan.",
+        {
+          kind: "CONFIGURATION",
+          retryable: false,
+        },
+      );
+    }
+
+    return this.request<BiteshipTrackingResponse>(
+      "GET",
+      `/v1/trackings/${encodeURIComponent(waybill)}/couriers/${encodeURIComponent(courier)}`,
+    );
+  }
 }

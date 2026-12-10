@@ -227,6 +227,11 @@ export interface PengirimanProvider {
     idTracking: string,
   ): Promise<TrackingPengiriman>;
 
+  lacakPengirimanDenganResi(
+    nomorResi: string,
+    kodeKurir: string,
+  ): Promise<TrackingPengiriman>;
+
   batalkanPengiriman(
     idPenyedia: string,
   ): Promise<void>;

@@ -157,6 +157,32 @@ export class BiteshipProvider implements PengirimanProvider {
     return petakanTrackingBiteship(response);
   }
 
+  // Mengambil informasi tracking berdasarkan nomor resi dan kode kurir.
+  async lacakPengirimanDenganResi(
+    nomorResi: string,
+    kodeKurir: string,
+  ): Promise<TrackingPengiriman> {
+    const waybill = nomorResi.trim();
+    const courier = kodeKurir.trim().toLowerCase();
+
+    if (waybill.length === 0 || courier.length === 0) {
+      throw new BiteshipError(
+        "Nomor resi dan kode kurir wajib diisi.",
+        {
+          kind: "CONFIGURATION",
+          retryable: false,
+        },
+      );
+    }
+
+    const response = await this.client.lacakPengirimanDenganResi(
+      waybill,
+      courier,
+    );
+
+    return petakanTrackingBiteship(response);
+  }
+
   // Mengirim permintaan pembatalan order ke Biteship.
   async batalkanPengiriman(
     idPenyedia: string,
