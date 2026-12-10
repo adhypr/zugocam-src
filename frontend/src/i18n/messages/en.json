@@ -817,7 +817,7 @@
   "Pesanan gagal dibatalkan.": "Failed to cancel order.",
   "Pesanan saya": "My orders",
   "Pesanan Saya": "My Orders",
-  "Pesanan sebelum pukul 15.00 WIB diproses pada hari kerja yang sama melalui JNE, J&T Express, SiCepat, atau kurir instan.": "Orders placed before 15:00 WIB are processed on the same business day via JNE, J&T Express, SiCepat, or instant couriers.",
+  "Pesanan sebelum pukul 15.00 WITA diproses pada hari kerja yang sama melalui JNE, J&T Express, SiCepat, atau kurir instan.": "Orders placed before 15:00 WITA are processed on the same business day via JNE, J&T Express, SiCepat, or instant couriers.",
   "Pesanan sedang diproses oleh tim gudang ZUGOCAM untuk pengemasan aman.": "The ZUGOCAM warehouse team is preparing secure packaging for your order.",
   "Pesanan Selesai": "Order Completed",
   "Pesanan Selesai —": "Order Completed —",
@@ -1501,5 +1501,12 @@
   "Berlaku s/d {0}": "Valid until {0}",
   "Penawaran Terbatas": "Limited-Time Offer",
   "Promo Eksklusif ZUGOCAM": "Exclusive ZUGOCAM Offer",
-  "Potongan otomatis dihitung saat voucher digunakan di Keranjang sebelum checkout.": "Discounts are calculated automatically when you apply the voucher in your Cart before checkout."
+  "Potongan otomatis dihitung saat voucher digunakan di Keranjang sebelum checkout.": "Discounts are calculated automatically when you apply the voucher in your Cart before checkout.",
+  "Dikirim dari Denpasar, Bali": "Shipped from Denpasar, Bali",
+  "Denpasar, Badung & Kuta (Area Lokal Bali)": "Denpasar, Badung & Kuta (Local Bali)",
+  "Bali Lainnya (Gianyar, Tabanan, Ubud, Singaraja)": "Rest of Bali (Gianyar, Tabanan, Ubud, Singaraja)",
+  "Jawa Timur, Mataram & Nusa Tenggara": "East Java, Mataram & Nusa Tenggara",
+  "Jawa Tengah, Yogyakarta & Jawa Barat": "Central Java, Yogyakarta & West Java",
+  "Luar Jawa & Bali (Sumatra, Kalimantan, Sulawesi, Papua)": "Outside Java & Bali (Sumatra, Kalimantan, Sulawesi, Papua)",
+  "Same Day / 1 hari kerja": "Same Day / 1 business day"
 }

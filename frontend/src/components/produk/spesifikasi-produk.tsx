@@ -19,26 +19,36 @@ export function SpesifikasiProduk({
   specifications,
   produkInfo,
 }: SpesifikasiProdukProps) {
-  const entriDasar: Array<[string, string]> = produkInfo
+  const entriDasar: Array<{
+    label: string;
+    nilai: string;
+    terjemahkanNilai?: boolean;
+  }> = produkInfo
     ? [
-        ["Nama Produk", produkInfo.name],
-        ["Kategori", produkInfo.categoryName],
-        ["Brand", produkInfo.brand],
-        ["SKU", produkInfo.sku],
-        [
-          "Ketersediaan",
-          produkInfo.stock > 0
-            ? `Tersedia (${produkInfo.stock} unit)`
-            : "Stok Habis",
-        ],
+        { label: "Nama Produk", nilai: produkInfo.name },
+        { label: "Kategori", nilai: produkInfo.categoryName },
+        { label: "Brand", nilai: produkInfo.brand },
+        { label: "SKU", nilai: produkInfo.sku },
+        {
+          label: "Ketersediaan",
+          nilai:
+            produkInfo.stock > 0
+              ? `Tersedia (${produkInfo.stock} unit)`
+              : "Stok Habis",
+          terjemahkanNilai: true,
+        },
       ]
     : [];
 
-  const entriTeknis: Array<[string, string]> = specifications
-    ? Object.entries(specifications).map(([kunci, nilai]) => [
-        formatLabelSpec(kunci),
-        formatNilaiSpec(nilai),
-      ])
+  const entriTeknis: Array<{
+    label: string;
+    nilai: string;
+    terjemahkanNilai?: boolean;
+  }> = specifications
+    ? Object.entries(specifications).map(([kunci, nilai]) => ({
+        label: formatLabelSpec(kunci),
+        nilai: formatNilaiSpec(nilai),
+      }))
     : [];
 
   const semuaBaris = [...entriDasar, ...entriTeknis];
@@ -59,16 +69,16 @@ export function SpesifikasiProduk({
       <div className="overflow-hidden rounded-none border border-[#E5E7EB] bg-white">
         <table className="w-full border-collapse text-left text-xs">
           <tbody className="divide-y divide-[#E5E7EB]">
-            {semuaBaris.map(([label, nilai], index) => (
+            {semuaBaris.map((baris, index) => (
               <tr
-                key={`${label}-${index}`}
+                key={`${baris.label}-${index}`}
                 className={index % 2 === 0 ? "bg-[#F9FAFB]" : "bg-white"}
               >
                 <th className="w-[40%] border-r border-[#E5E7EB] px-3.5 py-2.5 font-semibold text-[#525252]">
-                  <T>{label}</T>
+                  <T>{baris.label}</T>
                 </th>
                 <td className="px-3.5 py-2.5 font-medium text-[#171717]">
-                  {nilai}
+                  {baris.terjemahkanNilai ? <T>{baris.nilai}</T> : baris.nilai}
                 </td>
               </tr>
             ))}

@@ -20,36 +20,62 @@ interface TabInformasiProdukProps {
   readonly onPilihTabReview?: () => void;
 }
 
-const ESTIMASI_WILAYAH: Record<
-  string,
-  { kurir: string; estimasi: string; ongkir: number }
-> = {
-  jabodetabek: {
+interface OpsiWilayahOngkir {
+  readonly id: string;
+  readonly label: string;
+  readonly kurir: string;
+  readonly estimasi: string;
+  readonly ongkir: number;
+}
+
+const DAFTAR_WILAYAH_ONGKIR: readonly OpsiWilayahOngkir[] = [
+  {
+    id: "denpasar_badung",
+    label: "Denpasar, Badung & Kuta (Area Lokal Bali)",
     kurir: "JNE Reguler / J&T / GoSend Instant",
-    estimasi: "1 - 2 hari kerja",
-    ongkir: 15_000,
+    estimasi: "Same Day / 1 hari kerja",
+    ongkir: 12_000,
   },
-  jabar: {
+  {
+    id: "bali_lainnya",
+    label: "Bali Lainnya (Gianyar, Tabanan, Ubud, Singaraja)",
+    kurir: "JNE Reguler / J&T Express / SiCepat",
+    estimasi: "1 - 2 hari kerja",
+    ongkir: 18_000,
+  },
+  {
+    id: "jatim_nusra",
+    label: "Jawa Timur, Mataram & Nusa Tenggara",
     kurir: "JNE Reguler / J&T Express / SiCepat",
     estimasi: "2 - 3 hari kerja",
-    ongkir: 22_000,
+    ongkir: 25_000,
   },
-  jatim: {
+  {
+    id: "jateng_jabar",
+    label: "Jawa Tengah, Yogyakarta & Jawa Barat",
     kurir: "JNE Reguler / J&T Express / SiCepat",
     estimasi: "2 - 4 hari kerja",
-    ongkir: 28_000,
+    ongkir: 30_000,
   },
-  jateng: {
-    kurir: "JNE Reguler / SiCepat",
-    estimasi: "2 - 3 hari kerja",
-    ongkir: 24_000,
+  {
+    id: "jabodetabek",
+    label: "DKI Jakarta & Jabodetabek",
+    kurir: "JNE Reguler / J&T Express / SiCepat",
+    estimasi: "2 - 4 hari kerja",
+    ongkir: 32_000,
   },
-  luar_jawa: {
+  {
+    id: "luar_jawa_bali",
+    label: "Luar Jawa & Bali (Sumatra, Kalimantan, Sulawesi, Papua)",
     kurir: "JNE Kargo / J&T Express",
     estimasi: "3 - 6 hari kerja",
-    ongkir: 45_000,
+    ongkir: 48_000,
   },
-};
+];
+
+const PETA_WILAYAH_ONGKIR = new Map(
+  DAFTAR_WILAYAH_ONGKIR.map((wilayah) => [wilayah.id, wilayah]),
+);
 
 function ekstrakFiturUtama(
   specifications: Record<string, unknown> | null,
@@ -94,11 +120,9 @@ export function TabInformasiProduk({
 }: TabInformasiProdukProps) {
   const [tabAktif, setTabAktif] = useState<TabAktif>("deskripsi");
   const [wilayahDipilih, setWilayahDipilih] = useState<string>("");
-  const [hasilOngkir, setHasilOngkir] = useState<{
-    kurir: string;
-    estimasi: string;
-    ongkir: number;
-  } | null>(null);
+  const [hasilOngkir, setHasilOngkir] = useState<OpsiWilayahOngkir | null>(
+    null,
+  );
 
   const fiturUtama = ekstrakFiturUtama(specifications);
 
@@ -107,7 +131,7 @@ export function TabInformasiProduk({
       setHasilOngkir(null);
       return;
     }
-    setHasilOngkir(ESTIMASI_WILAYAH[wilayahDipilih] ?? null);
+    setHasilOngkir(PETA_WILAYAH_ONGKIR.get(wilayahDipilih) ?? null);
   }
 
   const daftarTab: Array<{ id: TabAktif; label: string }> = [
@@ -183,7 +207,7 @@ export function TabInformasiProduk({
                   <span>
                     <T>
                       {
-                        "Pesanan sebelum pukul 15.00 WIB diproses pada hari kerja yang sama melalui JNE, J&T Express, SiCepat, atau kurir instan."
+                        "Pesanan sebelum pukul 15.00 WITA diproses pada hari kerja yang sama melalui JNE, J&T Express, SiCepat, atau kurir instan."
                       }
                     </T>
                   </span>
@@ -284,11 +308,16 @@ export function TabInformasiProduk({
 
       {/* Estimasi Pengiriman */}
       <div className="rounded-none border border-[#E5E7EB] bg-white p-4">
-        <div className="mb-3 flex items-center gap-2">
-          <Truck className="size-4 text-[#171717]" />
-          <h3 className="text-xs font-black uppercase tracking-wide text-[#171717]">
-            <T>{"Estimasi Pengiriman"}</T>
-          </h3>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Truck className="size-4 text-[#171717]" />
+            <h3 className="text-xs font-black uppercase tracking-wide text-[#171717]">
+              <T>{"Estimasi Pengiriman"}</T>
+            </h3>
+          </div>
+          <span className="border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-0.5 text-[10px] font-bold text-[#525252]">
+            <T>{"Dikirim dari Denpasar, Bali"}</T>
+          </span>
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -310,21 +339,11 @@ export function TabInformasiProduk({
             <option value="">
               <T>{"Pilih Provinsi / Wilayah Tujuan"}</T>
             </option>
-            <option value="jabodetabek">
-              <T>{"DKI Jakarta & Jabodetabek"}</T>
-            </option>
-            <option value="jabar">
-              <T>{"Bandung & Jawa Barat"}</T>
-            </option>
-            <option value="jateng">
-              <T>{"Semarang, Yogyakarta & Jawa Tengah"}</T>
-            </option>
-            <option value="jatim">
-              <T>{"Surabaya & Jawa Timur"}</T>
-            </option>
-            <option value="luar_jawa">
-              <T>{"Luar Pulau Jawa"}</T>
-            </option>
+            {DAFTAR_WILAYAH_ONGKIR.map((wilayah) => (
+              <option key={wilayah.id} value={wilayah.id}>
+                <T>{wilayah.label}</T>
+              </option>
+            ))}
           </select>
           <button
             type="button"
@@ -338,7 +357,7 @@ export function TabInformasiProduk({
         {hasilOngkir ? (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-none border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-xs">
             <span className="font-semibold text-[#171717]">
-              {hasilOngkir.kurir} ({hasilOngkir.estimasi})
+              {hasilOngkir.kurir} (<T>{hasilOngkir.estimasi}</T>)
             </span>
             <span className="font-black text-[#171717]">
               <T>{"Estimasi "}</T>

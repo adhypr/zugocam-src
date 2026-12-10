@@ -404,7 +404,7 @@ export function TabelPerbandinganProduk({
                             : "font-medium text-[#171717]"
                         }`}
                       >
-                        {nilai}
+                        {baris.key === "stok" ? <T>{nilai}</T> : nilai}
                       </td>
                     ))}
                   </tr>
