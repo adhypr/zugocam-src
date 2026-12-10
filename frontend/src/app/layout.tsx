@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { Providers } from "@/providers/providers";
 
+import "@fontsource-variable/google-sans-flex";
 import "./globals.css";
 
 const SITE_URL = (
