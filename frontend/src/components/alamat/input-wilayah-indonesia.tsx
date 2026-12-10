@@ -94,21 +94,28 @@ export function InputWilayahIndonesia({
   const saranKodePos = kodePosQuery.data?.options ?? [];
   const kodePosUtama = kodePosQuery.data?.primary ?? null;
   const lastAutoPostalRef = useRef<string>("");
+  const lastAutoDistrictRef = useRef<string>("");
 
   useEffect(() => {
+    if (!districtId) {
+      lastAutoDistrictRef.current = "";
+      return;
+    }
     if (modeManual || !kodePosUtama) return;
+    if (lastAutoDistrictRef.current === districtId) return;
 
+    lastAutoDistrictRef.current = districtId;
     const current = value.postalCode.trim();
     if (current === "" || current === lastAutoPostalRef.current) {
+      lastAutoPostalRef.current = kodePosUtama;
       if (current !== kodePosUtama) {
-        lastAutoPostalRef.current = kodePosUtama;
         onChange({
           ...value,
           postalCode: kodePosUtama,
         });
       }
     }
-  }, [kodePosUtama, modeManual, onChange, value]);
+  }, [districtId, kodePosUtama, modeManual, onChange, value]);
 
   const gagalMuatApi =
     !modeManual && provinsiQuery.isError && daftarProvinsi.length === 0;
@@ -416,7 +423,7 @@ export function InputWilayahIndonesia({
               if (dipilih === "__CUSTOM__") {
                 return;
               }
-              lastAutoPostalRef.current = dipilih;
+              lastAutoPostalRef.current = "";
               onChange({
                 ...value,
                 postalCode: dipilih,
