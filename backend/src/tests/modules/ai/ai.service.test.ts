@@ -176,7 +176,10 @@ describe("batas topik pada service EZA", () => {
       expect(request.config.systemInstruction).toContain("SiCepat");
       expect(request.config.systemInstruction).toContain("Midtrans Snap");
       expect(request.config.systemInstruction).toContain(
-        "COD hanya dapat digunakan",
+        "Virtual Account, QRIS, kartu kredit, Alfamart/Indomaret, dan PayLater",
+      );
+      expect(request.config.systemInstruction).toContain(
+        "Jangan menawarkan COD",
       );
       expect(request.config.systemInstruction).not.toContain(
         "+62 812-3456-7890",
