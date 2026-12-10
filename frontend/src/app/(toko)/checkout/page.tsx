@@ -165,7 +165,9 @@ export default function HalamanCheckout() {
   useEffect(() => {
     if (sudahDefaultMidtrans.current || !midtransEnabled) return;
     sudahDefaultMidtrans.current = true;
-    setMetodePembayaran((prev) => (prev === "TRANSFER_MANUAL" ? "MIDTRANS" : prev));
+    setMetodePembayaran((prev) =>
+      prev === "TRANSFER_MANUAL" || prev === "QRIS_MANUAL" ? "MIDTRANS" : prev,
+    );
   }, [midtransEnabled]);
 
   useEffect(() => {

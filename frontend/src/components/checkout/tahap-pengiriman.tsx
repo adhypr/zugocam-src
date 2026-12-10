@@ -678,91 +678,97 @@ export function TahapPengiriman({
               </label>
             )}
 
-            {/* Virtual Account / Transfer Bank */}
-            <div
-              className={`rounded-none border transition ${
-                metodePembayaran === "TRANSFER_MANUAL"
-                  ? "border-[#171717] bg-[#FFFDF2] ring-1 ring-[#FFD400]"
-                  : "border-[#E5E7EB] bg-white hover:border-[#171717]"
-              }`}
-            >
-              <label className="flex cursor-pointer items-start gap-3 p-3.5">
-                <input
-                  type="radio"
-                  name="metode-pembayaran"
-                  checked={metodePembayaran === "TRANSFER_MANUAL"}
-                  onChange={() => onPilihMetodePembayaran("TRANSFER_MANUAL")}
-                  className="mt-0.5 size-4 accent-[#171717]"
-                />
-                <Building2 className="mt-0.5 size-4 shrink-0 text-[#171717]" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-black text-[#171717]">
-                    Virtual Account / Transfer Bank
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[#737373]">
-                    <T>
-                      {
-                        "Transfer melalui Virtual Account (BCA, Mandiri, BNI, BRI)"
+            {!midtransEnabled && (
+              <>
+                {/* Virtual Account / Transfer Bank (fallback manual jika Midtrans nonaktif) */}
+                <div
+                  className={`rounded-none border transition ${
+                    metodePembayaran === "TRANSFER_MANUAL"
+                      ? "border-[#171717] bg-[#FFFDF2] ring-1 ring-[#FFD400]"
+                      : "border-[#E5E7EB] bg-white hover:border-[#171717]"
+                  }`}
+                >
+                  <label className="flex cursor-pointer items-start gap-3 p-3.5">
+                    <input
+                      type="radio"
+                      name="metode-pembayaran"
+                      checked={metodePembayaran === "TRANSFER_MANUAL"}
+                      onChange={() =>
+                        onPilihMetodePembayaran("TRANSFER_MANUAL")
                       }
-                    </T>
-                  </p>
-                </div>
-              </label>
+                      className="mt-0.5 size-4 accent-[#171717]"
+                    />
+                    <Building2 className="mt-0.5 size-4 shrink-0 text-[#171717]" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-black text-[#171717]">
+                        Virtual Account / Transfer Bank
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[#737373]">
+                        <T>
+                          {
+                            "Transfer melalui Virtual Account (BCA, Mandiri, BNI, BRI)"
+                          }
+                        </T>
+                      </p>
+                    </div>
+                  </label>
 
-              {metodePembayaran === "TRANSFER_MANUAL" && (
-                <div className="border-t border-[#E5E7EB] px-3.5 py-2.5">
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#525252]">
-                    <T>{"Pilih Bank Virtual Account:"}</T>
-                  </p>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {DAFTAR_BANK_VA.map((bank) => (
-                      <button
-                        key={bank}
-                        type="button"
-                        onClick={() => onPilihBankVa(bank)}
-                        className={`h-8 rounded-none border text-[11px] font-black transition ${
-                          bankVa === bank
-                            ? "border-[#171717] bg-[#FFD400] text-[#171717]"
-                            : "border-[#D4D4D4] bg-white text-[#525252] hover:border-[#171717]"
-                        }`}
-                      >
-                        <T>{bank}</T>
-                      </button>
-                    ))}
+                  {metodePembayaran === "TRANSFER_MANUAL" && (
+                    <div className="border-t border-[#E5E7EB] px-3.5 py-2.5">
+                      <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#525252]">
+                        <T>{"Pilih Bank Virtual Account:"}</T>
+                      </p>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {DAFTAR_BANK_VA.map((bank) => (
+                          <button
+                            key={bank}
+                            type="button"
+                            onClick={() => onPilihBankVa(bank)}
+                            className={`h-8 rounded-none border text-[11px] font-black transition ${
+                              bankVa === bank
+                                ? "border-[#171717] bg-[#FFD400] text-[#171717]"
+                                : "border-[#D4D4D4] bg-white text-[#525252] hover:border-[#171717]"
+                            }`}
+                          >
+                            <T>{bank}</T>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* QRIS (fallback manual jika Midtrans nonaktif) */}
+                <label
+                  className={`flex cursor-pointer items-start gap-3 rounded-none border p-3.5 transition ${
+                    metodePembayaran === "QRIS_MANUAL"
+                      ? "border-[#171717] bg-[#FFFDF2] ring-1 ring-[#FFD400]"
+                      : "border-[#E5E7EB] bg-white hover:border-[#171717]"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="metode-pembayaran"
+                    checked={metodePembayaran === "QRIS_MANUAL"}
+                    onChange={() => onPilihMetodePembayaran("QRIS_MANUAL")}
+                    className="mt-0.5 size-4 accent-[#171717]"
+                  />
+                  <QrCode className="mt-0.5 size-4 shrink-0 text-[#171717]" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-black text-[#171717]">
+                      QRIS &amp; E-Wallet
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[#737373]">
+                      <T>
+                        {
+                          "Scan QRIS resmi via OVO, DANA, GoPay, ShopeePay, atau m-Banking"
+                        }
+                      </T>
+                    </p>
                   </div>
-                </div>
-              )}
-            </div>
-
-            {/* QRIS */}
-            <label
-              className={`flex cursor-pointer items-start gap-3 rounded-none border p-3.5 transition ${
-                metodePembayaran === "QRIS_MANUAL"
-                  ? "border-[#171717] bg-[#FFFDF2] ring-1 ring-[#FFD400]"
-                  : "border-[#E5E7EB] bg-white hover:border-[#171717]"
-              }`}
-            >
-              <input
-                type="radio"
-                name="metode-pembayaran"
-                checked={metodePembayaran === "QRIS_MANUAL"}
-                onChange={() => onPilihMetodePembayaran("QRIS_MANUAL")}
-                className="mt-0.5 size-4 accent-[#171717]"
-              />
-              <QrCode className="mt-0.5 size-4 shrink-0 text-[#171717]" />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-black text-[#171717]">
-                  QRIS &amp; E-Wallet
-                </p>
-                <p className="mt-0.5 text-[11px] text-[#737373]">
-                  <T>
-                    {
-                      "Scan QRIS resmi via OVO, DANA, GoPay, ShopeePay, atau m-Banking"
-                    }
-                  </T>
-                </p>
-              </div>
-            </label>
+                </label>
+              </>
+            )}
 
             {/* COD */}
             <label
