@@ -10,6 +10,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Camera,
+  ChevronDown,
   ChevronRight,
   Heart,
   Home,
@@ -18,6 +19,7 @@ import {
   Plus,
   ShoppingBag,
   ShoppingCart,
+  Tag,
   Trash2,
   X,
 } from "lucide-react";
@@ -27,8 +29,9 @@ import { StepperCheckout } from "@/components/checkout/stepper-checkout";
 import { usePenggunaAktif } from "@/features/autentikasi/autentikasi.hooks";
 import { useCheckoutDraftStore } from "@/features/checkout/checkout-draft.store";
 import { useKeranjangStore } from "@/features/keranjang/keranjang.store";
-import { useValidasiPromo } from "@/features/promo/promo.hooks";
+import { usePromoPublik, useValidasiPromo } from "@/features/promo/promo.hooks";
 import { promoApi } from "@/features/promo/promo.api";
+import type { PromoPublic } from "@/features/promo/promo.types";
 import { formatRupiah } from "@/lib/format-rupiah";
 
 export function KontenKeranjang() {
@@ -55,7 +58,9 @@ export function KontenKeranjang() {
   const setVoucher = useCheckoutDraftStore((state) => state.setVoucher);
 
   const validasiPromoMutation = useValidasiPromo();
+  const promoPublikQuery = usePromoPublik();
   const [kodeVoucherInput, setKodeVoucherInput] = useState(voucher?.code ?? "");
+  const [daftarPromoTerbuka, setDaftarPromoTerbuka] = useState(false);
 
   useEffect(() => {
     if (!useKeranjangStore.getState().isHydrated) {
@@ -214,9 +219,8 @@ export function KontenKeranjang() {
     toast("Keranjang belanja dikosongkan.");
   }
 
-  async function handleGunakanVoucher(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const kode = kodeVoucherInput.trim().toUpperCase();
+  async function terapkanKodeVoucher(kodeRaw: string) {
+    const kode = kodeRaw.trim().toUpperCase();
     if (!kode) {
       toast.error(t("Masukkan kode voucher terlebih dahulu."));
       return;
@@ -225,6 +229,8 @@ export function KontenKeranjang() {
       toast.error(t("Pilih minimal 1 produk untuk memakai voucher."));
       return;
     }
+
+    setKodeVoucherInput(kode);
 
     try {
       const hasil = await validasiPromoMutation.mutateAsync({
@@ -238,11 +244,51 @@ export function KontenKeranjang() {
         name: hasil.promo.name,
         discountAmount: hasil.calculation.discountAmount,
       });
+      setDaftarPromoTerbuka(false);
       toast.success(t(`Voucher ${hasil.promo.code} berhasil diterapkan!`));
     } catch {
       // Error toast sudah ditangani oleh hook useValidasiPromo
     }
   }
+
+  async function handleGunakanVoucher(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await terapkanKodeVoucher(kodeVoucherInput);
+  }
+
+  const daftarPromoDenganStatus = useMemo(() => {
+    const semua = promoPublikQuery.data ?? [];
+    const evaluasi = semua.map((promo: PromoPublic) => {
+      const eligibleItems = promo.appliesToAllProducts
+        ? itemTerpilih
+        : itemTerpilih.filter((item) =>
+            promo.applicableProducts.some((p) => p.id === item.productId),
+          );
+
+      const eligibleSubtotal = eligibleItems.reduce(
+        (acc, item) => acc + Number(item.price) * item.quantity,
+        0,
+      );
+      const minBelanja = Number(promo.minPurchase) || 0;
+
+      let alasanTidakBerlaku: string | null = null;
+      if (itemTerpilih.length === 0) {
+        alasanTidakBerlaku = "Pilih produk di keranjang";
+      } else if (!promo.appliesToAllProducts && eligibleItems.length === 0) {
+        alasanTidakBerlaku = "Tidak berlaku untuk produk yang dipilih";
+      } else if (eligibleSubtotal < minBelanja) {
+        alasanTidakBerlaku = `Kurang ${formatRupiah(minBelanja - eligibleSubtotal)} lagi`;
+      }
+
+      return {
+        promo,
+        eligible: alasanTidakBerlaku === null,
+        alasanTidakBerlaku,
+      };
+    });
+
+    return evaluasi.sort((a, b) => Number(b.eligible) - Number(a.eligible));
+  }, [promoPublikQuery.data, itemTerpilih]);
 
   function handleLanjutCheckout() {
     if (itemTerpilih.length === 0) {
@@ -608,6 +654,122 @@ export function KontenKeranjang() {
                     </button>
                   </div>
                 )}
+
+                {/* Accordion Pilih Voucher Tersedia */}
+                <div className="mt-3 border-t border-[#E5E7EB] pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setDaftarPromoTerbuka((prev) => !prev)}
+                    aria-expanded={daftarPromoTerbuka}
+                    className="flex w-full items-center justify-between gap-2 border border-[#D4D4D4] bg-[#FAFAFA] px-3 py-2 text-xs font-bold text-[#171717] transition hover:border-[#171717]"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Tag className="size-3.5 text-[#171717]" />
+                      <T>
+                        {promoPublikQuery.isLoading
+                          ? "Memuat voucher..."
+                          : `Pilih Voucher Tersedia (${daftarPromoDenganStatus.length})`}
+                      </T>
+                    </span>
+                    <ChevronDown
+                      className={`size-4 transition-transform ${
+                        daftarPromoTerbuka ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {daftarPromoTerbuka && (
+                    <div className="mt-2 max-h-64 space-y-2 overflow-y-auto pr-1">
+                      {promoPublikQuery.isLoading ? (
+                        <p className="py-3 text-center text-xs text-[#737373]">
+                          <T>{"Memuat daftar voucher promo..."}</T>
+                        </p>
+                      ) : daftarPromoDenganStatus.length === 0 ? (
+                        <p className="border border-dashed border-[#D4D4D4] bg-[#FAFAFA] px-3 py-4 text-center text-xs text-[#737373]">
+                          <T>{"Belum ada voucher promo aktif saat ini."}</T>
+                        </p>
+                      ) : (
+                        daftarPromoDenganStatus.map(
+                          ({ promo, eligible, alasanTidakBerlaku }) => {
+                            const sedangDipakai = voucher?.code === promo.code;
+                            const labelPotongan =
+                              promo.discountType === "PERCENTAGE"
+                                ? `${Number(promo.discountValue)}%`
+                                : formatRupiah(promo.discountValue);
+
+                            return (
+                              <div
+                                key={promo.id}
+                                className={`border p-2.5 text-xs transition ${
+                                  sedangDipakai
+                                    ? "border-[#171717] bg-[#FFFDF2]"
+                                    : eligible
+                                      ? "border-[#E5E7EB] bg-white hover:border-[#171717]"
+                                      : "border-[#E5E7EB] bg-[#F9FAFB] opacity-75"
+                                }`}
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span className="border border-[#171717] bg-[#FFD400] px-1.5 py-0.5 font-mono text-[10px] font-black text-[#171717]">
+                                        {promo.code}
+                                      </span>
+                                      <span className="font-black text-[#171717]">
+                                        {labelPotongan}
+                                      </span>
+                                    </div>
+                                    <p className="mt-1 truncate font-bold text-[#171717]">
+                                      {promo.name}
+                                    </p>
+                                    <p className="mt-0.5 text-[10px] text-[#525252]">
+                                      <T>
+                                        {promo.appliesToAllProducts
+                                          ? "Semua produk"
+                                          : `Produk pilihan (${promo.applicableProducts.length})`}
+                                      </T>
+                                      {" • "}
+                                      <T>
+                                        {Number(promo.minPurchase) > 0
+                                          ? `Min. ${formatRupiah(promo.minPurchase)}`
+                                          : "Tanpa min."}
+                                      </T>
+                                    </p>
+                                  </div>
+
+                                  {sedangDipakai ? (
+                                    <span className="shrink-0 bg-emerald-100 px-2 py-1 text-[10px] font-black uppercase text-emerald-800">
+                                      <T>{"Dipakai"}</T>
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled={
+                                        !eligible ||
+                                        validasiPromoMutation.isPending
+                                      }
+                                      onClick={() =>
+                                        void terapkanKodeVoucher(promo.code)
+                                      }
+                                      className="h-7 shrink-0 bg-[#171717] px-2.5 text-[10px] font-black uppercase text-[#FFD400] transition hover:bg-[#303030] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500"
+                                    >
+                                      <T>{"Pakai"}</T>
+                                    </button>
+                                  )}
+                                </div>
+
+                                {alasanTidakBerlaku && (
+                                  <p className="mt-1.5 text-[10px] font-semibold text-red-600">
+                                    <T>{alasanTidakBerlaku}</T>
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          },
+                        )
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Kartu Ringkasan Pesanan */}

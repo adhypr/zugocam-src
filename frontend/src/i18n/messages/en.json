@@ -1480,5 +1480,18 @@
   "Pesanan": "Orders",
   "Produk Pilihan ({0} produk)": "Selected Products ({0} products)",
   "+{0} produk lainnya": "+{0} more products",
-  "Voucher {0} tidak lagi berlaku untuk pilihan keranjang saat ini.": "Voucher {0} is no longer valid for your current cart selection."
+  "Voucher {0} tidak lagi berlaku untuk pilihan keranjang saat ini.": "Voucher {0} is no longer valid for your current cart selection.",
+  "Memuat voucher...": "Loading vouchers...",
+  "Pilih Voucher Tersedia ({0})": "Select Available Voucher ({0})",
+  "Memuat daftar voucher promo...": "Loading promo vouchers...",
+  "Belum ada voucher promo aktif saat ini.": "No active promo vouchers available right now.",
+  "Semua produk": "All products",
+  "Produk pilihan ({0})": "Selected products ({0})",
+  "Min. {0}": "Min. {0}",
+  "Tanpa min.": "No min.",
+  "Dipakai": "Applied",
+  "Pakai": "Apply",
+  "Pilih produk di keranjang": "Select products in your cart",
+  "Tidak berlaku untuk produk yang dipilih": "Not valid for the selected products",
+  "Kurang {0} lagi": "Spend {0} more to qualify"
 }
