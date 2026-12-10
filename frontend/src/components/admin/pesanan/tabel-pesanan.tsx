@@ -38,7 +38,9 @@ export interface PesananAdmin {
   status: StatusPesananAdmin;
   shipping?: {
     courierCode?: string | null;
+    courierName?: string | null;
     serviceCode?: string | null;
+    serviceName?: string | null;
     courier?: string | null;
     service?: string | null;
   } | null;

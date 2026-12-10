@@ -300,9 +300,19 @@ function KontenAdminPesanan() {
                 selectedOrder.shipping?.courierCode ??
                 null
               }
+              defaultShippingCourierName={
+                selectedOrder.shipments?.[0]?.courierName ??
+                selectedOrder.shipping?.courierName ??
+                null
+              }
               defaultShippingService={
                 selectedOrder.shipments?.[0]?.courierType ??
                 selectedOrder.shipping?.serviceCode ??
+                null
+              }
+              defaultShippingServiceName={
+                selectedOrder.shipments?.[0]?.courierServiceName ??
+                selectedOrder.shipping?.serviceName ??
                 null
               }
               biteshipReady={Boolean(statusPengirimanQuery.data?.ready)}

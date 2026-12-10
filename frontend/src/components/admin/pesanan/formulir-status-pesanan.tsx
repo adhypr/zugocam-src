@@ -32,6 +32,19 @@ const DAFTAR_KURIR = [
   "Grab / GoSend Instan",
 ] as const;
 
+function petakanLabelKurir(kodeAtauNama: string): string {
+  const normal = kodeAtauNama.trim().toLowerCase();
+  if (!normal) return "JNE";
+  if (normal === "jne") return "JNE";
+  if (normal === "jnt" || normal === "j&t") return "J&T Express";
+  if (normal === "sicepat") return "SiCepat";
+  if (normal === "anteraja") return "Anteraja";
+  if (normal === "pos") return "POS Indonesia";
+  if (normal === "tiki") return "TIKI";
+  if (normal === "grab" || normal === "gosend") return "Grab / GoSend Instan";
+  return kodeAtauNama.trim();
+}
+
 function ambilOpsiTransisi(currentStatus: StatusPesananAdmin): OpsiTransisi[] {
   switch (currentStatus) {
     case "PENDING":
@@ -77,7 +90,9 @@ interface FormulirStatusPesananProps {
   readonly currentStatus: StatusPesananAdmin;
   readonly resiTersimpan?: DataResiPengiriman | undefined;
   readonly defaultShippingCourier?: string | null;
+  readonly defaultShippingCourierName?: string | null;
   readonly defaultShippingService?: string | null;
+  readonly defaultShippingServiceName?: string | null;
   readonly biteshipReady?: boolean;
   readonly shipmentIdBiteship?: string | null;
   readonly hasBiteshipTracking?: boolean;
@@ -101,7 +116,9 @@ export function FormulirStatusPesanan({
   currentStatus,
   resiTersimpan,
   defaultShippingCourier = null,
+  defaultShippingCourierName = null,
   defaultShippingService = null,
+  defaultShippingServiceName = null,
   biteshipReady = false,
   shipmentIdBiteship = null,
   hasBiteshipTracking = false,
@@ -115,11 +132,20 @@ export function FormulirStatusPesanan({
 }: FormulirStatusPesananProps) {
   const opsiTransisi = ambilOpsiTransisi(currentStatus);
   const defaultStatus = opsiTransisi[0]?.value ?? currentStatus;
+  const kurirTerkunci = Boolean(
+    defaultShippingCourier?.trim() || defaultShippingCourierName?.trim(),
+  );
+  const labelKurirTerpilih =
+    defaultShippingCourierName?.trim() ||
+    (defaultShippingCourier ? petakanLabelKurir(defaultShippingCourier) : "");
+  const labelLayananTerpilih =
+    defaultShippingServiceName?.trim() || defaultShippingService?.trim() || "";
 
   const [status, setStatus] = useState<StatusPesananAdmin>(defaultStatus);
   const [kurir, setKurir] = useState(
-    resiTersimpan?.courier ??
-      (defaultShippingCourier ? defaultShippingCourier.toUpperCase() : "JNE"),
+    kurirTerkunci
+      ? labelKurirTerpilih
+      : resiTersimpan?.courier ?? "JNE",
   );
   const [nomorResi, setNomorResi] = useState(
     resiTersimpan?.trackingNumber ?? "",
@@ -136,8 +162,9 @@ export function FormulirStatusPesanan({
     const opsi = ambilOpsiTransisi(currentStatus);
     setStatus(opsi[0]?.value ?? currentStatus);
     setKurir(
-      resiTersimpan?.courier ??
-        (defaultShippingCourier ? defaultShippingCourier.toUpperCase() : "JNE"),
+      kurirTerkunci
+        ? labelKurirTerpilih
+        : resiTersimpan?.courier ?? "JNE",
     );
     setNomorResi(resiTersimpan?.trackingNumber ?? "");
     setBiteshipKurir(defaultShippingCourier?.trim().toLowerCase() || "jne");
@@ -147,6 +174,8 @@ export function FormulirStatusPesanan({
     currentStatus,
     defaultShippingCourier,
     defaultShippingService,
+    kurirTerkunci,
+    labelKurirTerpilih,
     orderNumber,
     resiTersimpan,
   ]);
@@ -259,22 +288,41 @@ export function FormulirStatusPesanan({
                   <span>Detail Pengiriman &amp; Resi</span>
                 </div>
 
-                <label className="block space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-[#525252]">
-                    Kurir Ekspedisi
-                  </span>
-                  <select
-                    value={kurir}
-                    onChange={(event) => setKurir(event.target.value)}
-                    className="h-9 w-full rounded-none border border-[#171717] bg-white px-3 text-xs font-bold text-[#171717] focus:outline-none"
-                  >
-                    {DAFTAR_KURIR.map((opsiKurir) => (
-                      <option key={opsiKurir} value={opsiKurir}>
-                        {opsiKurir}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                {kurirTerkunci ? (
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-bold uppercase text-[#525252]">
+                      Kurir Pilihan Pelanggan
+                    </span>
+                    <div className="flex h-9 items-center justify-between rounded-none border border-[#171717] bg-[#F4F5F7] px-3 text-xs font-black text-[#171717]">
+                      <span>
+                        {labelKurirTerpilih}
+                        {labelLayananTerpilih
+                          ? ` — ${labelLayananTerpilih}`
+                          : ""}
+                      </span>
+                      <span className="border border-[#171717]/30 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#525252]">
+                        Terkunci
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <label className="block space-y-1">
+                    <span className="text-[11px] font-bold uppercase text-[#525252]">
+                      Kurir Ekspedisi
+                    </span>
+                    <select
+                      value={kurir}
+                      onChange={(event) => setKurir(event.target.value)}
+                      className="h-9 w-full rounded-none border border-[#171717] bg-white px-3 text-xs font-bold text-[#171717] focus:outline-none"
+                    >
+                      {DAFTAR_KURIR.map((opsiKurir) => (
+                        <option key={opsiKurir} value={opsiKurir}>
+                          {opsiKurir}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
 
                 <label className="block space-y-1">
                   <span className="text-[11px] font-bold uppercase text-[#525252]">
@@ -297,26 +345,36 @@ export function FormulirStatusPesanan({
                       <p className="text-[11px] font-black uppercase text-[#171717]">
                         Atau Booking Kurir Otomatis via Biteship
                       </p>
-                      <div className="grid grid-cols-2 gap-2">
-                        <input
-                          type="text"
-                          value={biteshipKurir}
-                          onChange={(event) =>
-                            setBiteshipKurir(event.target.value)
-                          }
-                          placeholder="Kurir (jne/jnt)"
-                          className="h-8 rounded-none border border-[#171717] bg-white px-2.5 text-xs font-bold lowercase text-[#171717]"
-                        />
-                        <input
-                          type="text"
-                          value={biteshipLayanan}
-                          onChange={(event) =>
-                            setBiteshipLayanan(event.target.value)
-                          }
-                          placeholder="Layanan (reg/ez)"
-                          className="h-8 rounded-none border border-[#171717] bg-white px-2.5 text-xs font-bold lowercase text-[#171717]"
-                        />
-                      </div>
+                      {!kurirTerkunci ? (
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={biteshipKurir}
+                            onChange={(event) =>
+                              setBiteshipKurir(event.target.value)
+                            }
+                            placeholder="Kurir (jne/jnt)"
+                            className="h-8 rounded-none border border-[#171717] bg-white px-2.5 text-xs font-bold lowercase text-[#171717]"
+                          />
+                          <input
+                            type="text"
+                            value={biteshipLayanan}
+                            onChange={(event) =>
+                              setBiteshipLayanan(event.target.value)
+                            }
+                            placeholder="Layanan (reg/ez)"
+                            className="h-8 rounded-none border border-[#171717] bg-white px-2.5 text-xs font-bold lowercase text-[#171717]"
+                          />
+                        </div>
+                      ) : (
+                        <p className="text-[11px] text-[#525252]">
+                          Menggunakan kurir{" "}
+                          <strong className="lowercase text-[#171717]">
+                            {biteshipKurir} / {biteshipLayanan}
+                          </strong>{" "}
+                          sesuai pesanan pelanggan.
+                        </p>
+                      )}
                       <button
                         type="button"
                         disabled={isBookingBiteship || isSubmitting}
