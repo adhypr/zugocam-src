@@ -8,8 +8,9 @@ import { useForm } from "react-hook-form";
 
 import { z } from "zod";
 
-import { LoaderCircle, Save, Search, X } from "lucide-react";
+import { ImagePlus, LoaderCircle, Save, Search, X } from "lucide-react";
 
+import { TombolUnggahGambar } from "@/components/admin/tombol-unggah-gambar";
 import { useDaftarProdukAdmin } from "../../../features/produk/produk.hooks";
 import { formatRupiah } from "../../../lib/format-rupiah";
 
@@ -214,6 +215,7 @@ export function FormulirPromo({
   const discountType = form.watch("discountType");
   const appliesToAllProducts = form.watch("appliesToAllProducts");
   const selectedProductIds = form.watch("productIds");
+  const imageUrlValue = form.watch("imageUrl").trim();
 
   const produkAdminQuery = useDaftarProdukAdmin({
     page: 1,
@@ -242,6 +244,15 @@ export function FormulirPromo({
       ? saatIni.filter((id) => id !== productId)
       : [...saatIni, productId];
     form.setValue("productIds", berikutnya, { shouldValidate: true });
+  }
+
+  function terapkanUrlGambar(urls: string[]): void {
+    const uploadedUrl = urls[0];
+    if (!uploadedUrl) return;
+    form.setValue("imageUrl", uploadedUrl, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
   }
 
   async function handleSubmit(values: PromoFormValues): Promise<void> {
@@ -484,23 +495,96 @@ export function FormulirPromo({
         </div>
       </div>
 
-      <div>
-        <label htmlFor="promo-image-url" className={labelClass}>
-          URL gambar promo
-        </label>
+      <div className="space-y-3 rounded-none border border-[#171717] bg-[#F9FAFB] p-4">
+        <div>
+          <label htmlFor="promo-image-url" className={labelClass}>
+            Gambar Banner Promo (Opsional)
+          </label>
+          <p className="mt-0.5 text-xs text-[#525252]">
+            Unggah gambar banner untuk ditampilkan pada halaman Promo dan Popup
+            Beranda, atau tempel URL gambar secara manual.
+          </p>
+        </div>
 
-        <input
-          id="promo-image-url"
-          type="text"
-          {...form.register("imageUrl")}
-          placeholder="/uploads/promo/gambar.jpg"
-          maxLength={500}
-          className={inputClass}
-        />
-
-        {form.formState.errors.imageUrl && (
-          <p className={errorClass}>{form.formState.errors.imageUrl.message}</p>
+        {imageUrlValue ? (
+          <div className="flex flex-col gap-4 border border-[#171717] bg-white p-3.5 sm:flex-row sm:items-center">
+            <img
+              src={imageUrlValue}
+              alt="Preview banner promo"
+              className="h-24 w-36 shrink-0 border border-[#E5E7EB] bg-[#171717] object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-black uppercase text-[#171717]">
+                Banner Promo Terpasang
+              </p>
+              <p className="mt-0.5 truncate text-[11px] text-[#525252]">
+                {imageUrlValue}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <TombolUnggahGambar
+                  label="Ganti Gambar"
+                  disabled={isSubmitting}
+                  onUploaded={terapkanUrlGambar}
+                />
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() =>
+                    form.setValue("imageUrl", "", {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 text-xs font-bold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  <span>Hapus</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center gap-3 border border-dashed border-[#171717]/40 bg-white px-4 py-5 text-center">
+            <span className="flex h-10 w-10 items-center justify-center bg-[#FFD400]/20 text-[#9A7D00]">
+              <ImagePlus className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-xs font-bold text-[#171717]">
+                Belum ada gambar banner promo
+              </p>
+              <p className="mt-0.5 text-[11px] text-[#737373]">
+                Format JPG, JPEG, PNG, WebP, atau AVIF · Maks. 5 MB
+              </p>
+            </div>
+            <TombolUnggahGambar
+              label="Upload Gambar Promo"
+              disabled={isSubmitting}
+              onUploaded={terapkanUrlGambar}
+            />
+          </div>
         )}
+
+        <div>
+          <label
+            htmlFor="promo-image-url"
+            className="block text-[11px] font-bold text-[#525252]"
+          >
+            Atau masukkan URL gambar promo secara manual
+          </label>
+          <input
+            id="promo-image-url"
+            type="text"
+            {...form.register("imageUrl")}
+            placeholder="/uploads/promo/gambar.jpg atau https://..."
+            maxLength={500}
+            className={inputClass}
+          />
+          {form.formState.errors.imageUrl && (
+            <p className={errorClass}>
+              {form.formState.errors.imageUrl.message}
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Syarat & Ketentuan Cakupan Produk */}
