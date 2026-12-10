@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 import { Check, Edit3, MapPin, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { InputWilayahIndonesia } from "@/components/alamat/input-wilayah-indonesia";
 import {
   useBuatAlamatPengguna,
   useHapusAlamatPengguna,
@@ -221,6 +222,7 @@ interface FormAlamatState {
   province: string;
   city: string;
   district: string;
+  village: string;
   postalCode: string;
   addressLine: string;
   deliveryNote: string;
@@ -234,6 +236,7 @@ const FORM_ALAMAT_KOSONG: FormAlamatState = {
   province: "",
   city: "",
   district: "",
+  village: "",
   postalCode: "",
   addressLine: "",
   deliveryNote: "",
@@ -273,6 +276,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
       province: item.province,
       city: item.city,
       district: item.district ?? "",
+      village: item.village ?? "",
       postalCode: item.postalCode,
       addressLine: item.addressLine,
       deliveryNote: item.deliveryNote ?? "",
@@ -305,6 +309,7 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
       province: form.province.trim(),
       city: form.city.trim(),
       district: form.district.trim() || null,
+      village: form.village.trim() || null,
       postalCode: form.postalCode.trim(),
       addressLine: form.addressLine.trim(),
       deliveryNote: form.deliveryNote.trim() || null,
@@ -455,63 +460,27 @@ export function TabAlamatSaya({ daftarAlamat }: TabAlamatSayaProps) {
             </div>
           </div>
 
-          <div className="grid gap-3.5 sm:grid-cols-4">
-            <div>
-              <label className="mb-1 block text-[11px] font-bold text-[#525252]">
-                <T>{"Provinsi *"}</T>
-              </label>
-              <input
-                type="text"
-                value={form.province}
-                onChange={(event) =>
-                  setForm({ ...form, province: event.target.value })
-                }
-                className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs focus:border-[#171717] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-[11px] font-bold text-[#525252]">
-                <T>{"Kota / Kabupaten *"}</T>
-              </label>
-              <input
-                type="text"
-                value={form.city}
-                onChange={(event) =>
-                  setForm({ ...form, city: event.target.value })
-                }
-                className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs focus:border-[#171717] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-[11px] font-bold text-[#525252]">
-                <T>{"Kecamatan"}</T>
-              </label>
-              <input
-                type="text"
-                value={form.district}
-                onChange={(event) =>
-                  setForm({ ...form, district: event.target.value })
-                }
-                className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs focus:border-[#171717] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-[11px] font-bold text-[#525252]">
-                <T>{"Kode Pos *"}</T>
-              </label>
-              <input
-                type="text"
-                value={form.postalCode}
-                onChange={(event) =>
-                  setForm({ ...form, postalCode: event.target.value })
-                }
-                className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs focus:border-[#171717] focus:outline-none"
-              />
-            </div>
-          </div>
+          <InputWilayahIndonesia
+            idPrefix="akun-alamat"
+            districtRequired={false}
+            value={{
+              province: form.province,
+              city: form.city,
+              district: form.district,
+              village: form.village,
+              postalCode: form.postalCode,
+            }}
+            onChange={(next) =>
+              setForm({
+                ...form,
+                province: next.province,
+                city: next.city,
+                district: next.district,
+                village: next.village ?? "",
+                postalCode: next.postalCode,
+              })
+            }
+          />
 
           <div>
             <label className="mb-1 block text-[11px] font-bold text-[#525252]">

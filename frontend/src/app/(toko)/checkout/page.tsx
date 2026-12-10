@@ -144,6 +144,7 @@ export default function HalamanCheckout() {
   const [metodePembayaran, setMetodePembayaran] =
     useState<MetodePembayaran>("TRANSFER_MANUAL");
   const [catatan, setCatatan] = useState("");
+  const [kelurahanAlamatBaru, setKelurahanAlamatBaru] = useState("");
   const [destinationAreaId, setDestinationAreaId] = useState<string | null>(
     null,
   );
@@ -335,6 +336,9 @@ export default function HalamanCheckout() {
 
   function handlePilihAreaBiteship(area: AreaPengiriman) {
     setDestinationAreaId(area.id);
+    if (area.kelurahan) {
+      setKelurahanAlamatBaru(area.kelurahan);
+    }
     setAlamat((prev) => ({
       ...prev,
       province: area.provinsi ?? prev.province,
@@ -456,6 +460,7 @@ export default function HalamanCheckout() {
             province: alamat.province.trim(),
             city: alamat.city.trim(),
             district: alamat.district.trim(),
+            village: kelurahanAlamatBaru.trim() || null,
             postalCode: alamat.postalCode.trim(),
             addressLine: alamat.streetAddress.trim(),
             isDefault: daftarAlamat.length === 0,
@@ -700,6 +705,7 @@ export default function HalamanCheckout() {
               setDestinationAreaId(null);
               if (mode === "baru") {
                 setGunakanInfoPelanggan(false);
+                setKelurahanAlamatBaru("");
                 setAlamat({
                   ...ALAMAT_AWAL,
                   recipientName: "",
@@ -726,6 +732,8 @@ export default function HalamanCheckout() {
               }
               setAlamat(next);
             }}
+            kelurahan={kelurahanAlamatBaru}
+            onUbahKelurahan={setKelurahanAlamatBaru}
             gunakanInfoPelanggan={gunakanInfoPelanggan}
             onToggleGunakanInfoPelanggan={handleToggleGunakanInfoPelanggan}
             simpanAlamatBaru={simpanAlamatBaru}

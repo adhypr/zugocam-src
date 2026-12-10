@@ -23,6 +23,7 @@ import type {
   KurirPengiriman,
   VoucherTerpilih,
 } from "@/features/checkout/checkout-draft.store";
+import { InputWilayahIndonesia } from "@/components/alamat/input-wilayah-indonesia";
 import { useCariAreaPengiriman } from "@/features/pengiriman/pengiriman.hooks";
 import type { AreaPengiriman } from "@/features/pengiriman/pengiriman.types";
 import type { AlamatPengguna } from "@/features/pengguna/pengguna.types";
@@ -50,6 +51,8 @@ interface TahapPengirimanProps {
 
   readonly alamat: AlamatPesanan;
   readonly onUbahAlamat: (next: AlamatPesanan) => void;
+  readonly kelurahan: string;
+  readonly onUbahKelurahan: (value: string) => void;
   readonly gunakanInfoPelanggan: boolean;
   readonly onToggleGunakanInfoPelanggan: (checked: boolean) => void;
   readonly simpanAlamatBaru: boolean;
@@ -96,6 +99,8 @@ export function TahapPengiriman({
   onPilihAlamatTersimpan,
   alamat,
   onUbahAlamat,
+  kelurahan,
+  onUbahKelurahan,
   gunakanInfoPelanggan,
   onToggleGunakanInfoPelanggan,
   simpanAlamatBaru,
@@ -434,92 +439,26 @@ export function TahapPengiriman({
                 </div>
               </div>
 
-              <div className="grid gap-3.5 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="alamat-provinsi"
-                    className="mb-1 block text-[11px] font-bold text-[#525252]"
-                  >
-                    <T>{"Provinsi "}</T>
-                    <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="alamat-provinsi"
-                    type="text"
-                    value={alamat.province}
-                    onChange={(event) =>
-                      onUbahAlamat({ ...alamat, province: event.target.value })
-                    }
-                    placeholder={t("Contoh: Jawa Barat")}
-                    className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="alamat-kota"
-                    className="mb-1 block text-[11px] font-bold text-[#525252]"
-                  >
-                    <T>{"Kota / Kabupaten "}</T>
-                    <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="alamat-kota"
-                    type="text"
-                    value={alamat.city}
-                    onChange={(event) =>
-                      onUbahAlamat({ ...alamat, city: event.target.value })
-                    }
-                    placeholder={t("Contoh: Kota Depok")}
-                    className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3.5 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="alamat-kecamatan"
-                    className="mb-1 block text-[11px] font-bold text-[#525252]"
-                  >
-                    <T>{"Kecamatan "}</T>
-                    <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="alamat-kecamatan"
-                    type="text"
-                    value={alamat.district}
-                    onChange={(event) =>
-                      onUbahAlamat({ ...alamat, district: event.target.value })
-                    }
-                    placeholder={t("Contoh: Cimanggis")}
-                    className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="alamat-kodepos"
-                    className="mb-1 block text-[11px] font-bold text-[#525252]"
-                  >
-                    <T>{"Kode Pos "}</T>
-                    <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="alamat-kodepos"
-                    type="text"
-                    value={alamat.postalCode}
-                    onChange={(event) =>
-                      onUbahAlamat({
-                        ...alamat,
-                        postalCode: event.target.value,
-                      })
-                    }
-                    placeholder={t("Contoh: 16452")}
-                    className="h-10 w-full rounded-none border border-[#D4D4D4] px-3 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
-                  />
-                </div>
-              </div>
+              <InputWilayahIndonesia
+                idPrefix="checkout"
+                value={{
+                  province: alamat.province,
+                  city: alamat.city,
+                  district: alamat.district,
+                  village: kelurahan,
+                  postalCode: alamat.postalCode,
+                }}
+                onChange={(next) => {
+                  onUbahAlamat({
+                    ...alamat,
+                    province: next.province,
+                    city: next.city,
+                    district: next.district,
+                    postalCode: next.postalCode,
+                  });
+                  onUbahKelurahan(next.village ?? "");
+                }}
+              />
 
               <div>
                 <label
