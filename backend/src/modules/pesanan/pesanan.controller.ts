@@ -49,6 +49,37 @@ function serialisasiPembayaranAdmin(pembayaran: PembayaranDetailAdmin) {
   };
 }
 
+// Serialisasi snapshot pengiriman pesanan untuk response admin.
+function serialisasiShippingAdmin(pesanan: {
+  shippingCourierCode: string | null;
+  shippingCourierName: string | null;
+  shippingServiceCode: string | null;
+  shippingServiceName: string | null;
+  shippingEstimate: string | null;
+  destinationAreaId: string | null;
+  destinationPostalCode: string | null;
+}) {
+  if (
+    !pesanan.shippingCourierCode &&
+    !pesanan.shippingCourierName &&
+    !pesanan.shippingServiceCode &&
+    !pesanan.shippingServiceName &&
+    !pesanan.shippingEstimate
+  ) {
+    return null;
+  }
+
+  return {
+    courierCode: pesanan.shippingCourierCode,
+    courierName: pesanan.shippingCourierName,
+    serviceCode: pesanan.shippingServiceCode,
+    serviceName: pesanan.shippingServiceName,
+    estimate: pesanan.shippingEstimate,
+    destinationAreaId: pesanan.destinationAreaId,
+    destinationPostalCode: pesanan.destinationPostalCode,
+  };
+}
+
 // Membentuk data detail pesanan untuk administrator.
 function serialisasiPesananAdmin(pesanan: PesananDetailAdmin) {
   const pembayaran = pesanan.payments[0] ?? null;
@@ -82,27 +113,13 @@ function serialisasiPesananAdmin(pesanan: PesananDetailAdmin) {
 
     payment: pembayaran ? serialisasiPembayaranAdmin(pembayaran) : null,
 
-    shipping:
-      pesanan.shippingCourierCode ||
-      pesanan.shippingCourierName ||
-      pesanan.shippingServiceCode ||
-      pesanan.shippingServiceName ||
-      pesanan.shippingEstimate
-        ? {
-            courierCode: pesanan.shippingCourierCode,
-            courierName: pesanan.shippingCourierName,
-            serviceCode: pesanan.shippingServiceCode,
-            serviceName: pesanan.shippingServiceName,
-            estimate: pesanan.shippingEstimate,
-            destinationAreaId: pesanan.destinationAreaId,
-            destinationPostalCode: pesanan.destinationPostalCode,
-          }
-        : null,
+    shipping: serialisasiShippingAdmin(pesanan),
 
     shipments: pesanan.shipments.map((pengiriman) => ({
       id: pengiriman.id,
       provider: pengiriman.provider,
       courierCompany: pengiriman.courierCompany,
+      courierType: pengiriman.courierType,
       courierName: pengiriman.courierName,
       courierServiceName: pengiriman.courierServiceName,
       waybillId: pengiriman.waybillId,
@@ -178,9 +195,12 @@ export function createPesananController(repository: PesananRepository) {
 
           paymentStatus: pembayaran?.status ?? null,
 
+          shipping: serialisasiShippingAdmin(pesanan),
+
           shipments: pesanan.shipments.map((pengiriman) => ({
             id: pengiriman.id,
             courierCompany: pengiriman.courierCompany,
+            courierType: pengiriman.courierType,
             courierName: pengiriman.courierName,
             courierServiceName: pengiriman.courierServiceName,
             waybillId: pengiriman.waybillId,

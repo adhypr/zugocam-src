@@ -54,6 +54,13 @@ const PESANAN_ADMIN_SELECT = {
   subtotal: true,
   shippingCost: true,
   total: true,
+  shippingCourierCode: true,
+  shippingCourierName: true,
+  shippingServiceCode: true,
+  shippingServiceName: true,
+  shippingEstimate: true,
+  destinationAreaId: true,
+  destinationPostalCode: true,
   createdAt: true,
   updatedAt: true,
 
@@ -81,6 +88,7 @@ const PESANAN_ADMIN_SELECT = {
       id: true,
       provider: true,
       courierCompany: true,
+      courierType: true,
       courierName: true,
       courierServiceName: true,
       waybillId: true,
@@ -561,13 +569,16 @@ export class PesananRepository {
         // Menyimpan atau memperbarui data resi manual apabila admin mengirim resi saat SHIPPED.
         if (nextStatus === "SHIPPED" && resiInfo?.trackingNumber) {
           const namaKurir =
+            pesanan.shippingCourierName?.trim() ||
             resiInfo.courier?.trim() ||
-            pesanan.shippingCourierName ||
             "Kurir";
-          const kodeKurir = namaKurir
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "_")
-            .slice(0, 60) || "kurir";
+          const kodeKurir =
+            pesanan.shippingCourierCode?.trim().toLowerCase() ||
+            namaKurir
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "_")
+              .slice(0, 60) ||
+            "kurir";
           const nomorResi = resiInfo.trackingNumber.trim().toUpperCase();
           const referenceId = `ZUGOCAM-${pesanan.orderNumber}`;
           const sekarang = new Date();
