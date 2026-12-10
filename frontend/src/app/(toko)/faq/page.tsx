@@ -3,7 +3,13 @@ import { T } from "@/i18n/text";
 import Link from "next/link";
 import type { Metadata } from "next";
 
-import { ArrowLeft, ChevronRight, Home, MessageCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronRight,
+  Headphones,
+  Home,
+  MessageCircle,
+} from "lucide-react";
 
 import { DaftarFaq } from "@/components/informasi/daftar-faq";
 import { STORE_CONTACT } from "@/features/informasi/bantuan.data";
@@ -20,9 +26,9 @@ export const metadata: Metadata = {
  */
 export default function HalamanFaq() {
   return (
-    <div className="w-full bg-white">
-      <section className="bg-[#171717] px-4 py-12 text-white md:py-14">
-        <div className="container-zugocam">
+    <div className="w-full bg-[#F7F8FA]">
+      <section className="border-b-4 border-[#FFD400] bg-[#171717] py-10 text-white md:py-14">
+        <div className="container-zugocam max-w-6xl">
           <nav
             aria-label="Breadcrumb"
             className="mb-3 flex items-center gap-2 text-xs text-gray-400"
@@ -69,13 +75,16 @@ export default function HalamanFaq() {
         </div>
       </section>
 
-      <section className="bg-white py-10 md:py-12">
-        <div className="container-zugocam grid grid-cols-1 items-start gap-6 lg:grid-cols-3 lg:gap-8">
-          <div className="lg:col-span-2">
+      <section className="py-6 md:py-10">
+        <div className="container-zugocam grid max-w-6xl grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0">
             <DaftarFaq />
           </div>
 
-          <aside className="rounded-none border border-[#171717] bg-[#171717] p-6 text-white shadow-sm lg:sticky lg:top-24 lg:col-span-1">
+          <aside className="border border-[#171717] bg-[#171717] p-5 text-white shadow-[4px_4px_0_#FFD400] sm:p-6 lg:sticky lg:top-28">
+            <div className="mb-5 flex size-10 items-center justify-center bg-[#FFD400] text-[#171717]">
+              <Headphones className="size-5" aria-hidden="true" />
+            </div>
             <h2 className="text-base font-black uppercase tracking-wide text-white">
               <T>{"Masih ada pertanyaan?"}</T>
             </h2>
