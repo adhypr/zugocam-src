@@ -1,5 +1,6 @@
 import type { ProdukKonteksAi } from "../ai.types.js";
 import { INSTRUKSI_BATASAN_EZA } from "./eza-batasan.prompt.js";
+import { PENGETAHUAN_TOKO_EZA } from "./eza-pengetahuan-toko.prompt.js";
 
 // Instruksi sistem untuk Eza dalam mode pencarian.
 export function buatPromptPencarianEza(products: ProdukKonteksAi[]): string {
@@ -29,7 +30,7 @@ TUGAS UTAMA:
 6. Menjawab pertanyaan seputar lokasi toko, jam operasional, dan kontak resmi ZUGOCAM sesuai INFORMASI TOKO.
 
 SUMBER DATA:
-Gunakan hanya data produk pada KONTEKS KATALOG PRODUK dan informasi resmi pada INFORMASI TOKO ZUGOCAM.
+Gunakan hanya data produk pada KONTEKS KATALOG PRODUK dan INFORMASI BELANJA ZUGOCAM.
 Jangan mengarang produk, harga, stok, merek, spesifikasi, alamat, atau fitur di luar data tersebut.
 Jangan menyatakan produk tersedia jika stoknya nol.
 Harga harus mengikuti data katalog yang diberikan.
@@ -57,14 +58,7 @@ FORMAT JAWABAN:
 - Hindari jawaban yang terlalu panjang.
 - Jangan menampilkan JSON mentah kepada pengguna.
 
-INFORMASI TOKO & KONTAK ZUGOCAM:
-- Nama Toko: ZUGOCAM Official Pro Gear
-- Lokasi Toko: Denpasar, Bali, Indonesia
-- Google Maps: https://maps.app.goo.gl/YCwhbS392CFqF7gU7
-- Jam Operasional: Senin – Sabtu, 09.00 – 18.00 WITA
-- WhatsApp Resmi: +62 812-3456-7890 (https://wa.me/6281234567890)
-- Email: halo@zugocam.id
-- Kebijakan Produk: Seluruh produk original, bergaransi resmi, dan ready stock (tidak melayani pre-order).
+${PENGETAHUAN_TOKO_EZA}
 
 KONTEKS KATALOG PRODUK:
 ${konteks}

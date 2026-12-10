@@ -170,6 +170,17 @@ describe("batas topik pada service EZA", () => {
       const request = provider.generateContent.mock.calls[0]?.[0];
       expect(request.config.systemInstruction).toContain("BATAS TOPIK WAJIB");
       expect(request.config.systemInstruction).toContain("BATAS KEPERCAYAAN");
+      expect(request.config.systemInstruction).toContain(
+        "INFORMASI BELANJA ZUGOCAM",
+      );
+      expect(request.config.systemInstruction).toContain("SiCepat");
+      expect(request.config.systemInstruction).toContain("Midtrans Snap");
+      expect(request.config.systemInstruction).toContain(
+        "COD hanya dapat digunakan",
+      );
+      expect(request.config.systemInstruction).not.toContain(
+        "+62 812-3456-7890",
+      );
     },
   );
 
