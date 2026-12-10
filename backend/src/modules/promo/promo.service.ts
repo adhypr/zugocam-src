@@ -1,6 +1,11 @@
-import type { Prisma } from "../../generated/prisma/client.js";
+import { Prisma } from "../../generated/prisma/client.js";
 
 import { AppError } from "../../shared/errors/app-error.js";
+
+import {
+  validasiDanHitungDiskonPromo,
+  type ItemSubtotalPromo,
+} from "./promo.calculator.js";
 
 import type {
   BuatPromoInput,
@@ -95,6 +100,36 @@ export class PromoService {
     }
   }
 
+  // Memvalidasi daftar produk target promo apabila promo tidak berlaku untuk semua produk.
+  private async selesaikanProdukTarget(
+    appliesToAllProducts: boolean,
+    productIds: readonly string[],
+  ): Promise<string[]> {
+    if (appliesToAllProducts) {
+      return [];
+    }
+
+    const unik = [...new Set(productIds)];
+    if (unik.length === 0) {
+      throw new AppError(
+        "Pilih minimal satu produk apabila promo hanya berlaku untuk produk tertentu.",
+        400,
+        "PROMO_PRODUCTS_REQUIRED",
+      );
+    }
+
+    const produkDitemukan = await this.repository.cariProdukByIds(unik);
+    if (produkDitemukan.length !== unik.length) {
+      throw new AppError(
+        "Satu atau beberapa produk target promo tidak ditemukan.",
+        404,
+        "PROMO_TARGET_PRODUCT_NOT_FOUND",
+      );
+    }
+
+    return unik;
+  }
+
   // Mengubah data promo menjadi format respons API.
   private formatPromo(promo: PromoRecord) {
     return {
@@ -116,6 +151,14 @@ export class PromoService {
       endsAt: promo.endsAt.toISOString(),
       imageUrl: promo.imageUrl,
       isActive: promo.isActive,
+      appliesToAllProducts: promo.appliesToAllProducts,
+      productIds: promo.promoProducts.map((item) => item.productId),
+      applicableProducts: promo.promoProducts.map((item) => ({
+        id: item.product.id,
+        name: item.product.name,
+        slug: item.product.slug,
+        imageUrl: item.product.imageUrl,
+      })),
       createdAt: promo.createdAt.toISOString(),
       updatedAt: promo.updatedAt.toISOString(),
     };
@@ -249,6 +292,10 @@ export class PromoService {
       data.isActive = input.isActive;
     }
 
+    if (input.appliesToAllProducts !== undefined) {
+      data.appliesToAllProducts = input.appliesToAllProducts;
+    }
+
     return data;
   }
 
@@ -274,87 +321,78 @@ export class PromoService {
         startsAt: promo.startsAt.toISOString(),
         endsAt: promo.endsAt.toISOString(),
         imageUrl: promo.imageUrl,
+        appliesToAllProducts: promo.appliesToAllProducts,
+        applicableProducts: promo.promoProducts
+          .filter((item) => item.product.isActive)
+          .map((item) => ({
+            id: item.product.id,
+            name: item.product.name,
+            slug: item.product.slug,
+            imageUrl: item.product.imageUrl,
+          })),
       }));
   }
 
   // Memvalidasi kode promo dan menghitung potongan harga.
   async validasiKode(input: ValidasiPromoInput) {
-    const promo = await this.repository.cariBerdasarkanKode(input.code);
+    let totalSubtotal = new Prisma.Decimal(input.subtotal ?? 0);
+    let itemsDenganSubtotal: ItemSubtotalPromo[] | undefined;
 
-    if (!promo) {
-      throw new AppError("Kode promo tidak ditemukan.", 404, "PROMO_NOT_FOUND");
-    }
+    if (input.items && input.items.length > 0) {
+      const uniqueIds = [...new Set(input.items.map((item) => item.productId))];
+      const produkAktif =
+        await this.repository.cariProdukAktifDenganHarga(uniqueIds);
 
-    const sekarang = new Date();
-
-    if (!promo.isActive) {
-      throw new AppError("Promo sedang tidak aktif.", 422, "PROMO_INACTIVE");
-    }
-
-    if (sekarang < promo.startsAt) {
-      throw new AppError(
-        "Promo belum mulai berlaku.",
-        422,
-        "PROMO_NOT_STARTED",
-      );
-    }
-
-    if (sekarang > promo.endsAt) {
-      throw new AppError(
-        "Masa berlaku promo telah berakhir.",
-        422,
-        "PROMO_EXPIRED",
-      );
-    }
-
-    if (promo.maxUsage !== null && promo.usedCount >= promo.maxUsage) {
-      throw new AppError(
-        "Kuota promo sudah habis.",
-        422,
-        "PROMO_QUOTA_EXHAUSTED",
-      );
-    }
-
-    const minimumBelanja = Math.ceil(Number(promo.minPurchase));
-
-    if (input.subtotal < minimumBelanja) {
-      throw new AppError(
-        `Minimum belanja untuk promo ini adalah ${minimumBelanja}.`,
-        422,
-        "PROMO_MINIMUM_PURCHASE_NOT_MET",
-      );
-    }
-
-    const subtotal = BigInt(input.subtotal);
-
-    let diskon: bigint;
-
-    if (promo.discountType === "PERCENTAGE") {
-      const persentaseDalamBasisPoints = BigInt(
-        Math.round(Number(promo.discountValue) * 100),
-      );
-
-      diskon = (subtotal * persentaseDalamBasisPoints) / 10_000n;
-    } else {
-      diskon = BigInt(Math.floor(Number(promo.discountValue)));
-    }
-
-    if (promo.maxDiscount !== null) {
-      const batasDiskon = BigInt(Math.floor(Number(promo.maxDiscount)));
-
-      if (diskon > batasDiskon) {
-        diskon = batasDiskon;
+      if (produkAktif.length !== uniqueIds.length) {
+        throw new AppError(
+          "Satu atau beberapa produk tidak ditemukan atau sudah tidak tersedia.",
+          404,
+          "PRODUCT_NOT_FOUND",
+        );
       }
+
+      const petaProduk = new Map(
+        produkAktif.map((produk) => [produk.id, produk] as const),
+      );
+
+      totalSubtotal = new Prisma.Decimal(0);
+      itemsDenganSubtotal = input.items.map((item) => {
+        const produk = petaProduk.get(item.productId);
+        if (!produk) {
+          throw new AppError(
+            "Produk tidak ditemukan.",
+            404,
+            "PRODUCT_NOT_FOUND",
+          );
+        }
+
+        const lineTotal = produk.price.mul(item.quantity);
+        totalSubtotal = totalSubtotal.add(lineTotal);
+        return {
+          productId: produk.id,
+          lineTotal,
+        };
+      });
     }
 
-    if (diskon > subtotal) {
-      diskon = subtotal;
-    }
+    const hasil = await validasiDanHitungDiskonPromo(
+      this.repository.getDbClient(),
+      {
+        kodePromo: input.code,
+        totalSubtotal,
+        items: itemsDenganSubtotal,
+        sekarang: new Date(),
+      },
+    );
 
-    const discountAmount = Number(diskon);
-    const payableAmount = input.subtotal - discountAmount;
+    const totalSubtotalNum = Math.floor(Number(totalSubtotal));
+    const eligibleSubtotalNum = Math.floor(Number(hasil.eligibleSubtotal));
+    const discountAmount = Math.floor(Number(hasil.diskon));
+    const payableAmount = totalSubtotalNum - discountAmount;
 
     if (
+      !Number.isSafeInteger(totalSubtotalNum) ||
+      !Number.isSafeInteger(eligibleSubtotalNum) ||
       !Number.isSafeInteger(discountAmount) ||
       !Number.isSafeInteger(payableAmount)
     ) {
@@ -368,14 +406,16 @@ export class PromoService {
     return {
       valid: true,
       promo: {
-        id: promo.id,
-        code: promo.code,
-        name: promo.name,
-        discountType: promo.discountType,
-        discountValue: promo.discountValue.toString(),
+        id: hasil.promoId,
+        code: hasil.kode,
+        name: hasil.name,
+        discountType: hasil.discountType,
+        discountValue: hasil.discountValue.toString(),
+        appliesToAllProducts: hasil.appliesToAllProducts,
       },
       calculation: {
-        subtotal: input.subtotal,
+        subtotal: totalSubtotalNum,
+        eligibleSubtotal: eligibleSubtotalNum,
         discountAmount,
         payableAmount,
       },
@@ -426,6 +466,11 @@ export class PromoService {
 
     await this.validasiKetersediaanKode(input.code);
 
+    const targetProductIds = await this.selesaikanProdukTarget(
+      input.appliesToAllProducts,
+      input.productIds,
+    );
+
     const data: Prisma.PromoUncheckedCreateInput = {
       code: input.code,
       name: input.name,
@@ -440,10 +485,11 @@ export class PromoService {
       endsAt: input.endsAt,
       imageUrl: input.imageUrl ?? null,
       isActive: input.isActive,
+      appliesToAllProducts: input.appliesToAllProducts,
     };
 
     const promo = await this.simpanDenganPenangananKonflik(() =>
-      this.repository.buat(data),
+      this.repository.buat(data, targetProductIds),
     );
 
     return this.formatPromo(promo);
@@ -461,10 +507,29 @@ export class PromoService {
 
     await this.validasiKetersediaanKode(input.code, promo.code);
 
+    const nextAppliesToAll =
+      input.appliesToAllProducts ?? promo.appliesToAllProducts;
+    const perluSyncProduk =
+      input.appliesToAllProducts !== undefined ||
+      input.productIds !== undefined;
+
+    let nextProductIds: string[] | undefined;
+    if (perluSyncProduk) {
+      const kandidatIds = nextAppliesToAll
+        ? []
+        : (input.productIds ??
+          promo.promoProducts.map((item) => item.productId));
+
+      nextProductIds = await this.selesaikanProdukTarget(
+        nextAppliesToAll,
+        kandidatIds,
+      );
+    }
+
     const data = this.buatDataPerubahan(input);
 
     const hasil = await this.simpanDenganPenangananKonflik(() =>
-      this.repository.ubah(promoId, data),
+      this.repository.ubah(promoId, data, nextProductIds),
     );
 
     return this.formatPromo(hasil);

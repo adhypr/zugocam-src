@@ -25,6 +25,10 @@ const urlGambarSchema = z
 
 const discountTypeSchema = z.enum(["PERCENTAGE", "FIXED"]);
 
+const productIdsSchema = z
+  .array(z.string().trim().min(1).max(30))
+  .max(200, "Maksimal 200 produk target per promo.");
+
 // Menormalisasi input angka tanpa menggunakan z.coerce.
 function normalisasiAngka(value: unknown): unknown {
   if (value === undefined || value === null) {
@@ -69,6 +73,8 @@ type DataAturanDiskon = {
   maxDiscount?: number | null | undefined;
   startsAt?: Date | undefined;
   endsAt?: Date | undefined;
+  appliesToAllProducts?: boolean | undefined;
+  productIds?: string[] | undefined;
 };
 
 // Memvalidasi aturan bisnis diskon.
@@ -103,6 +109,18 @@ function validasiAturanDiskon(
       message: "Tanggal berakhir harus setelah tanggal mulai.",
     });
   }
+
+  if (
+    data.appliesToAllProducts === false &&
+    (!data.productIds || data.productIds.length === 0)
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["productIds"],
+      message:
+        "Pilih minimal satu produk apabila promo hanya berlaku untuk produk tertentu.",
+    });
+  }
 }
 
 // Schema pembuatan promo.
@@ -135,6 +153,10 @@ export const buatPromoSchema = z
     imageUrl: urlGambarSchema.nullable().optional(),
 
     isActive: z.boolean().default(true),
+
+    appliesToAllProducts: z.boolean().default(true),
+
+    productIds: productIdsSchema.default([]),
   })
   .superRefine(validasiAturanDiskon);
 
@@ -169,24 +191,58 @@ export const ubahPromoSchema = z
     imageUrl: urlGambarSchema.nullable().optional(),
 
     isActive: z.boolean().optional(),
+
+    appliesToAllProducts: z.boolean().optional(),
+
+    productIds: productIdsSchema.optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: "Minimal satu data promo harus diubah.",
   });
 
-// Schema validasi kode promo pelanggan.
-export const validasiPromoSchema = z.strictObject({
-  code: kodePromoSchema,
-
-  subtotal: z.preprocess(
+export const itemValidasiPromoSchema = z.strictObject({
+  productId: z.string().trim().min(1).max(30),
+  quantity: z.preprocess(
     normalisasiAngka,
     z
       .number()
       .int()
-      .positive("Subtotal harus lebih dari nol.")
-      .max(BATAS_NOMINAL),
+      .min(1, "Jumlah produk minimal 1.")
+      .max(99, "Jumlah produk maksimal 99."),
   ),
 });
+
+// Schema validasi kode promo pelanggan.
+export const validasiPromoSchema = z
+  .strictObject({
+    code: kodePromoSchema,
+
+    subtotal: z
+      .preprocess(
+        normalisasiAngka,
+        z
+          .number()
+          .int()
+          .nonnegative("Subtotal tidak boleh negatif.")
+          .max(BATAS_NOMINAL),
+      )
+      .optional(),
+
+    items: z
+      .array(itemValidasiPromoSchema)
+      .min(1, "Minimal satu produk harus disertakan.")
+      .max(50, "Maksimal 50 item per validasi.")
+      .optional(),
+  })
+  .superRefine((data, context) => {
+    if (!data.items && (data.subtotal === undefined || data.subtotal <= 0)) {
+      context.addIssue({
+        code: "custom",
+        path: ["subtotal"],
+        message: "Subtotal harus lebih dari nol atau sertakan daftar item.",
+      });
+    }
+  });
 
 // Schema daftar promo administrator.
 export const promoQuerySchema = z.strictObject({

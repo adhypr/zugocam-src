@@ -347,6 +347,9 @@ model Product {
   // Reservasi stok untuk checkout.
   stockReservations StockReservation[]
 
+  // Promo yang berlaku khusus pada produk ini.
+  promoProducts PromoProduct[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1145,20 +1148,24 @@ model Address {
 // ==========================================================
 
 model Promo {
-  id            String            @id @default(cuid()) @db.VarChar(30)
-  code          String            @unique @db.VarChar(50)
-  name          String            @db.VarChar(100)
-  description   String?           @db.Text
-  discountType  PromoDiscountType
-  discountValue Decimal           @db.Decimal(15, 2)
-  minPurchase   Decimal           @default(0) @db.Decimal(15, 2)
-  maxDiscount   Decimal?          @db.Decimal(15, 2)
-  maxUsage      Int?              @db.UnsignedInt
-  usedCount     Int               @default(0) @db.UnsignedInt
-  startsAt      DateTime          @db.DateTime(3)
-  endsAt        DateTime          @db.DateTime(3)
-  imageUrl      String?           @db.VarChar(500)
-  isActive      Boolean           @default(true)
+  id                   String            @id @default(cuid()) @db.VarChar(30)
+  code                 String            @unique @db.VarChar(50)
+  name                 String            @db.VarChar(100)
+  description          String?           @db.Text
+  discountType         PromoDiscountType
+  discountValue        Decimal           @db.Decimal(15, 2)
+  minPurchase          Decimal           @default(0) @db.Decimal(15, 2)
+  maxDiscount          Decimal?          @db.Decimal(15, 2)
+  maxUsage             Int?              @db.UnsignedInt
+  usedCount            Int               @default(0) @db.UnsignedInt
+  startsAt             DateTime          @db.DateTime(3)
+  endsAt               DateTime          @db.DateTime(3)
+  imageUrl             String?           @db.VarChar(500)
+  isActive             Boolean           @default(true)
+  appliesToAllProducts Boolean           @default(true)
+
+  // Daftar produk target jika promo hanya berlaku untuk produk tertentu.
+  promoProducts PromoProduct[]
 
   // Pesanan yang menggunakan promo ini.
   orders Order[]
@@ -1169,6 +1176,25 @@ model Promo {
   @@index([isActive, startsAt, endsAt])
   @@index([endsAt])
   @@map("promos")
+}
+
+// ==========================================================
+// MODEL TARGET PRODUK PROMO
+// ==========================================================
+
+model PromoProduct {
+  id        String @id @default(cuid()) @db.VarChar(30)
+  promoId   String @db.VarChar(30)
+  productId String @db.VarChar(30)
+
+  promo   Promo   @relation(fields: [promoId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.DateTime(3)
+
+  @@unique([promoId, productId])
+  @@index([productId])
+  @@map("promo_products")
 }
 
 // ==========================================================

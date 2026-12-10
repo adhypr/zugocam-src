@@ -1,9 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import {
-  Prisma,
-  type PrismaClient,
-} from "../../generated/prisma/client.js";
+import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 
 import { env } from "../../config/environment.js";
 
@@ -17,6 +14,10 @@ import type {
 } from "../../integrations/pengiriman/pengiriman-provider.js";
 
 import type { StokService } from "../stok/stok.service.js";
+import {
+  terapkanPromoDalamTransaksi,
+  type ItemSubtotalPromo,
+} from "../promo/promo.calculator.js";
 
 import type {
   BuatCheckoutInput,
@@ -168,8 +169,7 @@ type KeranjangCheckout = Prisma.CartGetPayload<{
   select: typeof PILIHAN_KERANJANG_CHECKOUT;
 }>;
 
-type ItemKeranjangCheckout =
-  KeranjangCheckout["items"][number];
+type ItemKeranjangCheckout = KeranjangCheckout["items"][number];
 
 type AlamatCheckout = Prisma.AddressGetPayload<{
   select: typeof PILIHAN_ALAMAT_CHECKOUT;
@@ -181,6 +181,7 @@ type PesananCheckout = Prisma.OrderGetPayload<{
 
 // Hasil perhitungan promo di dalam transaksi.
 interface HasilPromoCheckout {
+  promoId: string | null;
   kode: string | null;
   diskon: Prisma.Decimal;
 }
@@ -193,24 +194,16 @@ interface KonteksCheckout {
 
 // Aksi pembayaran selanjutnya.
 type AksiPembayaranSelanjutnya =
-  | "CREATE_MIDTRANS_PAYMENT"
-  | "FETCH_QRIS_INSTRUCTIONS"
-  | null;
+  "CREATE_MIDTRANS_PAYMENT" | "FETCH_QRIS_INSTRUCTIONS" | null;
 
 // ==========================================================
 // PEMBUAT NOMOR PESANAN
 // ==========================================================
 
 function buatNomorPesanan(): string {
-  const tanggal = new Date()
-    .toISOString()
-    .slice(0, 10)
-    .replaceAll("-", "");
+  const tanggal = new Date().toISOString().slice(0, 10).replaceAll("-", "");
 
-  const kodeUnik = randomUUID()
-    .replaceAll("-", "")
-    .slice(0, 12)
-    .toUpperCase();
+  const kodeUnik = randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase();
 
   return `ZC-${tanggal}-${kodeUnik}`;
 }
@@ -253,8 +246,7 @@ function gabungkanAlamat(alamat: AlamatCheckout): string {
   ]
     .filter(
       (bagian): bagian is string =>
-        typeof bagian === "string" &&
-        bagian.trim().length > 0,
+        typeof bagian === "string" && bagian.trim().length > 0,
     )
     .join(", ");
 }
@@ -314,11 +306,7 @@ export class CheckoutService {
     }
 
     if (!keranjang || keranjang.items.length === 0) {
-      throw new AppError(
-        "Keranjang masih kosong.",
-        422,
-        "CHECKOUT_CART_EMPTY",
-      );
+      throw new AppError("Keranjang masih kosong.", 422, "CHECKOUT_CART_EMPTY");
     }
 
     if (!alamat) {
@@ -343,17 +331,11 @@ export class CheckoutService {
     items: readonly ItemKeranjangCheckout[],
   ): void {
     if (items.length === 0) {
-      throw new AppError(
-        "Keranjang masih kosong.",
-        422,
-        "CHECKOUT_CART_EMPTY",
-      );
+      throw new AppError("Keranjang masih kosong.", 422, "CHECKOUT_CART_EMPTY");
     }
 
     const barangTidakTersedia = items.find(
-      (item) =>
-        !item.product.isActive ||
-        !item.product.category.isActive,
+      (item) => !item.product.isActive || !item.product.category.isActive,
     );
 
     if (barangTidakTersedia) {
@@ -415,10 +397,7 @@ export class CheckoutService {
     if (env.BITESHIP_ORIGIN_POSTAL_CODE) {
       const kodePos = Number(env.BITESHIP_ORIGIN_POSTAL_CODE);
 
-      if (
-        Number.isSafeInteger(kodePos) &&
-        kodePos > 0
-      ) {
+      if (Number.isSafeInteger(kodePos) && kodePos > 0) {
         return {
           postalCode: kodePos,
         };
@@ -447,10 +426,7 @@ export class CheckoutService {
 
     const kodePos = Number(alamat.postalCode);
 
-    if (
-      Number.isSafeInteger(kodePos) &&
-      kodePos > 0
-    ) {
+    if (Number.isSafeInteger(kodePos) && kodePos > 0) {
       return {
         postalCode: kodePos,
       };
@@ -490,14 +466,9 @@ export class CheckoutService {
         );
       }
 
-      const nilaiProduk = Math.round(
-        produk.price.toNumber(),
-      );
+      const nilaiProduk = Math.round(produk.price.toNumber());
 
-      if (
-        !Number.isSafeInteger(nilaiProduk) ||
-        nilaiProduk < 1
-      ) {
+      if (!Number.isSafeInteger(nilaiProduk) || nilaiProduk < 1) {
         throw new AppError(
           `Harga produk ${produk.name} tidak valid untuk perhitungan pengiriman.`,
           422,
@@ -546,22 +517,16 @@ export class CheckoutService {
   ): Promise<OpsiTarifPengiriman[]> {
     const provider = this.ambilPengirimanProvider();
 
-    this.validasiBarangCheckout(
-      konteks.keranjang.items,
-    );
+    this.validasiBarangCheckout(konteks.keranjang.items);
 
     const hasil = await provider.cekTarif({
       asal: this.buatReferensiAsal(),
 
-      tujuan: this.buatReferensiTujuan(
-        konteks.alamat,
-      ),
+      tujuan: this.buatReferensiTujuan(konteks.alamat),
 
       kurir: daftarKurir,
 
-      barang: this.buatBarangPengiriman(
-        konteks.keranjang.items,
-      ),
+      barang: this.buatBarangPengiriman(konteks.keranjang.items),
     });
 
     return hasil;
@@ -596,9 +561,7 @@ export class CheckoutService {
   // 9. MEMBENTUK FINGERPRINT ALAMAT
   // ========================================================
 
-  private buatFingerprintAlamat(
-    alamat: AlamatCheckout,
-  ): string {
+  private buatFingerprintAlamat(alamat: AlamatCheckout): string {
     return [
       alamat.id,
       alamat.recipientName,
@@ -621,10 +584,7 @@ export class CheckoutService {
     items: readonly ItemKeranjangCheckout[],
   ): Prisma.Decimal {
     return items.reduce(
-      (hasil, item) =>
-        hasil.add(
-          item.product.price.mul(item.quantity),
-        ),
+      (hasil, item) => hasil.add(item.product.price.mul(item.quantity)),
       new Prisma.Decimal(0),
     );
   }
@@ -637,147 +597,28 @@ export class CheckoutService {
     transaction: Prisma.TransactionClient,
     kodePromo: string | undefined,
     subtotal: Prisma.Decimal,
+    items: readonly ItemSubtotalPromo[],
     sekarang: Date,
   ): Promise<HasilPromoCheckout> {
     if (!kodePromo) {
       return {
+        promoId: null,
         kode: null,
         diskon: new Prisma.Decimal(0),
       };
     }
 
-    const promo = await transaction.promo.findUnique({
-      where: {
-        code: kodePromo,
-      },
-
-      select: {
-        id: true,
-        code: true,
-        discountType: true,
-        discountValue: true,
-        minPurchase: true,
-        maxDiscount: true,
-        maxUsage: true,
-        usedCount: true,
-        startsAt: true,
-        endsAt: true,
-        isActive: true,
-      },
+    const hasil = await terapkanPromoDalamTransaksi(transaction, {
+      kodePromo,
+      totalSubtotal: subtotal,
+      items,
+      sekarang,
     });
 
-    if (!promo) {
-      throw new AppError(
-        "Kode promo tidak ditemukan.",
-        404,
-        "PROMO_NOT_FOUND",
-      );
-    }
-
-    if (!promo.isActive) {
-      throw new AppError(
-        "Promo sedang tidak aktif.",
-        422,
-        "PROMO_INACTIVE",
-      );
-    }
-
-    if (sekarang < promo.startsAt) {
-      throw new AppError(
-        "Promo belum mulai berlaku.",
-        422,
-        "PROMO_NOT_STARTED",
-      );
-    }
-
-    if (sekarang > promo.endsAt) {
-      throw new AppError(
-        "Masa berlaku promo telah berakhir.",
-        422,
-        "PROMO_EXPIRED",
-      );
-    }
-
-    if (
-      promo.maxUsage !== null &&
-      promo.usedCount >= promo.maxUsage
-    ) {
-      throw new AppError(
-        "Kuota promo sudah habis.",
-        422,
-        "PROMO_QUOTA_EXHAUSTED",
-      );
-    }
-
-    if (subtotal.lessThan(promo.minPurchase)) {
-      throw new AppError(
-        "Subtotal belum memenuhi minimum pembelian promo.",
-        422,
-        "PROMO_MINIMUM_PURCHASE_NOT_MET",
-        {
-          minimumPurchase: promo.minPurchase.toString(),
-          subtotal: subtotal.toString(),
-        },
-      );
-    }
-
-    // Semua perhitungan nominal dilakukan menggunakan Decimal.
-    let diskon =
-      promo.discountType === "PERCENTAGE"
-        ? subtotal
-            .mul(promo.discountValue)
-            .div(100)
-            .floor()
-        : promo.discountValue.floor();
-
-    // Menerapkan batas maksimum potongan.
-    if (
-      promo.maxDiscount !== null &&
-      diskon.greaterThan(promo.maxDiscount)
-    ) {
-      diskon = promo.maxDiscount.floor();
-    }
-
-    // Diskon tidak boleh melebihi subtotal.
-    if (diskon.greaterThan(subtotal)) {
-      diskon = subtotal;
-    }
-
-    // Mengunci pemakaian kuota promo secara atomik.
-    // Kondisi usedCount dan maxUsage mencegah kuota terpakai ganda.
-    const hasilPenggunaanPromo =
-      await transaction.promo.updateMany({
-        where: {
-          id: promo.id,
-          isActive: true,
-          startsAt: {
-            lte: sekarang,
-          },
-          endsAt: {
-            gte: sekarang,
-          },
-          usedCount: promo.usedCount,
-          maxUsage: promo.maxUsage,
-        },
-
-        data: {
-          usedCount: {
-            increment: 1,
-          },
-        },
-      });
-
-    if (hasilPenggunaanPromo.count !== 1) {
-      throw new AppError(
-        "Kuota promo berubah ketika checkout diproses. Silakan coba kembali.",
-        409,
-        "PROMO_CONCURRENT_UPDATE",
-      );
-    }
-
     return {
-      kode: promo.code,
-      diskon,
+      promoId: hasil.promoId,
+      kode: hasil.kode,
+      diskon: hasil.diskon,
     };
   }
 
@@ -895,9 +736,7 @@ export class CheckoutService {
 
         availableSubtotal: subtotalTersedia.toString(),
 
-        hasUnavailableItems: items.some(
-          (item) => !item.isAvailable,
-        ),
+        hasUnavailableItems: items.some((item) => !item.isAvailable),
 
         items,
       },
@@ -923,19 +762,10 @@ export class CheckoutService {
   // 13. MENGAMBIL TARIF PENGIRIMAN
   // ========================================================
 
-  async daftarTarif(
-    userId: string,
-    input: TarifPengirimanCheckoutInput,
-  ) {
-    const konteks = await this.ambilKonteksCheckout(
-      userId,
-      input.addressId,
-    );
+  async daftarTarif(userId: string, input: TarifPengirimanCheckoutInput) {
+    const konteks = await this.ambilKonteksCheckout(userId, input.addressId);
 
-    const tarif = await this.hitungTarif(
-      konteks,
-      input.couriers,
-    );
+    const tarif = await this.hitungTarif(konteks, input.couriers);
 
     return {
       destination: {
@@ -976,45 +806,33 @@ export class CheckoutService {
   // 14. MEMBUAT PESANAN CHECKOUT
   // ========================================================
 
-  async buat(
-    userId: string,
-    input: BuatCheckoutInput,
-  ) {
+  async buat(userId: string, input: BuatCheckoutInput) {
     // Mengambil data awal untuk meminta tarif pengiriman.
     const konteksAwal = await this.ambilKonteksCheckout(
       userId,
       input.addressId,
     );
 
-    this.validasiBarangCheckout(
-      konteksAwal.keranjang.items,
-    );
+    this.validasiBarangCheckout(konteksAwal.keranjang.items);
 
     // Menyimpan fingerprint agar perubahan keranjang atau alamat
     // selama proses eksternal Biteship dapat dideteksi.
-    const fingerprintKeranjang =
-      this.buatFingerprintKeranjang(
-        konteksAwal.keranjang.items,
-      );
+    const fingerprintKeranjang = this.buatFingerprintKeranjang(
+      konteksAwal.keranjang.items,
+    );
 
-    const fingerprintAlamat =
-      this.buatFingerprintAlamat(
-        konteksAwal.alamat,
-      );
+    const fingerprintAlamat = this.buatFingerprintAlamat(konteksAwal.alamat);
 
     // Mengambil tarif terbaru dari Biteship.
-    const daftarTarif = await this.hitungTarif(
-      konteksAwal,
-      [input.courierCode],
-    );
+    const daftarTarif = await this.hitungTarif(konteksAwal, [
+      input.courierCode,
+    ]);
 
     // Memastikan kode kurir dan layanan benar-benar tersedia.
     const tarifTerpilih = daftarTarif.find(
       (item) =>
-        item.kodeKurir.toLowerCase() ===
-          input.courierCode.toLowerCase() &&
-        item.kodeLayanan.toLowerCase() ===
-          input.serviceCode.toLowerCase(),
+        item.kodeKurir.toLowerCase() === input.courierCode.toLowerCase() &&
+        item.kodeLayanan.toLowerCase() === input.serviceCode.toLowerCase(),
     );
 
     if (!tarifTerpilih) {
@@ -1037,10 +855,7 @@ export class CheckoutService {
       );
     }
 
-    if (
-      input.paymentMethod === "COD" &&
-      !tarifTerpilih.mendukungCod
-    ) {
+    if (input.paymentMethod === "COD" && !tarifTerpilih.mendukungCod) {
       throw new AppError(
         "Kurir atau layanan yang dipilih tidak mendukung pembayaran COD.",
         422,
@@ -1048,9 +863,7 @@ export class CheckoutService {
       );
     }
 
-    const biayaPengiriman = new Prisma.Decimal(
-      tarifTerpilih.totalBiaya,
-    );
+    const biayaPengiriman = new Prisma.Decimal(tarifTerpilih.totalBiaya);
 
     // Semua operasi database berikut berada dalam satu transaksi.
     return this.database.$transaction(
@@ -1120,10 +933,7 @@ export class CheckoutService {
         }
 
         // Memastikan alamat tidak berubah setelah tarif dihitung.
-        if (
-          this.buatFingerprintAlamat(alamat) !==
-          fingerprintAlamat
-        ) {
+        if (this.buatFingerprintAlamat(alamat) !== fingerprintAlamat) {
           throw new AppError(
             "Alamat pengiriman berubah ketika checkout diproses. Periksa kembali tarif pengiriman.",
             409,
@@ -1131,9 +941,7 @@ export class CheckoutService {
           );
         }
 
-        this.validasiBarangCheckout(
-          keranjang.items,
-        );
+        this.validasiBarangCheckout(keranjang.items);
 
         // QRIS hanya bisa digunakan ketika konfigurasi QRIS
         // utama sudah tersedia dan diaktifkan oleh admin.
@@ -1157,9 +965,7 @@ export class CheckoutService {
           }
         }
 
-        const subtotal = this.hitungSubtotal(
-          keranjang.items,
-        );
+        const subtotal = this.hitungSubtotal(keranjang.items);
 
         const sekarang = new Date();
 
@@ -1169,17 +975,23 @@ export class CheckoutService {
           sekarang.getTime() + MASA_RESERVASI_STOK_MS,
         );
 
+        const itemsSubtotalPromo: ItemSubtotalPromo[] = keranjang.items.map(
+          (item) => ({
+            productId: item.product.id,
+            lineTotal: item.product.price.mul(item.quantity),
+          }),
+        );
+
         // Memvalidasi promo dan menggunakan kuotanya secara atomik.
         const hasilPromo = await this.terapkanPromo(
           transaction,
           input.promoCode,
           subtotal,
+          itemsSubtotalPromo,
           sekarang,
         );
 
-        const total = subtotal
-          .sub(hasilPromo.diskon)
-          .add(biayaPengiriman);
+        const total = subtotal.sub(hasilPromo.diskon).add(biayaPengiriman);
 
         if (
           total.lessThanOrEqualTo(0) ||
@@ -1193,33 +1005,28 @@ export class CheckoutService {
         }
 
         // Membuat snapshot item pesanan berdasarkan data database.
-        const itemsPesanan =
-          keranjang.items.map((item) => ({
-            productId: item.product.id,
-            productName: item.product.name,
-            unitPrice: item.product.price,
-            quantity: item.quantity,
+        const itemsPesanan = keranjang.items.map((item) => ({
+          productId: item.product.id,
+          productName: item.product.name,
+          unitPrice: item.product.price,
+          quantity: item.quantity,
 
-            weightGrams: item.product.weightGrams,
-            lengthCm: item.product.lengthCm,
-            widthCm: item.product.widthCm,
-            heightCm: item.product.heightCm,
+          weightGrams: item.product.weightGrams,
+          lengthCm: item.product.lengthCm,
+          widthCm: item.product.widthCm,
+          heightCm: item.product.heightCm,
 
-            warrantyDurationDays:
-              item.product.warrantyDurationDays,
-          }));
+          warrantyDurationDays: item.product.warrantyDurationDays,
+        }));
 
         const catatanPesanan = [
           input.customerNote?.trim() || null,
 
-          alamat.deliveryNote
-            ? `Catatan alamat: ${alamat.deliveryNote}`
-            : null,
+          alamat.deliveryNote ? `Catatan alamat: ${alamat.deliveryNote}` : null,
         ]
           .filter(
             (catatan): catatan is string =>
-              typeof catatan === "string" &&
-              catatan.length > 0,
+              typeof catatan === "string" && catatan.length > 0,
           )
           .join("\n");
 
@@ -1231,6 +1038,7 @@ export class CheckoutService {
 
           subtotal,
           discountAmount: hasilPromo.diskon,
+          promoId: hasilPromo.promoId,
           promoCode: hasilPromo.kode,
 
           shippingCost: biayaPengiriman,
@@ -1316,8 +1124,7 @@ export class CheckoutService {
         );
       },
       {
-        isolationLevel:
-          Prisma.TransactionIsolationLevel.Serializable,
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
       },
     );
   }
@@ -1358,8 +1165,7 @@ export class CheckoutService {
         serviceName: pesanan.shippingServiceName,
         estimatedDelivery: pesanan.shippingEstimate,
         destinationAreaId: pesanan.destinationAreaId,
-        destinationPostalCode:
-          pesanan.destinationPostalCode,
+        destinationPostalCode: pesanan.destinationPostalCode,
       },
 
       recipient: {
@@ -1375,20 +1181,17 @@ export class CheckoutService {
             method: pembayaran.method,
             status: pembayaran.status,
             amount: pembayaran.amount.toString(),
-            expiresAt:
-              pembayaran.expiredAt?.toISOString() ?? null,
+            expiresAt: pembayaran.expiredAt?.toISOString() ?? null,
           }
         : null,
 
       paymentMethod,
 
-      nextPaymentAction:
-        tentukanAksiPembayaran(paymentMethod),
+      nextPaymentAction: tentukanAksiPembayaran(paymentMethod),
 
       paymentInstructionsEndpoint,
 
-      stockReservationExpiresAt:
-        batasWaktuReservasi.toISOString(),
+      stockReservationExpiresAt: batasWaktuReservasi.toISOString(),
 
       items: pesanan.items.map((item) => ({
         id: item.id,
@@ -1396,9 +1199,7 @@ export class CheckoutService {
         productName: item.productName,
         quantity: item.quantity,
         unitPrice: item.unitPrice.toString(),
-        lineTotal: item.unitPrice
-          .mul(item.quantity)
-          .toString(),
+        lineTotal: item.unitPrice.mul(item.quantity).toString(),
         weightGrams: item.weightGrams,
       })),
 
@@ -1408,4 +1209,3 @@ export class CheckoutService {
 }
 
 export default CheckoutService;
-

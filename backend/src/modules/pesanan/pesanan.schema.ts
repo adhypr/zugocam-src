@@ -104,6 +104,19 @@ export const buatPesananSchema = z
 
     paymentMethod: metodePembayaranSchema,
 
+    promoCode: z.preprocess(
+      (value) =>
+        typeof value === "string" && value.trim() === "" ? null : value,
+      z
+        .string()
+        .trim()
+        .toUpperCase()
+        .min(3, "Kode promo minimal 3 karakter.")
+        .max(50, "Kode promo maksimal 50 karakter.")
+        .nullable()
+        .optional(),
+    ),
+
     customerNote: z.string().trim().max(900).optional(),
   })
   .superRefine((value, context) => {

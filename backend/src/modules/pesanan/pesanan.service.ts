@@ -3,6 +3,10 @@ import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 
 import { AppError } from "../../shared/errors/app-error.js";
+import {
+  kembalikanKuotaPromoDalamTransaksi,
+  terapkanPromoDalamTransaksi,
+} from "../promo/promo.calculator.js";
 
 import type { BuatPesananInput, DaftarPesananQuery } from "./pesanan.schema.js";
 
@@ -92,6 +96,9 @@ function serialisasiPesanan(pesanan: PesananDenganRelasi) {
     currency: "IDR",
 
     subtotal: pesanan.subtotal.toString(),
+    discountTotal: pesanan.discountAmount.toString(),
+    discountAmount: pesanan.discountAmount.toString(),
+    promoCode: pesanan.promoCode,
     shippingTotal: pesanan.shippingCost.toString(),
     grandTotal: pesanan.total.toString(),
 
@@ -211,6 +218,10 @@ export class PesananService {
         );
 
         let subtotal = new Prisma.Decimal(0);
+        const itemsDenganSubtotal: Array<{
+          productId: string;
+          lineTotal: Prisma.Decimal;
+        }> = [];
 
         // Menyusun snapshot item dengan harga dari database.
         const items = input.items.map((item) => {
@@ -242,6 +253,10 @@ export class PesananService {
           const lineTotal = unitPrice.mul(item.quantity);
 
           subtotal = subtotal.add(lineTotal);
+          itemsDenganSubtotal.push({
+            productId: produk.id,
+            lineTotal,
+          });
 
           return {
             productId: produk.id,
@@ -292,7 +307,35 @@ export class PesananService {
 
         const shippingCost = ONGKIR_MVP;
 
-        const total = subtotal.add(shippingCost);
+        let hasilPromo: {
+          promoId: string | null;
+          kode: string | null;
+          diskon: Prisma.Decimal;
+        } = {
+          promoId: null,
+          kode: null,
+          diskon: new Prisma.Decimal(0),
+        };
+
+        if (input.promoCode) {
+          const terapan = await terapkanPromoDalamTransaksi(transaction, {
+            kodePromo: input.promoCode,
+            totalSubtotal: subtotal,
+            items: itemsDenganSubtotal,
+            sekarang: new Date(),
+          });
+
+          hasilPromo = {
+            promoId: terapan.promoId,
+            kode: terapan.kode,
+            diskon: terapan.diskon,
+          };
+        }
+
+        const total = Prisma.Decimal.max(
+          new Prisma.Decimal(0),
+          subtotal.sub(hasilPromo.diskon),
+        ).add(shippingCost);
 
         // Menyimpan order, item, dan pembayaran secara bersamaan.
         const pesanan = await transaction.order.create({
@@ -302,6 +345,9 @@ export class PesananService {
             status: "PENDING",
 
             subtotal,
+            discountAmount: hasilPromo.diskon,
+            promoId: hasilPromo.promoId,
+            promoCode: hasilPromo.kode,
             shippingCost,
             total,
 
@@ -493,6 +539,8 @@ export class PesananService {
             status: "FAILED",
           },
         });
+
+        await kembalikanKuotaPromoDalamTransaksi(transaction, pesanan.promoId);
 
         // Mengambil data pesanan terbaru setelah pembatalan.
         const hasil = await transaction.order.findUnique({
