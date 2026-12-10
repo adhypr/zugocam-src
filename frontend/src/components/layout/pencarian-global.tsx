@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { Bot, ChevronDown, Search, X } from "lucide-react";
 
 import { PanelEza } from "@/components/ai-chat/panel-eza";
+import { usePanelPencarianEza } from "@/features/ai-chat/panel-pencarian.store";
 import { useDaftarKategori } from "@/features/kategori/kategori.hooks";
 
 export function PencarianGlobal() {
@@ -32,7 +33,9 @@ export function PencarianGlobal() {
 
   const [query, setQuery] = useState("");
   const [kategori, setKategori] = useState("semua");
-  const [isEzaOpen, setIsEzaOpen] = useState(false);
+  const isEzaOpen = usePanelPencarianEza((state) => state.isOpen);
+  const toggleEza = usePanelPencarianEza((state) => state.toggle);
+  const tutupEza = usePanelPencarianEza((state) => state.tutup);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -123,7 +126,7 @@ export function PencarianGlobal() {
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setIsEzaOpen((prev) => !prev)}
+            onClick={toggleEza}
             aria-expanded={isEzaOpen}
             title={t(
               "Tanya asisten AI Eza untuk rekomendasi & pencarian kamera",
@@ -153,9 +156,7 @@ export function PencarianGlobal() {
         </div>
       </form>
 
-      {isEzaOpen && (
-        <PanelEza mode="pencarian" onClose={() => setIsEzaOpen(false)} />
-      )}
+      {isEzaOpen && <PanelEza mode="pencarian" onClose={tutupEza} />}
     </div>
   );
 }

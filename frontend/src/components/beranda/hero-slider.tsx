@@ -1,6 +1,7 @@
 "use client";
 import { T } from "@/i18n/text";
 import { useBahasa } from "@/i18n/language.store";
+import { usePanelPencarianEza } from "@/features/ai-chat/panel-pencarian.store";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -78,6 +79,7 @@ function SlideIcon({ type }: { readonly type: SlideHero["icon"] }) {
 
 export function HeroSlider() {
   const { t } = useBahasa();
+  const bukaEza = usePanelPencarianEza((state) => state.buka);
 
   const [indeksAktif, setIndeksAktif] = useState(0);
   const slide = daftarSlide[indeksAktif] ?? daftarSlide[0];
@@ -146,12 +148,13 @@ export function HeroSlider() {
                 <ArrowRight size={15} />
               </Link>
 
-              <Link
-                href="/pencarian"
+              <button
+                type="button"
+                onClick={bukaEza}
                 className="inline-flex h-10 items-center gap-2 rounded-none border border-white/30 bg-white/5 px-4 text-xs font-extrabold text-white transition-colors hover:border-[#FFD400] hover:text-[#FFD400]"
               >
                 <T>{"Tanya Asisten Eza"}</T>
-              </Link>
+              </button>
             </div>
 
             {/* Indikator Dots */}
