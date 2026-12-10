@@ -28,10 +28,11 @@ export function getSiteUrl(): string {
 }
 
 export function getServerApiBaseUrl(): string {
-  return (process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_API_URL).replace(
-    /\/+$/,
-    "",
-  );
+  return (
+    process.env.API_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    DEFAULT_API_URL
+  ).replace(/\/+$/, "");
 }
 
 export function formatJudulDariSlug(slug: string): string {

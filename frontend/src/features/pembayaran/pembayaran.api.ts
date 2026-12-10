@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "@/lib/api-url";
+
 import type {
   CreatePaymentPayload,
   PaymentResponse,
@@ -38,27 +40,6 @@ export class PembayaranApiError extends Error {
     Object.setPrototypeOf(this, new.target.prototype);
   }
 }
-
-// Menghapus seluruh garis miring di akhir URL tanpa regex.
-function hapusGarisMiringAkhir(
-  value: string,
-): string {
-  let indeksAkhir = value.length;
-
-  while (
-    indeksAkhir > 0 &&
-    value[indeksAkhir - 1] === "/"
-  ) {
-    indeksAkhir -= 1;
-  }
-
-  return value.slice(0, indeksAkhir);
-}
-
-const API_BASE_URL = hapusGarisMiringAkhir(
-  process.env.NEXT_PUBLIC_API_URL ??
-    "http://localhost:8080/api/v1",
-);
 
 async function request<T>(
   path: string,

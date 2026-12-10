@@ -28,6 +28,7 @@ import {
 } from "@/features/pengguna/pengguna.hooks";
 import { useDaftarPesanan } from "@/features/pesanan/pesanan.hooks";
 import { usePromoPublik } from "@/features/promo/promo.hooks";
+import { ApiError } from "@/lib/api-client";
 
 function formatWaktuAktivitas(iso: string): string {
   const tgl = new Date(iso);
@@ -181,7 +182,36 @@ export default function LayoutAkunSaya({
     );
   }
 
-  if (profilQuery.isError || !profil) {
+  const sesiTidakValid =
+    profilQuery.error instanceof ApiError && profilQuery.error.status === 401;
+
+  if ((profilQuery.isError || !profil) && !sesiTidakValid) {
+    return (
+      <main className="flex min-h-[65vh] items-center justify-center bg-[#F7F8FA] px-4 py-12">
+        <div
+          role="alert"
+          className="w-full max-w-md border border-[#D4D4D4] bg-white p-8 text-center"
+        >
+          <h1 className="text-lg font-black text-[#171717]">
+            <T>{"Gagal memuat profil akun."}</T>
+          </h1>
+          <p className="mt-2 text-xs leading-relaxed text-[#525252]">
+            <T>{"Periksa koneksi ke server ZUGOCAM lalu coba kembali."}</T>
+          </p>
+          <button
+            type="button"
+            disabled={profilQuery.isFetching}
+            onClick={() => void profilQuery.refetch()}
+            className="mt-6 h-10 bg-[#FFD400] px-5 text-xs font-black uppercase text-[#171717] disabled:opacity-50"
+          >
+            <T>{"Coba Lagi"}</T>
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  if (sesiTidakValid || !profil) {
     const nextPath = encodeURIComponent(pathname || "/akun");
     return (
       <main className="flex min-h-[65vh] items-center justify-center bg-[#F7F8FA] px-4 py-12">

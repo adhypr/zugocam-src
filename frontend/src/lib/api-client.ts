@@ -1,8 +1,5 @@
 import { lokalkanPesanErrorApi } from "@/i18n/error-messages";
-
-const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1"
-).replace(/\/+$/, "");
+import { API_BASE_URL } from "./api-url";
 
 interface ApiErrorResponse {
   message?: string;
@@ -68,10 +65,11 @@ export async function apiRequest<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const response = await fetch(`${API_URL}${normalizedPath}`, {
+  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
     ...options,
     headers,
     credentials: "include",
+    cache: "no-store",
   });
 
   if (response.status === 204) {

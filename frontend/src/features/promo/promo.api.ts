@@ -1,4 +1,5 @@
 import { lokalkanPesanErrorApi } from "@/i18n/error-messages";
+import { API_BASE_URL } from "@/lib/api-url";
 
 import type {
   CreatePromoPayload,
@@ -42,21 +43,6 @@ export class PromoApiError extends Error {
     Object.setPrototypeOf(this, new.target.prototype);
   }
 }
-
-// Menghapus seluruh garis miring di akhir URL tanpa regex.
-function hapusGarisMiringAkhir(value: string): string {
-  let hasil = value;
-
-  while (hasil.endsWith("/")) {
-    hasil = hasil.slice(0, -1);
-  }
-
-  return hasil;
-}
-
-const API_BASE_URL = hapusGarisMiringAkhir(
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1",
-);
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);

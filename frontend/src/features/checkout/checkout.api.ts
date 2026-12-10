@@ -1,4 +1,5 @@
 import { lokalkanPesanErrorApi } from "@/i18n/error-messages";
+import { API_BASE_URL } from "@/lib/api-url";
 
 import type { CheckoutOrder, CreateOrderPayload } from "./checkout.types";
 
@@ -27,22 +28,6 @@ export class CheckoutApiError extends Error {
     Object.setPrototypeOf(this, new.target.prototype);
   }
 }
-
-// Menghapus seluruh slash pada akhir URL tanpa regular expression.
-function hapusSlashAkhir(nilai: string): string {
-  let hasil = nilai;
-
-  while (hasil.endsWith("/")) {
-    hasil = hasil.slice(0, -1);
-  }
-
-  return hasil;
-}
-
-// Alamat dasar API.
-const API_BASE_URL = hapusSlashAkhir(
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1",
-);
 
 // Memastikan nilai merupakan objek.
 function isRecord(value: unknown): value is Record<string, unknown> {

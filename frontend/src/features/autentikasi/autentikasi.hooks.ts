@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   ambilPenggunaAktif,
@@ -12,21 +8,16 @@ import {
   logoutPengguna,
   registrasiPengguna,
 } from "./autentikasi.api";
+import { kunciAutentikasi, perbaruiSesi } from "./autentikasi.cache";
+
+export { kunciAutentikasi } from "./autentikasi.cache";
 
 import type {
   LoginInput,
   RegistrasiInput,
   ResponsApi,
   ResponsAutentikasi,
-  Pengguna,
 } from "./autentikasi.types";
-
-export const kunciAutentikasi = {
-  semua: ["autentikasi"] as const,
-
-  profil: () =>
-    [...kunciAutentikasi.semua, "profil"] as const,
-};
 
 export function usePenggunaAktif() {
   return useQuery({
@@ -45,18 +36,11 @@ export function usePenggunaAktif() {
 export function useRegistrasi() {
   const queryClient = useQueryClient();
 
-  return useMutation<
-    ResponsApi<ResponsAutentikasi>,
-    Error,
-    RegistrasiInput
-  >({
+  return useMutation<ResponsApi<ResponsAutentikasi>, Error, RegistrasiInput>({
     mutationFn: registrasiPengguna,
 
     onSuccess: (respons) => {
-      queryClient.setQueryData<Pengguna>(
-        kunciAutentikasi.profil(),
-        respons.data.user,
-      );
+      return perbaruiSesi(queryClient, respons.data.user);
     },
   });
 }
@@ -64,18 +48,11 @@ export function useRegistrasi() {
 export function useLogin() {
   const queryClient = useQueryClient();
 
-  return useMutation<
-    ResponsApi<ResponsAutentikasi>,
-    Error,
-    LoginInput
-  >({
+  return useMutation<ResponsApi<ResponsAutentikasi>, Error, LoginInput>({
     mutationFn: loginPengguna,
 
     onSuccess: (respons) => {
-      queryClient.setQueryData<Pengguna>(
-        kunciAutentikasi.profil(),
-        respons.data.user,
-      );
+      return perbaruiSesi(queryClient, respons.data.user);
     },
   });
 }
@@ -86,12 +63,6 @@ export function useLogout() {
   return useMutation({
     mutationFn: logoutPengguna,
 
-    onSuccess: async () => {
-      queryClient.removeQueries({
-        queryKey: kunciAutentikasi.semua,
-      });
-
-      await queryClient.invalidateQueries();
-    },
+    onSuccess: () => perbaruiSesi(queryClient, null),
   });
 }
