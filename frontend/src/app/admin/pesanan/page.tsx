@@ -295,10 +295,21 @@ function KontenAdminPesanan() {
                     }
                   : resiMap[selectedOrder.orderNumber]
               }
+              defaultShippingCourier={
+                selectedOrder.shipments?.[0]?.courierCompany ??
+                selectedOrder.shipping?.courierCode ??
+                null
+              }
+              defaultShippingService={
+                selectedOrder.shipments?.[0]?.courierType ??
+                selectedOrder.shipping?.serviceCode ??
+                null
+              }
               biteshipReady={Boolean(statusPengirimanQuery.data?.ready)}
               shipmentIdBiteship={selectedOrder.shipments?.[0]?.id ?? null}
               hasBiteshipTracking={Boolean(
-                selectedOrder.shipments?.[0]?.trackingId,
+                selectedOrder.shipments?.[0]?.trackingId ||
+                  selectedOrder.shipments?.[0]?.waybillId,
               )}
               isSubmitting={statusMutation.isPending}
               isBookingBiteship={bookingBiteshipMutation.isPending}

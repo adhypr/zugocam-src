@@ -76,6 +76,8 @@ interface FormulirStatusPesananProps {
   readonly orderNumber: string;
   readonly currentStatus: StatusPesananAdmin;
   readonly resiTersimpan?: DataResiPengiriman | undefined;
+  readonly defaultShippingCourier?: string | null;
+  readonly defaultShippingService?: string | null;
   readonly biteshipReady?: boolean;
   readonly shipmentIdBiteship?: string | null;
   readonly hasBiteshipTracking?: boolean;
@@ -98,6 +100,8 @@ export function FormulirStatusPesanan({
   orderNumber,
   currentStatus,
   resiTersimpan,
+  defaultShippingCourier = null,
+  defaultShippingService = null,
   biteshipReady = false,
   shipmentIdBiteship = null,
   hasBiteshipTracking = false,
@@ -113,21 +117,39 @@ export function FormulirStatusPesanan({
   const defaultStatus = opsiTransisi[0]?.value ?? currentStatus;
 
   const [status, setStatus] = useState<StatusPesananAdmin>(defaultStatus);
-  const [kurir, setKurir] = useState(resiTersimpan?.courier ?? "JNE");
+  const [kurir, setKurir] = useState(
+    resiTersimpan?.courier ??
+      (defaultShippingCourier ? defaultShippingCourier.toUpperCase() : "JNE"),
+  );
   const [nomorResi, setNomorResi] = useState(
     resiTersimpan?.trackingNumber ?? "",
   );
-  const [biteshipKurir, setBiteshipKurir] = useState("jne");
-  const [biteshipLayanan, setBiteshipLayanan] = useState("reg");
+  const [biteshipKurir, setBiteshipKurir] = useState(
+    defaultShippingCourier?.trim().toLowerCase() || "jne",
+  );
+  const [biteshipLayanan, setBiteshipLayanan] = useState(
+    defaultShippingService?.trim().toLowerCase() || "reg",
+  );
   const [errorForm, setErrorForm] = useState<string | null>(null);
 
   useEffect(() => {
     const opsi = ambilOpsiTransisi(currentStatus);
     setStatus(opsi[0]?.value ?? currentStatus);
-    setKurir(resiTersimpan?.courier ?? "JNE");
+    setKurir(
+      resiTersimpan?.courier ??
+        (defaultShippingCourier ? defaultShippingCourier.toUpperCase() : "JNE"),
+    );
     setNomorResi(resiTersimpan?.trackingNumber ?? "");
+    setBiteshipKurir(defaultShippingCourier?.trim().toLowerCase() || "jne");
+    setBiteshipLayanan(defaultShippingService?.trim().toLowerCase() || "reg");
     setErrorForm(null);
-  }, [currentStatus, orderNumber, resiTersimpan]);
+  }, [
+    currentStatus,
+    defaultShippingCourier,
+    defaultShippingService,
+    orderNumber,
+    resiTersimpan,
+  ]);
 
   const belumBayar =
     currentStatus === "PENDING" || currentStatus === "PENDING_PAYMENT";
@@ -370,11 +392,10 @@ export function FormulirStatusPesanan({
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`inline-flex h-10 items-center gap-2 rounded-none border border-[#171717] px-5 text-xs font-black uppercase transition disabled:opacity-50 ${
-                status === "CANCELLED"
+              className={`inline-flex h-10 items-center gap-2 rounded-none border border-[#171717] px-5 text-xs font-black uppercase transition disabled:opacity-50 ${status === "CANCELLED"
                   ? "bg-red-600 text-white hover:bg-red-700"
                   : "bg-[#FFD400] text-[#171717] hover:bg-[#E5BE00]"
-              }`}
+                }`}
             >
               {isSubmitting ? (
                 <LoaderCircle className="size-4 animate-spin" />

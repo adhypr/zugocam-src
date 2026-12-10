@@ -3,7 +3,7 @@
 import { useBahasa } from "@/i18n/language.store";
 import { T } from "@/i18n/text";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { ItemWilayah } from "@/features/wilayah/wilayah.api";
 import {
@@ -11,6 +11,7 @@ import {
   useDaftarKelurahan,
   useDaftarKota,
   useDaftarProvinsi,
+  useKodePosWilayah,
 } from "@/features/wilayah/wilayah.hooks";
 
 export interface NilaiWilayahAlamat {
@@ -86,6 +87,27 @@ export function InputWilayahIndonesia({
   const kelurahanQuery = useDaftarKelurahan(districtId, !modeManual);
   const daftarKelurahan = kelurahanQuery.data ?? [];
   const kelurahanTerpilih = cariItemCocok(daftarKelurahan, value.village ?? "");
+  const villageId = kelurahanTerpilih?.id ?? "";
+
+  const kodePosQuery = useKodePosWilayah(districtId, villageId, !modeManual);
+  const saranKodePos = kodePosQuery.data?.options ?? [];
+  const kodePosUtama = kodePosQuery.data?.primary ?? null;
+  const lastAutoPostalRef = useRef<string>("");
+
+  useEffect(() => {
+    if (modeManual || !kodePosUtama) return;
+
+    const current = value.postalCode.trim();
+    if (current === "" || current === lastAutoPostalRef.current) {
+      if (current !== kodePosUtama) {
+        lastAutoPostalRef.current = kodePosUtama;
+        onChange({
+          ...value,
+          postalCode: kodePosUtama,
+        });
+      }
+    }
+  }, [kodePosUtama, modeManual, onChange, value]);
 
   const gagalMuatApi =
     !modeManual && provinsiQuery.isError && daftarProvinsi.length === 0;
@@ -330,25 +352,64 @@ export function InputWilayahIndonesia({
 
       {/* Kode Pos */}
       <div>
-        <label htmlFor={`${idPrefix}-kodepos`} className={labelClass}>
-          <T>{"Kode Pos "}</T>
-          <span className="text-red-500">*</span>
-        </label>
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor={`${idPrefix}-kodepos`} className="block text-[11px] font-bold text-[#525252]">
+            <T>{"Kode Pos "}</T>
+            <span className="text-red-500">*</span>
+          </label>
+          {kodePosQuery.isLoading && !pakaiInputManual && (
+            <span className="text-[10px] font-medium text-[#737373]">
+              <T>{"Mencari kode pos..."}</T>
+            </span>
+          )}
+        </div>
         <input
           id={`${idPrefix}-kodepos`}
           type="text"
           inputMode="numeric"
           maxLength={10}
           value={value.postalCode}
-          onChange={(event) =>
+          onChange={(event) => {
+            lastAutoPostalRef.current = "";
             onChange({
               ...value,
               postalCode: event.target.value.replace(/[^0-9]/g, ""),
-            })
-          }
+            });
+          }}
           placeholder={t("Contoh: 80227")}
           className={inputClass}
         />
+
+        {!pakaiInputManual && saranKodePos.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-semibold text-[#737373]">
+              <T>{"Saran kode pos:"}</T>
+            </span>
+            {saranKodePos.slice(0, 8).map((kode) => {
+              const aktif = value.postalCode.trim() === kode;
+              return (
+                <button
+                  key={kode}
+                  type="button"
+                  onClick={() => {
+                    lastAutoPostalRef.current = kode;
+                    onChange({
+                      ...value,
+                      postalCode: kode,
+                    });
+                  }}
+                  className={`rounded-none border px-2 py-0.5 font-mono text-[10px] font-bold transition ${
+                    aktif
+                      ? "border-[#171717] bg-[#FFD400] text-[#171717]"
+                      : "border-[#D4D4D4] bg-[#F9FAFB] text-[#525252] hover:border-[#171717] hover:text-[#171717]"
+                  }`}
+                >
+                  {kode}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

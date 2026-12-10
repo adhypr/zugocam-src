@@ -20,6 +20,7 @@ export type StatusPesananAdmin =
 export interface ShipmentPesananAdmin {
   id: string;
   courierCompany: string;
+  courierType?: string | null;
   courierName: string | null;
   courierServiceName: string | null;
   waybillId: string | null;
@@ -35,6 +36,12 @@ export interface PesananAdmin {
   customerEmail: string;
   grandTotal: string | number;
   status: StatusPesananAdmin;
+  shipping?: {
+    courierCode?: string | null;
+    serviceCode?: string | null;
+    courier?: string | null;
+    service?: string | null;
+  } | null;
   shipments?: ShipmentPesananAdmin[];
   createdAt: string;
 }

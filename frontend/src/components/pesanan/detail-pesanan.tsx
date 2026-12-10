@@ -581,7 +581,7 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
               </h2>
             </div>
 
-            {shipmentUtama?.trackingId && (
+            {(shipmentUtama?.trackingId || shipmentUtama?.waybillId) && (
               <button
                 type="button"
                 disabled={trackingMutation.isPending}

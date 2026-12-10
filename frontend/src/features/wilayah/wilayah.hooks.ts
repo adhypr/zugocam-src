@@ -5,6 +5,7 @@ import {
   ambilDaftarKelurahan,
   ambilDaftarKota,
   ambilDaftarProvinsi,
+  cariKodePosWilayah,
 } from "./wilayah.api";
 
 const WAKTU_CACHE_WILAYAH_MS = 24 * 60 * 60 * 1000;
@@ -18,6 +19,8 @@ export const wilayahKeys = {
     [...wilayahKeys.all, "kecamatan", regencyId] as const,
   kelurahan: (districtId: string) =>
     [...wilayahKeys.all, "kelurahan", districtId] as const,
+  kodePos: (districtId: string, villageId: string) =>
+    [...wilayahKeys.all, "kode-pos", districtId, villageId] as const,
 };
 
 export function useDaftarProvinsi(enabled = true) {
@@ -57,6 +60,21 @@ export function useDaftarKelurahan(districtId: string, enabled = true) {
   return useQuery({
     queryKey: wilayahKeys.kelurahan(districtId),
     queryFn: () => ambilDaftarKelurahan(districtId),
+    enabled: enabled && districtId.trim().length > 0,
+    staleTime: WAKTU_CACHE_WILAYAH_MS,
+    gcTime: WAKTU_CACHE_WILAYAH_MS,
+    retry: 1,
+  });
+}
+
+export function useKodePosWilayah(
+  districtId: string,
+  villageId: string,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: wilayahKeys.kodePos(districtId, villageId),
+    queryFn: () => cariKodePosWilayah(districtId, villageId),
     enabled: enabled && districtId.trim().length > 0,
     staleTime: WAKTU_CACHE_WILAYAH_MS,
     gcTime: WAKTU_CACHE_WILAYAH_MS,
