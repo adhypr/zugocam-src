@@ -68,6 +68,7 @@ export function InputWilayahIndonesia({
 }: InputWilayahIndonesiaProps) {
   const { t } = useBahasa();
   const [modeManual, setModeManual] = useState(false);
+  const [kodePosManual, setKodePosManual] = useState(false);
 
   const provinsiQuery = useDaftarProvinsi(!modeManual);
   const daftarProvinsi = provinsiQuery.data ?? [];
@@ -353,62 +354,94 @@ export function InputWilayahIndonesia({
       {/* Kode Pos */}
       <div>
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor={`${idPrefix}-kodepos`} className="block text-[11px] font-bold text-[#525252]">
+          <label
+            htmlFor={`${idPrefix}-kodepos`}
+            className="block text-[11px] font-bold text-[#525252]"
+          >
             <T>{"Kode Pos "}</T>
             <span className="text-red-500">*</span>
           </label>
-          {kodePosQuery.isLoading && !pakaiInputManual && (
-            <span className="text-[10px] font-medium text-[#737373]">
-              <T>{"Mencari kode pos..."}</T>
-            </span>
-          )}
-        </div>
-        <input
-          id={`${idPrefix}-kodepos`}
-          type="text"
-          inputMode="numeric"
-          maxLength={10}
-          value={value.postalCode}
-          onChange={(event) => {
-            lastAutoPostalRef.current = "";
-            onChange({
-              ...value,
-              postalCode: event.target.value.replace(/[^0-9]/g, ""),
-            });
-          }}
-          placeholder={t("Contoh: 80227")}
-          className={inputClass}
-        />
-
-        {!pakaiInputManual && saranKodePos.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-semibold text-[#737373]">
-              <T>{"Saran kode pos:"}</T>
-            </span>
-            {saranKodePos.slice(0, 8).map((kode) => {
-              const aktif = value.postalCode.trim() === kode;
-              return (
-                <button
-                  key={kode}
-                  type="button"
-                  onClick={() => {
-                    lastAutoPostalRef.current = kode;
-                    onChange({
-                      ...value,
-                      postalCode: kode,
-                    });
-                  }}
-                  className={`rounded-none border px-2 py-0.5 font-mono text-[10px] font-bold transition ${
-                    aktif
-                      ? "border-[#171717] bg-[#FFD400] text-[#171717]"
-                      : "border-[#D4D4D4] bg-[#F9FAFB] text-[#525252] hover:border-[#171717] hover:text-[#171717]"
-                  }`}
-                >
-                  {kode}
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2">
+            {kodePosQuery.isLoading && !pakaiInputManual && (
+              <span className="text-[10px] font-medium text-[#737373]">
+                <T>{"Mencari kode pos..."}</T>
+              </span>
+            )}
+            {!pakaiInputManual && kodePosManual && saranKodePos.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setKodePosManual(false)}
+                className="text-[10px] font-bold text-[#171717] underline hover:text-[#525252]"
+              >
+                <T>{"Pilih dari daftar"}</T>
+              </button>
+            )}
           </div>
+        </div>
+
+        {pakaiInputManual || kodePosManual || (districtId && !kodePosQuery.isLoading && saranKodePos.length === 0) ? (
+          <input
+            id={`${idPrefix}-kodepos`}
+            type="text"
+            inputMode="numeric"
+            maxLength={10}
+            value={value.postalCode}
+            onChange={(event) => {
+              lastAutoPostalRef.current = "";
+              onChange({
+                ...value,
+                postalCode: event.target.value.replace(/[^0-9]/g, ""),
+              });
+            }}
+            placeholder={t("Contoh: 80227")}
+            className={inputClass}
+          />
+        ) : (
+          <select
+            id={`${idPrefix}-kodepos`}
+            value={
+              saranKodePos.includes(value.postalCode.trim())
+                ? value.postalCode.trim()
+                : value.postalCode.trim()
+                  ? "__CUSTOM__"
+                  : ""
+            }
+            disabled={!districtId || kodePosQuery.isLoading}
+            onChange={(event) => {
+              const dipilih = event.target.value;
+              if (dipilih === "__MANUAL__") {
+                setKodePosManual(true);
+                return;
+              }
+              if (dipilih === "__CUSTOM__") {
+                return;
+              }
+              lastAutoPostalRef.current = dipilih;
+              onChange({
+                ...value,
+                postalCode: dipilih,
+              });
+            }}
+            className={inputClass}
+          >
+            <option value="">
+              {kodePosQuery.isLoading
+                ? t("Mencari kode pos...")
+                : !districtId
+                  ? t("Pilih kecamatan dahulu")
+                  : t("Pilih Kode Pos")}
+            </option>
+            {value.postalCode.trim() &&
+              !saranKodePos.includes(value.postalCode.trim()) && (
+                <option value="__CUSTOM__">{value.postalCode.trim()}</option>
+              )}
+            {saranKodePos.map((kode) => (
+              <option key={kode} value={kode}>
+                {kode}
+              </option>
+            ))}
+            <option value="__MANUAL__">{t("Ketik kode pos manual...")}</option>
+          </select>
         )}
       </div>
     </div>

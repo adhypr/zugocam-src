@@ -83,14 +83,12 @@ const URL_KODEPOS_WILAYAH =
 
 let cachePetaKodePosPromise: Promise<Record<string, string>> | null = null;
 
-export function formatKodeKemendagri(idWilayah: string): string {
-  const digits = idWilayah.replace(/[^0-9]/g, "");
-  const parts: string[] = [];
-  if (digits.length >= 2) parts.push(digits.slice(0, 2));
-  if (digits.length >= 4) parts.push(digits.slice(2, 4));
-  if (digits.length >= 6) parts.push(digits.slice(4, 6));
-  if (digits.length > 6) parts.push(digits.slice(6));
-  return parts.join(".");
+export function formatKodeKecamatanKemendagri(districtId: string): string {
+  const digits = districtId.replace(/[^0-9]/g, "");
+  if (digits.length < 6) {
+    return "";
+  }
+  return `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4, 6)}`;
 }
 
 export function ambilPetaKodePos(): Promise<Record<string, string>> {
@@ -127,34 +125,25 @@ export interface HasilKodePosWilayah {
 
 export async function cariKodePosWilayah(
   districtId: string,
-  villageId: string,
+  _villageId: string,
 ): Promise<HasilKodePosWilayah> {
-  if (!districtId && !villageId) {
+  const districtCode = formatKodeKecamatanKemendagri(districtId);
+  if (!districtCode) {
     return { primary: null, options: [] };
   }
 
   const peta = await ambilPetaKodePos();
-  const villageCode = villageId ? formatKodeKemendagri(villageId) : "";
-  const districtCode = districtId ? formatKodeKemendagri(districtId) : "";
-
-  const exactMatch = villageCode ? peta[villageCode] ?? null : null;
   const optionSet = new Set<string>();
+  const prefix = `${districtCode}.`;
 
-  if (exactMatch) {
-    optionSet.add(exactMatch);
-  }
-
-  if (districtCode) {
-    const prefix = `${districtCode}.`;
-    for (const [kodeWilayah, kodePos] of Object.entries(peta)) {
-      if (kodeWilayah.startsWith(prefix) && kodePos) {
-        optionSet.add(kodePos);
-      }
+  for (const [kodeWilayah, kodePos] of Object.entries(peta)) {
+    if (kodeWilayah.startsWith(prefix) && kodePos) {
+      optionSet.add(kodePos);
     }
   }
 
   const options = Array.from(optionSet).sort((a, b) => a.localeCompare(b));
-  const primary = exactMatch ?? options[0] ?? null;
+  const primary = options[0] ?? null;
 
   return { primary, options };
 }
