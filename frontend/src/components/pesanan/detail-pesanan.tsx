@@ -63,6 +63,30 @@ function labelMetodePembayaran(metode: string): string {
     case "MIDTRANS":
       return "Midtrans (VA, QRIS, e-Wallet, Kartu)";
 
+    case "bank_transfer":
+      return "Transfer Bank / Virtual Account (Midtrans)";
+
+    case "echannel":
+      return "Mandiri Bill Payment (Midtrans)";
+
+    case "permata":
+      return "Permata Virtual Account (Midtrans)";
+
+    case "qris":
+      return "QRIS (Midtrans)";
+
+    case "gopay":
+      return "GoPay (Midtrans)";
+
+    case "shopeepay":
+      return "ShopeePay (Midtrans)";
+
+    case "credit_card":
+      return "Kartu Kredit / Debit (Midtrans)";
+
+    case "cstore":
+      return "Gerai Retail (Midtrans)";
+
     case "TRANSFER_MANUAL":
       return "Transfer bank";
 
