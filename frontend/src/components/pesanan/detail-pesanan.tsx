@@ -7,7 +7,9 @@ import { useBahasa } from "@/i18n/language.store";
 import Image from "next/image";
 import Link from "next/link";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { STORE_CONTACT } from "@/features/informasi/bantuan.data";
 
 import {
   ArrowLeft,
@@ -104,6 +106,7 @@ function labelMetodePembayaran(metode: string): string {
 // Komponen detail satu pesanan.
 export function DetailPesanan({ reference }: DetailPesananProps) {
   const { t } = useBahasa();
+  const invoiceRef = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, isError, refetch } = useDetailPesanan(reference);
 
@@ -234,6 +237,228 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
 
   return (
     <div className="space-y-5">
+      {typeof document !== "undefined" &&
+        createPortal(
+          <div ref={invoiceRef} className="invoice-cetak" aria-hidden="true">
+            <header className="invoice-kop">
+              <div>
+                <strong>ZUGOCAM</strong>
+                <div>OFFICIAL PRO GEAR</div>
+                <p>
+                  {STORE_CONTACT.address}
+                  <br />
+                  {STORE_CONTACT.email} · {STORE_CONTACT.phoneDisplay}
+                </p>
+              </div>
+              <div className="invoice-meta">
+                <h1>INVOICE</h1>
+                <b>{order.orderNumber}</b>
+                <div>{formatTanggal(order.createdAt)}</div>
+                <div>Status: {order.status}</div>
+              </div>
+            </header>
+            <div className="invoice-info">
+              <section>
+                <h2>Pembeli</h2>
+                <b>{order.customerName}</b>
+                <div>{order.customerEmail}</div>
+                <div>{order.customerPhone}</div>
+              </section>
+              <section>
+                <h2>Pengiriman</h2>
+                <b>{order.shippingAddress.recipientName}</b>
+                <div>{order.shippingAddress.phone}</div>
+                <div>{barisAlamatLengkap}</div>
+                <div>
+                  Kurir: {infoKurirLabel ?? "-"}{" "}
+                  {infoLayananLabel ? `(${infoLayananLabel})` : ""}
+                </div>
+                <div>Resi: {shipmentUtama?.waybillId ?? "-"}</div>
+              </section>
+            </div>
+            <table className="invoice-tabel">
+              <thead>
+                <tr>
+                  <th>Produk</th>
+                  <th>Jumlah</th>
+                  <th>Harga satuan</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {order.items.map((item) => (
+                  <tr key={item.id}>
+                    <td>
+                      <b>{item.productName}</b>
+                      <br />
+                      <span>SKU: {item.productSku}</span>
+                    </td>
+                    <td>{item.quantity}</td>
+                    <td>{formatRupiah(Number(item.unitPrice))}</td>
+                    <td>{formatRupiah(Number(item.lineTotal))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="invoice-bawah">
+              <div>
+                <h2>Pembayaran</h2>
+                <div>{labelMetodePembayaran(order.paymentMethod)}</div>
+                {order.paymentStatus && (
+                  <div>Status: {order.paymentStatus}</div>
+                )}
+                {order.customerNote && <p>Catatan: {order.customerNote}</p>}
+              </div>
+              <div className="invoice-total">
+                <div>
+                  <span>Subtotal</span>
+                  <span>{formatRupiah(Number(order.subtotal))}</span>
+                </div>
+                {Number(order.discountTotal) !== 0 && (
+                  <div>
+                    <span>Diskon</span>
+                    <span>− {formatRupiah(Number(order.discountTotal))}</span>
+                  </div>
+                )}
+                <div>
+                  <span>Ongkos kirim</span>
+                  <span>{formatRupiah(Number(order.shippingTotal))}</span>
+                </div>
+                {Number(order.taxTotal) !== 0 && (
+                  <div>
+                    <span>Pajak</span>
+                    <span>{formatRupiah(Number(order.taxTotal))}</span>
+                  </div>
+                )}
+                <div className="invoice-grand">
+                  <b>Total pembayaran</b>
+                  <b>{formatRupiah(Number(order.grandTotal))}</b>
+                </div>
+              </div>
+            </div>
+            <footer>Terima kasih telah berbelanja di ZUGOCAM.</footer>
+          </div>,
+          document.body,
+        )}
+      <style jsx global>{`
+        .invoice-cetak {
+          position: fixed;
+          left: -10000px;
+          top: 0;
+          width: 190mm;
+          color: #171717;
+          background: white;
+          font:
+            10pt/1.4 Arial,
+            sans-serif;
+        }
+        .invoice-cetak * {
+          box-sizing: border-box;
+        }
+        .invoice-kop,
+        .invoice-info,
+        .invoice-bawah {
+          display: flex;
+          justify-content: space-between;
+          gap: 20px;
+        }
+        .invoice-kop {
+          border-bottom: 2px solid #171717;
+          padding-bottom: 12px;
+        }
+        .invoice-kop strong {
+          font-size: 23pt;
+          font-weight: 900;
+        }
+        .invoice-kop p {
+          margin: 8px 0 0;
+          font-size: 9pt;
+        }
+        .invoice-meta {
+          text-align: right;
+          overflow-wrap: anywhere;
+        }
+        .invoice-meta h1 {
+          font-size: 19pt;
+          margin: 0 0 6px;
+        }
+        .invoice-info {
+          margin: 16px 0;
+        }
+        .invoice-info section {
+          width: 50%;
+          overflow-wrap: anywhere;
+        }
+        .invoice-cetak h2 {
+          font-size: 9pt;
+          text-transform: uppercase;
+          margin: 0 0 5px;
+        }
+        .invoice-tabel {
+          border-collapse: collapse;
+          width: 100%;
+          table-layout: fixed;
+        }
+        .invoice-tabel th,
+        .invoice-tabel td {
+          border-bottom: 1px solid #ccc;
+          padding: 6px 4px;
+          text-align: right;
+          vertical-align: top;
+          overflow-wrap: anywhere;
+        }
+        .invoice-tabel th:first-child,
+        .invoice-tabel td:first-child {
+          text-align: left;
+          width: 46%;
+        }
+        .invoice-tabel th:nth-child(2) {
+          width: 12%;
+        }
+        .invoice-tabel span {
+          color: #555;
+          font-size: 8pt;
+        }
+        .invoice-bawah {
+          margin-top: 16px;
+        }
+        .invoice-bawah > div {
+          width: 50%;
+          overflow-wrap: anywhere;
+        }
+        .invoice-total > div {
+          display: flex;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 2px 0;
+        }
+        .invoice-grand {
+          border-top: 1px solid #171717;
+          margin-top: 5px;
+          padding-top: 7px !important;
+        }
+        .invoice-cetak footer {
+          border-top: 1px solid #ccc;
+          margin-top: 20px;
+          padding-top: 8px;
+          font-size: 9pt;
+        }
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 10mm;
+          }
+          body > :not(.invoice-cetak) {
+            display: none !important;
+          }
+          .invoice-cetak {
+            position: absolute;
+            top: 0;
+            left: 0;
+            zoom: var(--invoice-scale, 1);
+          }
+        }
+      `}</style>
       {/* Header Invoice & Aksi Cetak */}
       <section className="rounded-none border border-[#E5E7EB] bg-white p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3.5">
@@ -248,7 +473,16 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
 
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => {
+              const invoice = invoiceRef.current;
+              if (invoice) {
+                invoice.style.setProperty(
+                  "--invoice-scale",
+                  String(Math.min(1, 1000 / invoice.scrollHeight)),
+                );
+              }
+              window.print();
+            }}
             className="inline-flex h-9 items-center gap-1.5 rounded-none border border-[#171717] bg-white px-3.5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#171717] hover:text-white print:hidden"
           >
             <Printer className="size-3.5" />
