@@ -90,7 +90,11 @@ export function TahapKonfirmasi({
     DAFTAR_KURIR_ZUGOCAM.find((item) => item.id === kurirId) ??
     DAFTAR_KURIR_ZUGOCAM[0]!;
   const infoBayar = labelMetodeBayar(metodePembayaran, bankVa);
-  const totalPembayaran = subtotal + kurirAktif.ongkir;
+  const diskonVoucher = voucher
+    ? Math.min(voucher.discountAmount, subtotal)
+    : 0;
+  const totalPembayaran =
+    Math.max(0, subtotal - diskonVoucher) + kurirAktif.ongkir;
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1.05fr_1fr]">
@@ -338,8 +342,8 @@ export function TahapKonfirmasi({
                   <T>{"Kode Voucher ("}</T>
                   {voucher.code})
                 </span>
-                <span className="font-semibold text-[#9A7D00]">
-                  <T>{"Tercatat di catatan"}</T>
+                <span className="font-bold text-[#DC2626]">
+                  -{formatRupiah(diskonVoucher)}
                 </span>
               </div>
             )}
