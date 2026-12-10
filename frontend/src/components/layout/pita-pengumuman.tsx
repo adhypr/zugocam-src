@@ -1,3 +1,5 @@
+"use client";
+
 import { T } from "@/i18n/text";
 
 import Link from "next/link";
@@ -5,11 +7,14 @@ import Link from "next/link";
 import {
   Award,
   Headphones,
+  Megaphone,
   Percent,
   ShieldCheck,
   Sparkles,
   Truck,
 } from "lucide-react";
+
+import { usePengaturanPublik } from "@/features/pengaturan/pengaturan.hooks";
 
 const keunggulanAtas = [
   {
@@ -40,8 +45,20 @@ const keunggulanAtas = [
 ] as const;
 
 export function PitaPengumuman() {
+  const pengaturanQuery = usePengaturanPublik();
+  const teksPengumuman = pengaturanQuery.data?.announcementText?.trim();
+
   return (
     <div className="border-b border-white/10 bg-[#171717] text-white">
+      {teksPengumuman && (
+        <div className="border-b border-[#171717]/15 bg-[#FFD400] text-[#171717]">
+          <div className="container-zugocam flex items-center justify-center gap-2 py-1.5 text-center text-[11px] font-extrabold tracking-wide">
+            <Megaphone size={13} className="shrink-0" />
+            <span className="line-clamp-1">{teksPengumuman}</span>
+          </div>
+        </div>
+      )}
+
       <div className="container-zugocam flex min-h-10 items-center justify-between gap-4 py-1.5 text-[11px] font-semibold">
         <div className="flex w-full items-center justify-between gap-4 overflow-x-auto scrollbar-hidden">
           {keunggulanAtas.map((item) => {
