@@ -60,6 +60,9 @@ function formatTanggal(tanggal: string): string {
 // Label metode pembayaran.
 function labelMetodePembayaran(metode: string): string {
   switch (metode) {
+    case "MIDTRANS":
+      return "Midtrans (VA, QRIS, e-Wallet, Kartu)";
+
     case "TRANSFER_MANUAL":
       return "Transfer bank";
 
@@ -67,8 +70,10 @@ function labelMetodePembayaran(metode: string): string {
       return "Bayar di tempat";
 
     case "QRIS_MANUAL":
-    default:
       return "QRIS manual";
+
+    default:
+      return metode || "QRIS manual";
   }
 }
 

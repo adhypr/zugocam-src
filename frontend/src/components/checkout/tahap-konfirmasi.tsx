@@ -51,6 +51,13 @@ function labelMetodeBayar(
   metode: MetodePembayaran,
   bankVa: BankVirtualAccount,
 ): { judul: string; deskripsi: string } {
+  if (metode === "MIDTRANS") {
+    return {
+      judul: "Midtrans Payment Gateway",
+      deskripsi:
+        "Pembayaran instan via Virtual Account, QRIS, GoPay, OVO, DANA, atau Kartu (Midtrans Snap)",
+    };
+  }
   if (metode === "TRANSFER_MANUAL") {
     return {
       judul: `Virtual Account (${bankVa})`,

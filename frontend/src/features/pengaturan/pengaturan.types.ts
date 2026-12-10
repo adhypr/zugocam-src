@@ -22,6 +22,8 @@ export interface PengaturanTokoPublik {
   promoPopupEnabled: boolean;
   promoPopupPromoId: string | null;
   promoPopup: PromoPublic | null;
+  midtransEnabled?: boolean;
+  midtransIsProduction?: boolean;
 }
 
 export interface PengaturanTokoPublikResponse {

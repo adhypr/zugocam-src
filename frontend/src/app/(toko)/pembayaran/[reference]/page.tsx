@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Clock,
   Copy,
+  CreditCard,
   FileText,
   Home,
   Package,
@@ -25,6 +26,8 @@ import { toast } from "sonner";
 
 import { StepperCheckout } from "@/components/checkout/stepper-checkout";
 import { TampilanHasilPembayaran } from "@/components/pembayaran/tampilan-hasil-pembayaran";
+import { TombolBayar } from "@/components/pembayaran/tombol-bayar";
+import { useSinkronkanPembayaran } from "@/features/pembayaran/pembayaran.hooks";
 import { useInstruksiQris } from "@/features/pembayaran/qris.hooks";
 import {
   useBatalkanPesanan,
@@ -78,13 +81,17 @@ function KontenHalamanPembayaran() {
     typeof params.reference === "string" ? params.reference : "";
   const bankQuery = searchParams.get("bank");
   const dariPesanan = searchParams.get("dari") === "pesanan";
+  const transactionStatusParam = searchParams.get("transaction_status");
 
   const orderQuery = useDetailPesanan(reference);
   const order = orderQuery.data?.data;
 
   const statusOrder = (order?.status as string | undefined) ?? "";
+  const isMidtrans =
+    order?.paymentMethod === "MIDTRANS" ||
+    order?.payment?.provider === "MIDTRANS";
   const isCod = order?.paymentMethod === "COD";
-  const isQris = order?.paymentMethod === "QRIS_MANUAL";
+  const isQris = !isMidtrans && order?.paymentMethod === "QRIS_MANUAL";
 
   const statusBerhasilList = new Set([
     "PAID",
@@ -103,15 +110,47 @@ function KontenHalamanPembayaran() {
   const qrisData = qrisQuery.data?.data;
 
   const batalkanMutation = useBatalkanPesanan();
+  const syncPembayaranMutation = useSinkronkanPembayaran();
   const [konfirmasiBatal, setKonfirmasiBatal] = useState(false);
   const [sisaDetik, setSisaDetik] = useState<number | null>(null);
+  const [sudahAutoSync, setSudahAutoSync] = useState(false);
 
   const isGagal = statusGagalList.has(statusOrder);
   const isBerhasil =
     !isGagal &&
     (statusBerhasilList.has(statusOrder) ||
+      order?.paymentStatus === "PAID" ||
+      order?.payment?.status === "PAID" ||
       qrisData?.isPaid === true ||
       Boolean(order && isCod));
+
+  useEffect(() => {
+    if (
+      sudahAutoSync ||
+      !order ||
+      !isMidtrans ||
+      isBerhasil ||
+      isGagal ||
+      !transactionStatusParam
+    ) {
+      return;
+    }
+
+    setSudahAutoSync(true);
+    void syncPembayaranMutation
+      .mutateAsync({ orderId: order.id })
+      .then(() => orderQuery.refetch())
+      .catch(() => null);
+  }, [
+    isBerhasil,
+    isGagal,
+    isMidtrans,
+    order,
+    orderQuery,
+    sudahAutoSync,
+    syncPembayaranMutation,
+    transactionStatusParam,
+  ]);
 
   const batasWaktuIso =
     qrisData?.expiresAt ??
@@ -146,6 +185,17 @@ function KontenHalamanPembayaran() {
   }
 
   async function handleCekStatus() {
+    let alasanSync: string | null = null;
+    if (order && isMidtrans) {
+      try {
+        const syncRes = await syncPembayaranMutation.mutateAsync({
+          orderId: order.id,
+        });
+        alasanSync = syncRes.reason;
+      } catch {
+        alasanSync = null;
+      }
+    }
     const hasil = await orderQuery.refetch();
     if (isQris) {
       await qrisQuery.refetch();
@@ -155,6 +205,12 @@ function KontenHalamanPembayaran() {
       toast.success(t("Pembayaran Anda telah terkonfirmasi!"));
     } else if (statusGagalList.has(statusBaru)) {
       toast.error(t("Pesanan sudah dibatalkan atau kedaluwarsa."));
+    } else if (alasanSync === "CORE_API_NOT_ENABLED") {
+      toast.info(
+        t(
+          "Menunggu webhook notifikasi Midtrans (atau aktifkan izin Core API Read pada Midtrans Server Key untuk cek status instan).",
+        ),
+      );
     } else {
       toast.info(
         t(
@@ -234,16 +290,20 @@ function KontenHalamanPembayaran() {
   const bankTerpilih = ekstrakBankDariCatatan(order.customerNote, bankQuery);
   const infoBank = KODE_BANK_VA[bankTerpilih] ?? KODE_BANK_VA.BCA!;
   const nomorVa = buatNomorVa(bankTerpilih, order.orderNumber);
-  const labelMetode = isQris
-    ? "QRIS & E-Wallet"
-    : isCod
-      ? "Bayar di Tempat (COD)"
-      : `Virtual Account (${bankTerpilih})`;
-  const referensiPembayaran = isQris
-    ? `QRIS-${order.orderNumber.slice(-8)}`
-    : isCod
-      ? `COD-${order.orderNumber.slice(-8)}`
-      : `VA-${bankTerpilih}-${nomorVa.slice(-8)}`;
+  const labelMetode = isMidtrans
+    ? "Midtrans Online Payment"
+    : isQris
+      ? "QRIS & E-Wallet"
+      : isCod
+        ? "Bayar di Tempat (COD)"
+        : `Virtual Account (${bankTerpilih})`;
+  const referensiPembayaran = isMidtrans
+    ? `SNAP-${order.orderNumber.slice(-8)}`
+    : isQris
+      ? `QRIS-${order.orderNumber.slice(-8)}`
+      : isCod
+        ? `COD-${order.orderNumber.slice(-8)}`
+        : `VA-${bankTerpilih}-${nomorVa.slice(-8)}`;
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] pb-16">
@@ -370,7 +430,83 @@ function KontenHalamanPembayaran() {
 
               {/* Kartu Metode Pembayaran */}
               <div className="rounded-none border border-[#E5E7EB] bg-white p-6">
-                {isQris ? (
+                {isMidtrans ? (
+                  <div className="space-y-5">
+                    <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-4">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex size-9 items-center justify-center bg-[#FFD400] text-[#171717]">
+                          <CreditCard className="size-5" />
+                        </span>
+                        <div>
+                          <h2 className="text-sm font-black uppercase text-[#171717]">
+                            <T>{"Pembayaran Online Midtrans"}</T>
+                          </h2>
+                          <p className="text-xs text-[#737373]">
+                            <T>
+                              {
+                                "Virtual Account, QRIS, GoPay, OVO, DANA, atau Kartu Kredit/Debit"
+                              }
+                            </T>
+                          </p>
+                        </div>
+                      </div>
+                      <span className="bg-[#FFFBEB] px-2.5 py-1 text-[10px] font-black uppercase text-[#9A7D00]">
+                        <T>{"Menunggu Bayar"}</T>
+                      </span>
+                    </div>
+
+                    <div className="space-y-4 border border-[#E5E7EB] bg-[#F9FAFB] p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase text-[#737373]">
+                            <T>{"Total Pembayaran"}</T>
+                          </p>
+                          <p className="mt-1 text-2xl font-black text-[#171717]">
+                            {formatRupiah(order.grandTotal)}
+                          </p>
+                        </div>
+                        <span className="border border-[#171717] bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-[#171717]">
+                          {order.orderNumber}
+                        </span>
+                      </div>
+
+                      <TombolBayar
+                        orderId={order.id}
+                        label="Bayar Sekarang via Midtrans"
+                        className="flex h-12 w-full items-center justify-center gap-2 rounded-none bg-[#FFD400] px-6 text-xs font-black uppercase tracking-wider text-[#171717] transition hover:bg-[#E5BE00] disabled:cursor-not-allowed disabled:opacity-50"
+                      />
+                    </div>
+
+                    <div className="space-y-2 border-t border-[#E5E7EB] pt-4 text-xs text-[#404040]">
+                      <h3 className="font-black uppercase text-[#171717]">
+                        <T>{"Cara Pembayaran Midtrans Snap"}</T>
+                      </h3>
+                      <ol className="list-decimal space-y-1.5 pl-4 leading-relaxed">
+                        <li>
+                          <T>
+                            {
+                              "Klik tombol Bayar Sekarang via Midtrans di atas untuk membuka halaman pembayaran resmi Midtrans."
+                            }
+                          </T>
+                        </li>
+                        <li>
+                          <T>
+                            {
+                              "Pilih kanal pembayaran yang Anda inginkan (BCA/Mandiri/BNI/BRI VA, QRIS, GoPay, OVO, DANA, atau Kartu)."
+                            }
+                          </T>
+                        </li>
+                        <li>
+                          <T>
+                            {
+                              "Setelah pembayaran berhasil di Midtrans, Anda akan diarahkan kembali ke halaman ini dan status pesanan diperbarui otomatis melalui webhook."
+                            }
+                          </T>
+                        </li>
+                      </ol>
+                    </div>
+                  </div>
+                ) : isQris ? (
                   <div className="space-y-5">
                     <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-4">
                       <div className="flex items-center gap-2.5">
@@ -675,13 +811,20 @@ function KontenHalamanPembayaran() {
                 <div className="mt-4 space-y-2.5">
                   <button
                     type="button"
-                    disabled={orderQuery.isFetching || qrisQuery.isFetching}
+                    disabled={
+                      orderQuery.isFetching ||
+                      qrisQuery.isFetching ||
+                      syncPembayaranMutation.isPending
+                    }
                     onClick={() => void handleCekStatus()}
                     className="flex h-11 w-full items-center justify-center gap-2 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wider text-[#171717] transition hover:bg-[#E5BE00] disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`size-4 ${
-                        orderQuery.isFetching ? "animate-spin" : ""
+                        orderQuery.isFetching ||
+                        syncPembayaranMutation.isPending
+                          ? "animate-spin"
+                          : ""
                       }`}
                     />
                     <span>

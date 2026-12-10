@@ -35,3 +35,10 @@ export interface PaymentResult {
   paymentStatus: PaymentStatus;
   amount: string;
 }
+
+export interface PaymentSyncResponse {
+  synced: boolean;
+  reason: string;
+  orderStatus: string | null;
+  paymentStatus: string | null;
+}

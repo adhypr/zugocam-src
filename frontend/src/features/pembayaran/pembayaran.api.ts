@@ -1,6 +1,7 @@
 import type {
-    CreatePaymentPayload,
-    PaymentResponse,
+  CreatePaymentPayload,
+  PaymentResponse,
+  PaymentSyncResponse,
 } from "./pembayaran.types";
 
 interface ApiEnvelope<T> {
@@ -129,6 +130,15 @@ export const pembayaranApi = {
     payload: CreatePaymentPayload,
   ): Promise<PaymentResponse> {
     return request<PaymentResponse>("/payments", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async sinkronkanStatus(
+    payload: CreatePaymentPayload,
+  ): Promise<PaymentSyncResponse> {
+    return request<PaymentSyncResponse>("/payments/sync", {
       method: "POST",
       body: JSON.stringify(payload),
     });

@@ -26,3 +26,11 @@ export function useBuatPembayaran() {
     ) => pembayaranApi.buatPembayaran(payload),
   });
 }
+
+export function useSinkronkanPembayaran() {
+  return useMutation({
+    mutationKey: [...pembayaranQueryKeys.all, "sinkronkan"] as const,
+    mutationFn: (payload: CreatePaymentPayload) =>
+      pembayaranApi.sinkronkanStatus(payload),
+  });
+}

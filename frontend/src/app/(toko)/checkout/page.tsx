@@ -31,6 +31,7 @@ import {
   useStatusPengiriman,
   useTarifPengiriman,
 } from "@/features/pengiriman/pengiriman.hooks";
+import { usePengaturanPublik } from "@/features/pengaturan/pengaturan.hooks";
 import type {
   AreaPengiriman,
   CekTarifPengirimanPayload,
@@ -127,6 +128,11 @@ export default function HalamanCheckout() {
 
   const buatPesananMutation = useBuatPesanan();
   const statusPengirimanQuery = useStatusPengiriman(Boolean(user));
+  const pengaturanPublikQuery = usePengaturanPublik();
+  const midtransEnabled = Boolean(pengaturanPublikQuery.data?.midtransEnabled);
+  const midtransIsProduction = Boolean(
+    pengaturanPublikQuery.data?.midtransIsProduction,
+  );
 
   const [fase, setFase] = useState<FaseCheckout>("pengiriman");
   const [pelanggan, setPelanggan] = useState<InfoPelangganCheckout>({
@@ -153,7 +159,14 @@ export default function HalamanCheckout() {
 
   const sudahPrefillProfil = useRef(false);
   const sudahPrefillAlamat = useRef(false);
+  const sudahDefaultMidtrans = useRef(false);
   const sedangSelesai = useRef(false);
+
+  useEffect(() => {
+    if (sudahDefaultMidtrans.current || !midtransEnabled) return;
+    sudahDefaultMidtrans.current = true;
+    setMetodePembayaran((prev) => (prev === "TRANSFER_MANUAL" ? "MIDTRANS" : prev));
+  }, [midtransEnabled]);
 
   useEffect(() => {
     if (!useKeranjangStore.getState().isHydrated) {
@@ -764,6 +777,8 @@ export default function HalamanCheckout() {
             onPilihAreaBiteship={handlePilihAreaBiteship}
             metodePembayaran={metodePembayaran}
             onPilihMetodePembayaran={setMetodePembayaran}
+            midtransEnabled={midtransEnabled}
+            midtransIsProduction={midtransIsProduction}
             bankVa={bankVa}
             onPilihBankVa={setBankVa}
             totalQty={totalQty}

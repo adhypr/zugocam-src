@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Banknote,
   Building2,
+  CreditCard,
   Loader2,
   MapPin,
   Plus,
@@ -73,6 +74,8 @@ interface TahapPengirimanProps {
 
   readonly metodePembayaran: MetodePembayaran;
   readonly onPilihMetodePembayaran: (metode: MetodePembayaran) => void;
+  readonly midtransEnabled?: boolean;
+  readonly midtransIsProduction?: boolean;
   readonly bankVa: BankVirtualAccount;
   readonly onPilihBankVa: (bank: BankVirtualAccount) => void;
 
@@ -118,6 +121,8 @@ export function TahapPengiriman({
   onPilihAreaBiteship,
   metodePembayaran,
   onPilihMetodePembayaran,
+  midtransEnabled = false,
+  midtransIsProduction = false,
   bankVa,
   onPilihBankVa,
   totalQty,
@@ -637,6 +642,42 @@ export function TahapPengiriman({
           </div>
 
           <div className="space-y-2.5">
+            {midtransEnabled && (
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-none border p-3.5 transition ${
+                  metodePembayaran === "MIDTRANS"
+                    ? "border-[#171717] bg-[#FFFDF2] ring-1 ring-[#FFD400]"
+                    : "border-[#E5E7EB] bg-white hover:border-[#171717]"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="metode-pembayaran"
+                  checked={metodePembayaran === "MIDTRANS"}
+                  onChange={() => onPilihMetodePembayaran("MIDTRANS")}
+                  className="mt-0.5 size-4 accent-[#171717]"
+                />
+                <CreditCard className="mt-0.5 size-4 shrink-0 text-[#171717]" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-xs font-black text-[#171717]">
+                      Midtrans Payment Gateway
+                    </p>
+                    <span className="border border-[#171717] bg-[#FFD400] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#171717]">
+                      {midtransIsProduction ? "Snap Instan" : "Sandbox"}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-[#737373]">
+                    <T>
+                      {
+                        "Bayar instan via Virtual Account, QRIS, GoPay, OVO, DANA, atau Kartu melalui Midtrans Snap"
+                      }
+                    </T>
+                  </p>
+                </div>
+              </label>
+            )}
+
             {/* Virtual Account / Transfer Bank */}
             <div
               className={`rounded-none border transition ${
