@@ -129,6 +129,11 @@ export function TabelPromo({
                   <div className="mt-1.5 max-w-56 truncate font-bold text-[#171717]">
                     {promo.name}
                   </div>
+                  <div className="mt-1 text-[10px] font-semibold text-[#525252]">
+                    {promo.appliesToAllProducts
+                      ? "Berlaku: Semua produk"
+                      : `Berlaku: ${promo.applicableProducts.length} produk tertentu`}
+                  </div>
                 </td>
 
                 <td className="px-4 py-3.5">

@@ -160,13 +160,40 @@ export function KartuPromo({ promo }: KartuPromoProps) {
 
             <div className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
-              <span>
-                <T>{"Berlaku untuk:"}</T>
-                <T> </T>
-                <strong className="text-[#171717]">
-                  <T>{"Seluruh Produk ZUGOCAM"}</T>
-                </strong>
-              </span>
+              <div className="min-w-0">
+                <span>
+                  <T>{"Berlaku untuk:"}</T>
+                  <T> </T>
+                  <strong className="text-[#171717]">
+                    <T>
+                      {promo.appliesToAllProducts
+                        ? "Seluruh Produk ZUGOCAM"
+                        : `Produk Pilihan (${promo.applicableProducts.length} produk)`}
+                    </T>
+                  </strong>
+                </span>
+                {!promo.appliesToAllProducts &&
+                  promo.applicableProducts.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {promo.applicableProducts.slice(0, 3).map((produk) => (
+                        <Link
+                          key={produk.id}
+                          href={`/produk/${produk.slug}`}
+                          className="inline-block max-w-44 truncate border border-[#D4D4D4] bg-[#F9FAFB] px-2 py-0.5 text-[10px] font-bold text-[#171717] transition hover:border-[#171717] hover:bg-[#FFD400]"
+                        >
+                          {produk.name}
+                        </Link>
+                      ))}
+                      {promo.applicableProducts.length > 3 && (
+                        <span className="inline-block border border-[#E5E7EB] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#737373]">
+                          <T>
+                            {`+${promo.applicableProducts.length - 3} produk lainnya`}
+                          </T>
+                        </span>
+                      )}
+                    </div>
+                  )}
+              </div>
             </div>
           </div>
         </div>

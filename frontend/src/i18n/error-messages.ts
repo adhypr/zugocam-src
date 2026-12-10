@@ -83,6 +83,13 @@ const PESAN_ERROR_CODE_EN: Readonly<Record<string, string>> = {
   PROMO_NOT_STARTED: "This promo has not started yet.",
   PROMO_QUOTA_EXHAUSTED: "Promo quota has been exhausted.",
   PROMO_CODE_ALREADY_USED: "This promo code has already been used.",
+  PROMO_PRODUCT_NOT_ELIGIBLE:
+    "This promo code is not valid for the selected products.",
+  PROMO_ITEMS_REQUIRED:
+    "Please select eligible products to apply this promo code.",
+  PROMO_PRODUCTS_REQUIRED: "Please select at least one product for this promo.",
+  PROMO_TARGET_PRODUCT_NOT_FOUND:
+    "One or more target products for this promo were not found.",
   ORDER_CANNOT_BE_CANCELLED: "This order cannot be cancelled.",
   ORDER_INSUFFICIENT_STOCK: "Stock is insufficient for one or more items.",
   ORDER_NOT_FOUND: "Order was not found.",

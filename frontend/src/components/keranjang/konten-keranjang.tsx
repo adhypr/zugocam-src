@@ -5,7 +5,7 @@ import { useBahasa } from "@/i18n/language.store";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -28,6 +28,7 @@ import { usePenggunaAktif } from "@/features/autentikasi/autentikasi.hooks";
 import { useCheckoutDraftStore } from "@/features/checkout/checkout-draft.store";
 import { useKeranjangStore } from "@/features/keranjang/keranjang.store";
 import { useValidasiPromo } from "@/features/promo/promo.hooks";
+import { promoApi } from "@/features/promo/promo.api";
 import { formatRupiah } from "@/lib/format-rupiah";
 
 export function KontenKeranjang() {
@@ -98,6 +99,83 @@ export function KontenKeranjang() {
     [itemTerpilih],
   );
 
+  const itemsPromoPayload = useMemo(
+    () =>
+      itemTerpilih.map((item) => ({
+        productId: item.productId,
+        quantity: item.quantity,
+      })),
+    [itemTerpilih],
+  );
+
+  const signaturePilihan = useMemo(
+    () =>
+      itemsPromoPayload
+        .map((item) => `${item.productId}:${item.quantity}`)
+        .join("|"),
+    [itemsPromoPayload],
+  );
+
+  const lastValidatedSigRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isHydrated || !voucher) {
+      return;
+    }
+
+    if (itemsPromoPayload.length === 0) {
+      lastValidatedSigRef.current = null;
+      setVoucher(null);
+      return;
+    }
+
+    if (lastValidatedSigRef.current === signaturePilihan) {
+      return;
+    }
+
+    let dibatalkan = false;
+    const kodeAktif = voucher.code;
+
+    void promoApi
+      .validasiKode({
+        code: kodeAktif,
+        subtotal: subtotalTerpilih,
+        items: itemsPromoPayload,
+      })
+      .then((hasil) => {
+        if (dibatalkan) return;
+        lastValidatedSigRef.current = signaturePilihan;
+        if (hasil.calculation.discountAmount !== voucher.discountAmount) {
+          setVoucher({
+            code: hasil.promo.code,
+            name: hasil.promo.name,
+            discountAmount: hasil.calculation.discountAmount,
+          });
+        }
+      })
+      .catch(() => {
+        if (dibatalkan) return;
+        lastValidatedSigRef.current = null;
+        setVoucher(null);
+        toast.error(
+          t(
+            `Voucher ${kodeAktif} tidak lagi berlaku untuk pilihan keranjang saat ini.`,
+          ),
+        );
+      });
+
+    return () => {
+      dibatalkan = true;
+    };
+  }, [
+    isHydrated,
+    voucher,
+    itemsPromoPayload,
+    subtotalTerpilih,
+    signaturePilihan,
+    setVoucher,
+  ]);
+
   const diskonVoucher = voucher
     ? Math.min(voucher.discountAmount, subtotalTerpilih)
     : 0;
@@ -152,7 +230,9 @@ export function KontenKeranjang() {
       const hasil = await validasiPromoMutation.mutateAsync({
         code: kode,
         subtotal: subtotalTerpilih,
+        items: itemsPromoPayload,
       });
+      lastValidatedSigRef.current = signaturePilihan;
       setVoucher({
         code: hasil.promo.code,
         name: hasil.promo.name,

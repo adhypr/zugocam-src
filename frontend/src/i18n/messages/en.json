@@ -1477,5 +1477,8 @@
   "Silakan masuk ke akun ZUGOCAM Anda untuk mengelola profil, alamat pengiriman, dan memantau status pesanan.": "Sign in to ZUGOCAM to manage your profile, shipping addresses, and order status.",
   "Daftar Baru": "Create an Account",
   "Umum": "General",
-  "Pesanan": "Orders"
+  "Pesanan": "Orders",
+  "Produk Pilihan ({0} produk)": "Selected Products ({0} products)",
+  "+{0} produk lainnya": "+{0} more products",
+  "Voucher {0} tidak lagi berlaku untuk pilihan keranjang saat ini.": "Voucher {0} is no longer valid for your current cart selection."
 }

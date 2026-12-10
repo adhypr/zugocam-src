@@ -2,13 +2,16 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { useForm } from "react-hook-form";
 
 import { z } from "zod";
 
-import { LoaderCircle, Save, X } from "lucide-react";
+import { LoaderCircle, Save, Search, X } from "lucide-react";
+
+import { useDaftarProdukAdmin } from "../../../features/produk/produk.hooks";
+import { formatRupiah } from "../../../lib/format-rupiah";
 
 import type {
   CreatePromoPayload,
@@ -96,6 +99,10 @@ const promoFormSchema = z
       ),
 
     isActive: z.boolean(),
+
+    appliesToAllProducts: z.boolean(),
+
+    productIds: z.array(z.string()),
   })
   .superRefine((data, context) => {
     const nilaiDiskon = Number(data.discountValue);
@@ -128,6 +135,15 @@ const promoFormSchema = z
         code: "custom",
         path: ["endsAt"],
         message: "Tanggal berakhir harus setelah tanggal mulai.",
+      });
+    }
+
+    if (!data.appliesToAllProducts && data.productIds.length === 0) {
+      context.addIssue({
+        code: "custom",
+        path: ["productIds"],
+        message:
+          "Pilih minimal satu produk apabila promo hanya berlaku untuk produk tertentu.",
       });
     }
   });
@@ -178,6 +194,8 @@ function buatNilaiAwal(promo?: PromoAdmin | null): PromoFormValues {
     endsAt: formatTanggalInput(tanggalBerakhir),
     imageUrl: promo?.imageUrl ?? "",
     isActive: promo?.isActive ?? true,
+    appliesToAllProducts: promo?.appliesToAllProducts ?? true,
+    productIds: promo?.productIds ?? [],
   };
 }
 
@@ -192,11 +210,39 @@ export function FormulirPromo({
     defaultValues: buatNilaiAwal(promo),
   });
 
+  const [cariProduk, setCariProduk] = useState("");
   const discountType = form.watch("discountType");
+  const appliesToAllProducts = form.watch("appliesToAllProducts");
+  const selectedProductIds = form.watch("productIds");
+
+  const produkAdminQuery = useDaftarProdukAdmin({
+    page: 1,
+    limit: 100,
+  });
+
+  const daftarProdukTersaring = useMemo(() => {
+    const semua = produkAdminQuery.data?.data ?? [];
+    const q = cariProduk.trim().toLowerCase();
+    if (!q) return semua;
+    return semua.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) ||
+        item.sku.toLowerCase().includes(q),
+    );
+  }, [produkAdminQuery.data?.data, cariProduk]);
 
   useEffect(() => {
     form.reset(buatNilaiAwal(promo));
   }, [promo, form]);
+
+  function toggleProdukTarget(productId: string): void {
+    const saatIni = form.getValues("productIds");
+    const sudahAda = saatIni.includes(productId);
+    const berikutnya = sudahAda
+      ? saatIni.filter((id) => id !== productId)
+      : [...saatIni, productId];
+    form.setValue("productIds", berikutnya, { shouldValidate: true });
+  }
 
   async function handleSubmit(values: PromoFormValues): Promise<void> {
     const payload: CreatePromoPayload = {
@@ -215,6 +261,8 @@ export function FormulirPromo({
       endsAt: new Date(values.endsAt).toISOString(),
       imageUrl: values.imageUrl.trim() || null,
       isActive: values.isActive,
+      appliesToAllProducts: values.appliesToAllProducts,
+      productIds: values.appliesToAllProducts ? [] : values.productIds,
     };
 
     await onSubmit(payload);
@@ -452,6 +500,148 @@ export function FormulirPromo({
 
         {form.formState.errors.imageUrl && (
           <p className={errorClass}>{form.formState.errors.imageUrl.message}</p>
+        )}
+      </div>
+
+      {/* Syarat & Ketentuan Cakupan Produk */}
+      <div className="space-y-3 rounded-none border border-[#171717] bg-[#F9FAFB] p-4">
+        <div>
+          <p className={labelClass}>Cakupan Produk Promo (SNK)</p>
+          <p className="mt-0.5 text-xs text-[#525252]">
+            Tentukan apakah kode voucher berlaku untuk semua produk atau hanya
+            produk pilihan tertentu.
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() =>
+              form.setValue("appliesToAllProducts", true, {
+                shouldValidate: true,
+              })
+            }
+            className={`border p-3 text-left transition ${
+              appliesToAllProducts
+                ? "border-[#171717] bg-[#FFD400] text-[#171717]"
+                : "border-[#D4D4D4] bg-white text-[#525252] hover:border-[#171717]"
+            }`}
+          >
+            <span className="block text-xs font-black uppercase">
+              Semua Produk
+            </span>
+            <span className="mt-0.5 block text-[11px]">
+              Berlaku untuk seluruh katalog produk ZUGOCAM.
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              form.setValue("appliesToAllProducts", false, {
+                shouldValidate: true,
+              })
+            }
+            className={`border p-3 text-left transition ${
+              !appliesToAllProducts
+                ? "border-[#171717] bg-[#FFD400] text-[#171717]"
+                : "border-[#D4D4D4] bg-white text-[#525252] hover:border-[#171717]"
+            }`}
+          >
+            <span className="block text-xs font-black uppercase">
+              Produk Tertentu
+            </span>
+            <span className="mt-0.5 block text-[11px]">
+              Hanya memotong harga produk yang dicentang di bawah.
+            </span>
+          </button>
+        </div>
+
+        {!appliesToAllProducts && (
+          <div className="space-y-2 border border-[#E5E7EB] bg-white p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="relative min-w-48 flex-1">
+                <Search className="pointer-events-none absolute left-2.5 top-2.5 size-3.5 text-[#737373]" />
+                <input
+                  type="search"
+                  value={cariProduk}
+                  onChange={(event) => setCariProduk(event.target.value)}
+                  placeholder="Cari nama produk atau SKU..."
+                  className="h-8 w-full rounded-none border border-[#D4D4D4] bg-white pl-8 pr-3 text-xs text-[#171717] outline-none focus:border-[#171717]"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 text-[11px]">
+                <span className="border border-[#171717] bg-[#FFFBEB] px-2 py-1 font-bold text-[#171717]">
+                  {selectedProductIds.length} dipilih
+                </span>
+                {selectedProductIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      form.setValue("productIds", [], { shouldValidate: true })
+                    }
+                    className="font-bold text-red-600 underline hover:text-red-700"
+                  >
+                    Kosongkan
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {produkAdminQuery.isLoading ? (
+              <p className="py-4 text-center text-xs text-[#737373]">
+                Memuat daftar produk...
+              </p>
+            ) : daftarProdukTersaring.length === 0 ? (
+              <p className="py-4 text-center text-xs text-[#737373]">
+                Tidak ada produk yang cocok dengan pencarian.
+              </p>
+            ) : (
+              <div className="max-h-52 space-y-1 overflow-y-auto pr-1">
+                {daftarProdukTersaring.map((produk) => {
+                  const terpilih = selectedProductIds.includes(produk.id);
+                  return (
+                    <label
+                      key={produk.id}
+                      className={`flex cursor-pointer items-center justify-between gap-3 border px-2.5 py-2 text-xs transition ${
+                        terpilih
+                          ? "border-[#171717] bg-[#FFFDF2]"
+                          : "border-transparent hover:border-[#E5E7EB] hover:bg-[#F9FAFB]"
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <input
+                          type="checkbox"
+                          checked={terpilih}
+                          onChange={() => toggleProdukTarget(produk.id)}
+                          className="h-4 w-4 shrink-0 rounded-none border-[#171717] accent-[#171717]"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate font-bold text-[#171717]">
+                            {produk.name}
+                          </p>
+                          <p className="text-[10px] text-[#737373]">
+                            SKU: {produk.sku}
+                            {!produk.isActive ? " • Nonaktif" : ""}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="shrink-0 font-mono text-[11px] font-bold text-[#404040]">
+                        {formatRupiah(produk.price)}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+
+            {form.formState.errors.productIds && (
+              <p className={errorClass}>
+                {form.formState.errors.productIds.message}
+              </p>
+            )}
+          </div>
         )}
       </div>
 

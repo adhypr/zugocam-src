@@ -1,7 +1,6 @@
-import type {
-  CheckoutOrder,
-  CreateOrderPayload,
-} from "./checkout.types";
+import { lokalkanPesanErrorApi } from "@/i18n/error-messages";
+
+import type { CheckoutOrder, CreateOrderPayload } from "./checkout.types";
 
 // Struktur respons error API.
 interface ApiErrorBody {
@@ -18,11 +17,7 @@ export class CheckoutApiError extends Error {
   readonly statusCode: number;
   readonly code: string | undefined;
 
-  constructor(
-    message: string,
-    statusCode: number,
-    code?: string,
-  ) {
+  constructor(message: string, statusCode: number, code?: string) {
     super(message);
 
     this.name = "CheckoutApiError";
@@ -46,33 +41,20 @@ function hapusSlashAkhir(nilai: string): string {
 
 // Alamat dasar API.
 const API_BASE_URL = hapusSlashAkhir(
-  process.env.NEXT_PUBLIC_API_URL ??
-    "http://localhost:8080/api/v1",
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1",
 );
 
 // Memastikan nilai merupakan objek.
-function isRecord(
-  value: unknown,
-): value is Record<string, unknown> {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value)
-  );
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 // Menormalisasi data pesanan dari respons API.
-function normalisasiPesanan(
-  value: unknown,
-): CheckoutOrder {
+function normalisasiPesanan(value: unknown): CheckoutOrder {
   let data = value;
 
   // Mendukung respons langsung maupun respons { order: ... }.
-  if (
-    isRecord(data) &&
-    "order" in data &&
-    isRecord(data.order)
-  ) {
+  if (isRecord(data) && "order" in data && isRecord(data.order)) {
     data = data.order;
   }
 
@@ -81,18 +63,10 @@ function normalisasiPesanan(
     typeof data.id !== "string" ||
     typeof data.orderNumber !== "string" ||
     typeof data.status !== "string" ||
-    (
-      typeof data.subtotal !== "string" &&
-      typeof data.subtotal !== "number"
-    ) ||
-    (
-      typeof data.shippingCost !== "string" &&
-      typeof data.shippingCost !== "number"
-    ) ||
-    (
-      typeof data.total !== "string" &&
-      typeof data.total !== "number"
-    ) ||
+    (typeof data.subtotal !== "string" && typeof data.subtotal !== "number") ||
+    (typeof data.shippingCost !== "string" &&
+      typeof data.shippingCost !== "number") ||
+    (typeof data.total !== "string" && typeof data.total !== "number") ||
     typeof data.recipientName !== "string" ||
     typeof data.phone !== "string" ||
     typeof data.address !== "string" ||
@@ -105,7 +79,7 @@ function normalisasiPesanan(
     );
   }
 
-    return {
+  return {
     id: data.id,
     orderNumber: data.orderNumber,
     status: data.status as CheckoutOrder["status"],
@@ -115,12 +89,9 @@ function normalisasiPesanan(
     recipientName: data.recipientName,
     phone: data.phone,
     address: data.address,
-    notes:
-      typeof data.notes === "string"
-        ? data.notes
-        : null,
+    notes: typeof data.notes === "string" ? data.notes : null,
     items: Array.isArray(data.items)
-      ? data.items as NonNullable<CheckoutOrder["items"]>
+      ? (data.items as NonNullable<CheckoutOrder["items"]>)
       : [],
     createdAt: data.createdAt,
     ...(typeof data.updatedAt === "string"
@@ -129,18 +100,12 @@ function normalisasiPesanan(
   };
 }
 // Mengirim request ke backend.
-async function request<T>(
-  path: string,
-  options: RequestInit = {},
-): Promise<T> {
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
 
   headers.set("Accept", "application/json");
 
-  if (
-    options.body &&
-    !headers.has("Content-Type")
-  ) {
+  if (options.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -161,29 +126,30 @@ async function request<T>(
     );
   }
 
-  const body: unknown = await response
-    .json()
-    .catch(() => null);
+  const body: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const errorBody = isRecord(body)
-      ? body as ApiErrorBody
-      : null;
+    const errorBody = isRecord(body) ? (body as ApiErrorBody) : null;
+
+    const rawMessage =
+      errorBody?.message ??
+      errorBody?.error?.message ??
+      "Pesanan gagal dibuat.";
+
+    const code = errorBody?.code ?? errorBody?.error?.code;
 
     throw new CheckoutApiError(
-      errorBody?.message ??
-        errorBody?.error?.message ??
-        "Pesanan gagal dibuat.",
+      lokalkanPesanErrorApi({
+        message: rawMessage,
+        status: response.status,
+        code,
+      }),
       response.status,
-      errorBody?.code ?? errorBody?.error?.code,
+      code,
     );
   }
 
-  if (
-    !isRecord(body) ||
-    body.success !== true ||
-    !("data" in body)
-  ) {
+  if (!isRecord(body) || body.success !== true || !("data" in body)) {
     throw new CheckoutApiError(
       "Respons checkout dari server tidak valid.",
       response.status,
@@ -196,16 +162,11 @@ async function request<T>(
 
 // API checkout.
 export const checkoutApi = {
-  async buatPesanan(
-    payload: CreateOrderPayload,
-  ): Promise<CheckoutOrder> {
-    const data = await request<unknown>(
-      "/orders",
-      {
-        method: "POST",
-        body: JSON.stringify(payload),
-      },
-    );
+  async buatPesanan(payload: CreateOrderPayload): Promise<CheckoutOrder> {
+    const data = await request<unknown>("/orders", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
 
     return normalisasiPesanan(data);
   },

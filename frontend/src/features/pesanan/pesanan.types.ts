@@ -40,6 +40,7 @@ export interface BuatPesananInput {
   customerPhone: string;
   shippingAddress: AlamatPesanan;
   paymentMethod: MetodePembayaran;
+  promoCode?: string | null;
   customerNote?: string;
 }
 
@@ -69,6 +70,7 @@ export interface Pesanan {
   currency: string;
   subtotal: string;
   discountTotal: string;
+  promoCode?: string | null;
   shippingTotal: string;
   taxTotal: string;
   grandTotal: string;

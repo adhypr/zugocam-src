@@ -343,6 +343,7 @@ export default function HalamanCheckout() {
           streetAddress: alamat.streetAddress.trim(),
         },
         paymentMethod: metodePembayaran,
+        ...(voucher ? { promoCode: voucher.code } : {}),
         customerNote: potonganCatatan.join(" | "),
       });
 

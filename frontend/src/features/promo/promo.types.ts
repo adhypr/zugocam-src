@@ -1,9 +1,13 @@
 export type PromoDiscountType = "PERCENTAGE" | "FIXED";
 
-export type PromoStatusFilter =
-  | "ALL"
-  | "ACTIVE"
-  | "INACTIVE";
+export type PromoStatusFilter = "ALL" | "ACTIVE" | "INACTIVE";
+
+export interface PromoApplicableProduct {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+}
 
 export interface PromoPublic {
   id: string;
@@ -17,6 +21,8 @@ export interface PromoPublic {
   startsAt: string;
   endsAt: string;
   imageUrl: string | null;
+  appliesToAllProducts: boolean;
+  applicableProducts: PromoApplicableProduct[];
 }
 
 export interface PromoAdmin {
@@ -35,12 +41,16 @@ export interface PromoAdmin {
   endsAt: string;
   imageUrl: string | null;
   isActive: boolean;
+  appliesToAllProducts: boolean;
+  productIds: string[];
+  applicableProducts: PromoApplicableProduct[];
   createdAt: string;
   updatedAt: string;
 }
 
 export interface PromoCalculation {
   subtotal: number;
+  eligibleSubtotal?: number;
   discountAmount: number;
   payableAmount: number;
 }
@@ -53,13 +63,20 @@ export interface PromoValidationResult {
     name: string;
     discountType: PromoDiscountType;
     discountValue: string;
+    appliesToAllProducts?: boolean;
   };
   calculation: PromoCalculation;
 }
 
+export interface ValidatePromoItem {
+  productId: string;
+  quantity: number;
+}
+
 export interface ValidatePromoPayload {
   code: string;
-  subtotal: number;
+  subtotal?: number;
+  items?: ValidatePromoItem[];
 }
 
 export interface CreatePromoPayload {
@@ -75,10 +92,11 @@ export interface CreatePromoPayload {
   endsAt: string;
   imageUrl: string | null;
   isActive: boolean;
+  appliesToAllProducts: boolean;
+  productIds: string[];
 }
 
-export type UpdatePromoPayload =
-  Partial<CreatePromoPayload>;
+export type UpdatePromoPayload = Partial<CreatePromoPayload>;
 
 export interface PromoListQuery {
   page?: number;
