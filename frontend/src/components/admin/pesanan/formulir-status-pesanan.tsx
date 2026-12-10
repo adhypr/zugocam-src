@@ -76,11 +76,21 @@ interface FormulirStatusPesananProps {
   readonly orderNumber: string;
   readonly currentStatus: StatusPesananAdmin;
   readonly resiTersimpan?: DataResiPengiriman | undefined;
+  readonly biteshipReady?: boolean;
+  readonly shipmentIdBiteship?: string | null;
+  readonly hasBiteshipTracking?: boolean;
   readonly isSubmitting?: boolean;
+  readonly isBookingBiteship?: boolean;
+  readonly isRefreshingTracking?: boolean;
   readonly onSubmit: (
     status: StatusPesananAdmin,
     resi?: DataResiPengiriman,
   ) => Promise<void> | void;
+  readonly onBookBiteship?: (
+    courierCompany: string,
+    courierType: string,
+  ) => Promise<void> | void;
+  readonly onRefreshTracking?: (shippingId: string) => Promise<void> | void;
   readonly onCancel: () => void;
 }
 
@@ -88,8 +98,15 @@ export function FormulirStatusPesanan({
   orderNumber,
   currentStatus,
   resiTersimpan,
+  biteshipReady = false,
+  shipmentIdBiteship = null,
+  hasBiteshipTracking = false,
   isSubmitting = false,
+  isBookingBiteship = false,
+  isRefreshingTracking = false,
   onSubmit,
+  onBookBiteship,
+  onRefreshTracking,
   onCancel,
 }: FormulirStatusPesananProps) {
   const opsiTransisi = ambilOpsiTransisi(currentStatus);
@@ -100,6 +117,8 @@ export function FormulirStatusPesanan({
   const [nomorResi, setNomorResi] = useState(
     resiTersimpan?.trackingNumber ?? "",
   );
+  const [biteshipKurir, setBiteshipKurir] = useState("jne");
+  const [biteshipLayanan, setBiteshipLayanan] = useState("reg");
   const [errorForm, setErrorForm] = useState<string | null>(null);
 
   useEffect(() => {
@@ -248,8 +267,67 @@ export function FormulirStatusPesanan({
                     className="h-9 w-full rounded-none border border-[#171717] bg-white px-3 font-mono text-xs font-bold uppercase text-[#171717] placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#FFD400]"
                   />
                 </label>
+
+                {biteshipReady &&
+                  currentStatus === "PROCESSING" &&
+                  onBookBiteship && (
+                    <div className="space-y-2.5 border-t border-dashed border-[#171717]/25 pt-3">
+                      <p className="text-[11px] font-black uppercase text-[#171717]">
+                        Atau Booking Kurir Otomatis via Biteship
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={biteshipKurir}
+                          onChange={(event) =>
+                            setBiteshipKurir(event.target.value)
+                          }
+                          placeholder="Kurir (jne/jnt)"
+                          className="h-8 rounded-none border border-[#171717] bg-white px-2.5 text-xs font-bold lowercase text-[#171717]"
+                        />
+                        <input
+                          type="text"
+                          value={biteshipLayanan}
+                          onChange={(event) =>
+                            setBiteshipLayanan(event.target.value)
+                          }
+                          placeholder="Layanan (reg/ez)"
+                          className="h-8 rounded-none border border-[#171717] bg-white px-2.5 text-xs font-bold lowercase text-[#171717]"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isBookingBiteship || isSubmitting}
+                        onClick={() =>
+                          void onBookBiteship(biteshipKurir, biteshipLayanan)
+                        }
+                        className="inline-flex h-9 w-full items-center justify-center gap-2 border border-[#171717] bg-[#171717] px-3 text-xs font-black uppercase text-[#FFD400] transition hover:bg-neutral-800 disabled:opacity-50"
+                      >
+                        {isBookingBiteship && (
+                          <LoaderCircle className="size-3.5 animate-spin" />
+                        )}
+                        <span>Booking &amp; Dapatkan Resi Biteship</span>
+                      </button>
+                    </div>
+                  )}
               </div>
             ) : null}
+
+            {shipmentIdBiteship && hasBiteshipTracking && onRefreshTracking && (
+              <div className="border border-[#E5E7EB] bg-[#F9FAFB] p-3">
+                <button
+                  type="button"
+                  disabled={isRefreshingTracking}
+                  onClick={() => void onRefreshTracking(shipmentIdBiteship)}
+                  className="inline-flex h-8 w-full items-center justify-center gap-1.5 border border-[#171717] bg-white px-3 text-[11px] font-black uppercase text-[#171717] transition hover:bg-[#FFD400] disabled:opacity-50"
+                >
+                  {isRefreshingTracking && (
+                    <LoaderCircle className="size-3.5 animate-spin" />
+                  )}
+                  <span>Perbarui Status Tracking Biteship</span>
+                </button>
+              </div>
+            )}
           </>
         )}
 

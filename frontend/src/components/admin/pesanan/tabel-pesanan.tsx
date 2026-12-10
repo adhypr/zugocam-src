@@ -17,6 +17,17 @@ export type StatusPesananAdmin =
   | "EXPIRED"
   | "REFUNDED";
 
+export interface ShipmentPesananAdmin {
+  id: string;
+  courierCompany: string;
+  courierName: string | null;
+  courierServiceName: string | null;
+  waybillId: string | null;
+  trackingId: string | null;
+  trackingUrl: string | null;
+  status: string;
+}
+
 export interface PesananAdmin {
   id: string;
   orderNumber: string;
@@ -24,6 +35,7 @@ export interface PesananAdmin {
   customerEmail: string;
   grandTotal: string | number;
   status: StatusPesananAdmin;
+  shipments?: ShipmentPesananAdmin[];
   createdAt: string;
 }
 
@@ -163,7 +175,14 @@ export function TabelPesanan({
 
             <tbody className="divide-y divide-[#E5E7EB]">
               {items.map((item) => {
-                const resi = resiMap[item.orderNumber];
+                const shipmentDb = item.shipments?.[0];
+                const resi = shipmentDb?.waybillId
+                  ? {
+                      courier:
+                        shipmentDb.courierName ?? shipmentDb.courierCompany,
+                      trackingNumber: shipmentDb.waybillId,
+                    }
+                  : resiMap[item.orderNumber];
                 const finalStatus =
                   item.status === "COMPLETED" ||
                   item.status === "DELIVERED" ||

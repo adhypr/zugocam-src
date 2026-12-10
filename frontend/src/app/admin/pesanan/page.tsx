@@ -25,6 +25,11 @@ import {
   type PesananAdmin,
   type StatusPesananAdmin,
 } from "@/components/admin/pesanan/tabel-pesanan";
+import {
+  useBuatPengirimanAdmin,
+  usePerbaruiTrackingAdmin,
+  useStatusPengiriman,
+} from "@/features/pengiriman/pengiriman.hooks";
 import { apiClient } from "@/lib/api-client";
 
 interface ResponsPesananAdmin {
@@ -93,15 +98,27 @@ function KontenAdminPesanan() {
     });
   }, [orders, search, statusFilter]);
 
+  const statusPengirimanQuery = useStatusPengiriman(true);
+  const bookingBiteshipMutation = useBuatPengirimanAdmin();
+  const refreshTrackingAdminMutation = usePerbaruiTrackingAdmin();
+
   const statusMutation = useMutation({
     mutationFn: async (input: {
       orderNumber: string;
       status: StatusPesananAdmin;
+      courier?: string;
+      trackingNumber?: string;
     }) => {
       return apiClient.patch(
         `/admin/orders/${encodeURIComponent(input.orderNumber)}/status`,
         {
           status: input.status,
+          ...(input.trackingNumber
+            ? {
+                ...(input.courier ? { courier: input.courier } : {}),
+                trackingNumber: input.trackingNumber,
+              }
+            : {}),
         },
       );
     },
@@ -268,8 +285,24 @@ function KontenAdminPesanan() {
             <FormulirStatusPesanan
               orderNumber={selectedOrder.orderNumber}
               currentStatus={selectedOrder.status}
-              resiTersimpan={resiMap[selectedOrder.orderNumber]}
+              resiTersimpan={
+                selectedOrder.shipments?.[0]?.waybillId
+                  ? {
+                      courier:
+                        selectedOrder.shipments[0].courierName ??
+                        selectedOrder.shipments[0].courierCompany,
+                      trackingNumber: selectedOrder.shipments[0].waybillId,
+                    }
+                  : resiMap[selectedOrder.orderNumber]
+              }
+              biteshipReady={Boolean(statusPengirimanQuery.data?.ready)}
+              shipmentIdBiteship={selectedOrder.shipments?.[0]?.id ?? null}
+              hasBiteshipTracking={Boolean(
+                selectedOrder.shipments?.[0]?.trackingId,
+              )}
               isSubmitting={statusMutation.isPending}
+              isBookingBiteship={bookingBiteshipMutation.isPending}
+              isRefreshingTracking={refreshTrackingAdminMutation.isPending}
               onCancel={() => setSelectedOrder(null)}
               onSubmit={async (status, resi) => {
                 if (resi) {
@@ -282,7 +315,24 @@ function KontenAdminPesanan() {
                 await statusMutation.mutateAsync({
                   orderNumber: selectedOrder.orderNumber,
                   status,
+                  ...(resi
+                    ? {
+                        courier: resi.courier,
+                        trackingNumber: resi.trackingNumber,
+                      }
+                    : {}),
                 });
+              }}
+              onBookBiteship={async (courierCompany, courierType) => {
+                await bookingBiteshipMutation.mutateAsync({
+                  orderNumber: selectedOrder.orderNumber,
+                  courierCompany,
+                  courierType,
+                });
+                setSelectedOrder(null);
+              }}
+              onRefreshTracking={async (shippingId) => {
+                await refreshTrackingAdminMutation.mutateAsync(shippingId);
               }}
             />
           </div>

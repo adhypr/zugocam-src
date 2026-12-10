@@ -12,7 +12,10 @@ import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   CalendarDays,
+  Check,
   CheckCircle2,
+  Copy,
+  ExternalLink,
   MapPin,
   Package,
   Pencil,
@@ -29,6 +32,7 @@ import {
   ModalFormUlasan,
   type TargetModalUlasan,
 } from "@/components/ulasan/modal-form-ulasan";
+import { usePerbaruiTrackingPengiriman } from "@/features/pengiriman/pengiriman.hooks";
 import { useUlasanSaya } from "@/features/pengguna/akun-aktivitas.hooks";
 import type { UlasanSaya } from "@/features/ulasan/ulasan.types";
 import { formatRupiah } from "@/lib/format-rupiah";
@@ -75,8 +79,10 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
   const { data, isLoading, isError, refetch } = useDetailPesanan(reference);
 
   const mutation = useBatalkanPesanan();
+  const trackingMutation = usePerbaruiTrackingPengiriman(reference);
 
   const [menungguKonfirmasi, setMenungguKonfirmasi] = useState(false);
+  const [resiTersalin, setResiTersalin] = useState(false);
   const [targetUlasan, setTargetUlasan] = useState<TargetModalUlasan | null>(
     null,
   );
@@ -175,6 +181,27 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
   const barisAlamatLengkap = alamatGabungan.streetAddress
     ? `${alamatGabungan.streetAddress}, ${alamatGabungan.district}, ${alamatGabungan.city}, ${alamatGabungan.province} ${alamatGabungan.postalCode}`
     : (alamatGabungan.address ?? "-");
+
+  const shipmentUtama = order.shipments?.[0] ?? null;
+  const infoKurirLabel =
+    shipmentUtama?.courierName ||
+    order.shipping?.courierName ||
+    shipmentUtama?.courierCompany ||
+    order.shipping?.courierCode ||
+    null;
+  const infoLayananLabel =
+    shipmentUtama?.courierServiceName || order.shipping?.serviceName || null;
+
+  async function salinNomorResi(waybill: string) {
+    try {
+      await navigator.clipboard.writeText(waybill);
+      setResiTersalin(true);
+      toast.success(t("Nomor resi disalin!"));
+      window.setTimeout(() => setResiTersalin(false), 2000);
+    } catch {
+      toast.error(t("Gagal menyalin nomor resi."));
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -542,6 +569,150 @@ export function DetailPesanan({ reference }: DetailPesananProps) {
           </p>
         </div>
       </section>
+
+      {/* Pelacakan & Pengiriman Biteship */}
+      {(order.shipping || shipmentUtama) && (
+        <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Truck className="size-5 text-neutral-700" />
+              <h2 className="text-base font-extrabold text-neutral-950">
+                <T>{"Pelacakan & Pengiriman"}</T>
+              </h2>
+            </div>
+
+            {shipmentUtama?.trackingId && (
+              <button
+                type="button"
+                disabled={trackingMutation.isPending}
+                onClick={() => trackingMutation.mutate(shipmentUtama.id)}
+                className="inline-flex h-8 items-center gap-1.5 border border-[#171717] bg-[#FFD400] px-3 text-[11px] font-black uppercase text-[#171717] transition hover:bg-[#E5BE00] disabled:opacity-50 print:hidden"
+              >
+                <RefreshCw
+                  className={`size-3.5 ${trackingMutation.isPending ? "animate-spin" : ""}`}
+                />
+                <span>
+                  <T>
+                    {trackingMutation.isPending
+                      ? "Memperbarui..."
+                      : "Perbarui Tracking Biteship"}
+                  </T>
+                </span>
+              </button>
+            )}
+          </div>
+
+          <div className="mt-4 grid gap-3 border border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:grid-cols-2">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                <T>{"Kurir & Layanan"}</T>
+              </p>
+              <p className="mt-1 text-xs font-bold text-neutral-900">
+                {infoKurirLabel ?? "-"}{" "}
+                {infoLayananLabel ? `(${infoLayananLabel})` : ""}
+              </p>
+              {order.shipping?.estimate && (
+                <p className="mt-0.5 text-[11px] text-neutral-500">
+                  {order.shipping.estimate}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                <T>{"Nomor Resi / Status"}</T>
+              </p>
+              {shipmentUtama?.waybillId ? (
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <span className="border border-[#171717] bg-white px-2 py-0.5 font-mono text-xs font-black text-[#171717]">
+                    {shipmentUtama.waybillId}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void salinNomorResi(shipmentUtama.waybillId!)
+                    }
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-neutral-700 hover:text-neutral-950"
+                  >
+                    {resiTersalin ? (
+                      <Check className="size-3 text-emerald-600" />
+                    ) : (
+                      <Copy className="size-3" />
+                    )}
+                    <span>
+                      <T>{resiTersalin ? "Tersalin" : "Salin"}</T>
+                    </span>
+                  </button>
+                  {shipmentUtama.trackingUrl && (
+                    <a
+                      href={shipmentUtama.trackingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 hover:underline"
+                    >
+                      <span>
+                        <T>{"Lacak di Kurir"}</T>
+                      </span>
+                      <ExternalLink className="size-3" />
+                    </a>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-1 text-xs text-neutral-500">
+                  <T>{"Nomor resi akan muncul setelah paket dikirim."}</T>
+                </p>
+              )}
+            </div>
+          </div>
+
+          {shipmentUtama?.driverName && (
+            <div className="mt-3 flex flex-wrap items-center gap-3 border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs text-neutral-600">
+              <span className="font-bold text-neutral-900">
+                <T>{"Kurir / Driver:"}</T> {shipmentUtama.driverName}
+              </span>
+              {shipmentUtama.driverPlateNumber && (
+                <span>• {shipmentUtama.driverPlateNumber}</span>
+              )}
+              {shipmentUtama.driverPhone && (
+                <span>• {shipmentUtama.driverPhone}</span>
+              )}
+            </div>
+          )}
+
+          {shipmentUtama && shipmentUtama.histories.length > 0 && (
+            <div className="mt-4 space-y-2.5 border-t border-[#E5E7EB] pt-4">
+              <p className="text-[11px] font-black uppercase tracking-wider text-neutral-500">
+                <T>{"Riwayat Perjalanan Paket"}</T>
+              </p>
+              <ol className="space-y-2.5">
+                {shipmentUtama.histories.map((riwayat, index) => (
+                  <li
+                    key={riwayat.id}
+                    className="flex items-start gap-3 text-xs"
+                  >
+                    <span
+                      className={`mt-1 size-2 shrink-0 rounded-full ${
+                        index === 0
+                          ? "bg-[#FFD400] ring-2 ring-[#171717]"
+                          : "bg-neutral-300"
+                      }`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-neutral-900">
+                        {riwayat.description}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-neutral-500">
+                        {formatTanggal(riwayat.occurredAt)}
+                        {riwayat.location ? ` • ${riwayat.location}` : ""}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Informasi pembayaran dan total. */}
       <section className="rounded-2xl border border-neutral-200 bg-white p-5">

@@ -1,8 +1,4 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   ambilDaftarPesanan,
@@ -11,9 +7,7 @@ import {
   buatPesanan,
 } from "./pesanan.api";
 
-import type {
-  BuatPesananInput,
-} from "./pesanan.types";
+import type { BuatPesananInput } from "./pesanan.types";
 
 // Query key terpusat untuk modul pesanan.
 export const pesananKeys = {
@@ -31,8 +25,7 @@ export function useBuatPesanan() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: BuatPesananInput) =>
-      buatPesanan(payload),
+    mutationFn: (payload: BuatPesananInput) => buatPesanan(payload),
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({
@@ -45,15 +38,13 @@ export function useBuatPesanan() {
 }
 
 // Hook daftar pesanan.
-export function useDaftarPesanan(
-  page = 1,
-  limit = 10,
-) {
+export function useDaftarPesanan(page = 1, limit = 10, enabled = true) {
   return useQuery({
     queryKey: pesananKeys.daftar(page, limit),
 
-    queryFn: () =>
-      ambilDaftarPesanan(page, limit),
+    queryFn: () => ambilDaftarPesanan(page, limit),
+
+    enabled,
 
     staleTime: 30_000,
 
@@ -62,14 +53,11 @@ export function useDaftarPesanan(
 }
 
 // Hook detail pesanan.
-export function useDetailPesanan(
-  reference: string,
-) {
+export function useDetailPesanan(reference: string) {
   return useQuery({
     queryKey: pesananKeys.detail(reference),
 
-    queryFn: () =>
-      ambilDetailPesanan(reference),
+    queryFn: () => ambilDetailPesanan(reference),
 
     enabled: reference.trim().length > 0,
 
@@ -84,8 +72,7 @@ export function useBatalkanPesanan() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (reference: string) =>
-      batalkanPesanan(reference),
+    mutationFn: (reference: string) => batalkanPesanan(reference),
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({

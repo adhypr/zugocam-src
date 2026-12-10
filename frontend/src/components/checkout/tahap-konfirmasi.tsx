@@ -15,10 +15,10 @@ import {
   User,
 } from "lucide-react";
 
-import {
-  DAFTAR_KURIR_ZUGOCAM,
-  type BankVirtualAccount,
-  type VoucherTerpilih,
+import type {
+  BankVirtualAccount,
+  KurirPengiriman,
+  VoucherTerpilih,
 } from "@/features/checkout/checkout-draft.store";
 import type { ItemKeranjang } from "@/features/keranjang/keranjang.types";
 import type {
@@ -32,7 +32,7 @@ import type { InfoPelangganCheckout } from "./tahap-pengiriman";
 interface TahapKonfirmasiProps {
   readonly pelanggan: InfoPelangganCheckout;
   readonly alamat: AlamatPesanan;
-  readonly kurirId: string;
+  readonly kurirAktif: KurirPengiriman;
   readonly metodePembayaran: MetodePembayaran;
   readonly bankVa: BankVirtualAccount;
   readonly catatan: string;
@@ -72,7 +72,7 @@ function labelMetodeBayar(
 export function TahapKonfirmasi({
   pelanggan,
   alamat,
-  kurirId,
+  kurirAktif,
   metodePembayaran,
   bankVa,
   catatan,
@@ -86,9 +86,6 @@ export function TahapKonfirmasi({
   onKembaliUbah,
   onBuatPesanan,
 }: TahapKonfirmasiProps) {
-  const kurirAktif =
-    DAFTAR_KURIR_ZUGOCAM.find((item) => item.id === kurirId) ??
-    DAFTAR_KURIR_ZUGOCAM[0]!;
   const infoBayar = labelMetodeBayar(metodePembayaran, bankVa);
   const diskonVoucher = voucher
     ? Math.min(voucher.discountAmount, subtotal)

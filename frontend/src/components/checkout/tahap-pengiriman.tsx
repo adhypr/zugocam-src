@@ -2,24 +2,29 @@
 import { T } from "@/i18n/text";
 import { useBahasa } from "@/i18n/language.store";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
   Banknote,
   Building2,
+  Loader2,
   MapPin,
   Plus,
   QrCode,
+  RefreshCw,
+  Search,
   Truck,
 } from "lucide-react";
 
-import {
-  DAFTAR_KURIR_ZUGOCAM,
-  type BankVirtualAccount,
-  type KurirPengiriman,
-  type VoucherTerpilih,
+import type {
+  BankVirtualAccount,
+  KurirPengiriman,
+  VoucherTerpilih,
 } from "@/features/checkout/checkout-draft.store";
+import { useCariAreaPengiriman } from "@/features/pengiriman/pengiriman.hooks";
+import type { AreaPengiriman } from "@/features/pengiriman/pengiriman.types";
 import type { AlamatPengguna } from "@/features/pengguna/pengguna.types";
 import type {
   AlamatPesanan,
@@ -53,8 +58,15 @@ interface TahapPengirimanProps {
   readonly catatan: string;
   readonly onUbahCatatan: (value: string) => void;
 
-  readonly kurirId: string;
-  readonly onPilihKurir: (id: string) => void;
+  readonly daftarKurir: readonly KurirPengiriman[];
+  readonly kurirAktif: KurirPengiriman;
+  readonly onPilihKurir: (kurir: KurirPengiriman) => void;
+  readonly biteshipReady: boolean;
+  readonly sedangHitungOngkir: boolean;
+  readonly errorOngkir: string | null;
+  readonly onMuatUlangOngkir?: () => void;
+  readonly destinationAreaId: string | null;
+  readonly onPilihAreaBiteship: (area: AreaPengiriman) => void;
 
   readonly metodePembayaran: MetodePembayaran;
   readonly onPilihMetodePembayaran: (metode: MetodePembayaran) => void;
@@ -90,8 +102,15 @@ export function TahapPengiriman({
   onToggleSimpanAlamatBaru,
   catatan,
   onUbahCatatan,
-  kurirId,
+  daftarKurir,
+  kurirAktif,
   onPilihKurir,
+  biteshipReady,
+  sedangHitungOngkir,
+  errorOngkir,
+  onMuatUlangOngkir,
+  destinationAreaId,
+  onPilihAreaBiteship,
   metodePembayaran,
   onPilihMetodePembayaran,
   bankVa,
@@ -102,10 +121,11 @@ export function TahapPengiriman({
   onLanjutKonfirmasi,
 }: TahapPengirimanProps) {
   const { t } = useBahasa();
-
-  const kurirAktif: KurirPengiriman =
-    DAFTAR_KURIR_ZUGOCAM.find((item) => item.id === kurirId) ??
-    DAFTAR_KURIR_ZUGOCAM[0]!;
+  const [cariAreaKeyword, setCariAreaKeyword] = useState("");
+  const areaQuery = useCariAreaPengiriman(
+    cariAreaKeyword,
+    biteshipReady && modeAlamat === "baru",
+  );
 
   const diskonVoucher = voucher
     ? Math.min(voucher.discountAmount, subtotal)
@@ -295,6 +315,73 @@ export function TahapPengiriman({
                   </T>
                 </span>
               </label>
+
+              {biteshipReady && (
+                <div className="space-y-2 border border-[#171717]/15 bg-[#F9FAFB] p-3">
+                  <label
+                    htmlFor="checkout-cari-area"
+                    className="flex items-center justify-between text-[11px] font-bold text-[#171717]"
+                  >
+                    <span>
+                      <T>{"Cari Kecamatan / Kode Pos (Biteship)"}</T>
+                    </span>
+                    {destinationAreaId && (
+                      <span className="bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                        <T>{"Area Biteship Terpilih"}</T>
+                      </span>
+                    )}
+                  </label>
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#737373]" />
+                    <input
+                      id="checkout-cari-area"
+                      type="search"
+                      value={cariAreaKeyword}
+                      onChange={(event) =>
+                        setCariAreaKeyword(event.target.value)
+                      }
+                      placeholder={t(
+                        "Ketik min. 3 huruf, misal: Denpasar Selatan / 80227",
+                      )}
+                      className="h-9 w-full rounded-none border border-[#D4D4D4] bg-white pr-3 pl-8 text-xs text-[#171717] focus:border-[#171717] focus:outline-none"
+                    />
+                  </div>
+                  {areaQuery.isFetching && (
+                    <p className="text-[11px] text-[#737373]">
+                      <T>{"Mencari area pengiriman..."}</T>
+                    </p>
+                  )}
+                  {areaQuery.data && areaQuery.data.length > 0 && (
+                    <div className="max-h-40 divide-y divide-[#E5E7EB] overflow-y-auto border border-[#E5E7EB] bg-white">
+                      {areaQuery.data.map((area) => (
+                        <button
+                          key={area.id}
+                          type="button"
+                          onClick={() => {
+                            onPilihAreaBiteship(area);
+                            setCariAreaKeyword("");
+                          }}
+                          className="block w-full px-3 py-2 text-left text-xs transition hover:bg-[#FFFDF2]"
+                        >
+                          <p className="font-bold text-[#171717]">
+                            {area.nama}
+                          </p>
+                          <p className="text-[10px] text-[#737373]">
+                            {[
+                              area.kecamatan,
+                              area.kota,
+                              area.provinsi,
+                              area.kodePos ? String(area.kodePos) : null,
+                            ]
+                              .filter(Boolean)
+                              .join(", ")}
+                          </p>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="grid gap-3.5 sm:grid-cols-2">
                 <div>
@@ -494,17 +581,61 @@ export function TahapPengiriman({
 
         {/* 3. Metode Pengiriman */}
         <section className="rounded-none border border-[#E5E7EB] bg-white p-5">
-          <div className="mb-4 flex items-center gap-2.5">
-            <span className="flex size-6 items-center justify-center bg-[#FFD400] text-xs font-black text-[#171717]">
-              3
-            </span>
-            <h2 className="text-xs font-black uppercase tracking-wider text-[#171717]">
-              <T>{"Metode Pengiriman"}</T>
-            </h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-6 items-center justify-center bg-[#FFD400] text-xs font-black text-[#171717]">
+                3
+              </span>
+              <h2 className="text-xs font-black uppercase tracking-wider text-[#171717]">
+                <T>{"Metode Pengiriman"}</T>
+              </h2>
+            </div>
+
+            {biteshipReady ? (
+              <div className="flex items-center gap-2">
+                <span className="border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                  <T>{"Tarif Live Biteship · Asal Denpasar"}</T>
+                </span>
+                {onMuatUlangOngkir && (
+                  <button
+                    type="button"
+                    disabled={sedangHitungOngkir}
+                    onClick={onMuatUlangOngkir}
+                    aria-label={t("Hitung ulang ongkos kirim")}
+                    className="inline-flex size-6 items-center justify-center border border-[#D4D4D4] text-[#525252] transition hover:border-[#171717] hover:text-[#171717] disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`size-3 ${sedangHitungOngkir ? "animate-spin" : ""}`}
+                    />
+                  </button>
+                )}
+              </div>
+            ) : (
+              <span className="border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-0.5 text-[10px] font-semibold text-[#737373]">
+                <T>{"Mode Kurir Standar"}</T>
+              </span>
+            )}
           </div>
 
+          {biteshipReady && sedangHitungOngkir && (
+            <div className="mb-3 flex items-center gap-2 border border-[#E5E7EB] bg-[#FFFDF2] px-3 py-2 text-xs text-[#525252]">
+              <Loader2 className="size-3.5 animate-spin text-[#171717]" />
+              <span>
+                <T>
+                  {"Menghitung tarif pengiriman real-time dari Biteship..."}
+                </T>
+              </span>
+            </div>
+          )}
+
+          {biteshipReady && errorOngkir && !sedangHitungOngkir && (
+            <p className="mb-3 border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
+              {errorOngkir}
+            </p>
+          )}
+
           <div className="space-y-2.5">
-            {DAFTAR_KURIR_ZUGOCAM.map((kurir) => {
+            {daftarKurir.map((kurir) => {
               const aktif = kurir.id === kurirAktif.id;
               return (
                 <label
@@ -520,32 +651,30 @@ export function TahapPengiriman({
                       type="radio"
                       name="kurir-pengiriman"
                       checked={aktif}
-                      onChange={() => onPilihKurir(kurir.id)}
+                      onChange={() => onPilihKurir(kurir)}
                       className="size-4 accent-[#171717]"
                     />
-                    <span className="flex h-8 w-14 shrink-0 items-center justify-center border border-[#E5E7EB] bg-[#F9FAFB] text-[11px] font-black text-[#171717]">
-                      <T>{kurir.kodeSingkat}</T>
+                    <span className="flex h-8 min-w-14 shrink-0 items-center justify-center border border-[#E5E7EB] bg-[#F9FAFB] px-2 text-[11px] font-black text-[#171717]">
+                      {kurir.kodeSingkat}
                     </span>
                     <div>
                       <p className="text-xs font-black text-[#171717]">
-                        <T>{kurir.nama}</T>
+                        {kurir.nama}
                       </p>
                       <p className="text-[11px] text-[#737373]">
-                        <T>
-                          <T>{kurir.estimasi}</T>
-                        </T>
+                        <T>{kurir.estimasi}</T>
                       </p>
                     </div>
                   </div>
 
-                  <span className="flex items-center gap-1 text-xs font-black text-emerald-700">
+                  <span className="flex shrink-0 items-center gap-1 text-xs font-black text-emerald-700">
                     <Truck className="size-3.5" />
                     <span>
-                      <T>
-                        {kurir.ongkir === 0
-                          ? "Rp0 (Gratis)"
-                          : formatRupiah(kurir.ongkir)}
-                      </T>
+                      {kurir.ongkir === 0 ? (
+                        <T>{"Rp0 (Gratis)"}</T>
+                      ) : (
+                        formatRupiah(kurir.ongkir)
+                      )}
                     </span>
                   </span>
                 </label>

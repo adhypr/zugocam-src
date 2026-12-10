@@ -12,17 +12,26 @@ import {
   ArrowLeft,
   ArrowRight,
   ClipboardList,
+  Package,
   Search,
   ShieldCheck,
+  Truck,
 } from "lucide-react";
 
 import { toast } from "sonner";
+
+import { StatusPesanan } from "@/components/pesanan/status-pesanan";
+import { usePenggunaAktif } from "@/features/autentikasi/autentikasi.hooks";
+import { useDaftarPesanan } from "@/features/pesanan/pesanan.hooks";
+import { formatRupiah } from "@/lib/format-rupiah";
 
 // Halaman akses detail pesanan berdasarkan nomor pesanan.
 export default function HalamanLacakPesanan() {
   const { t } = useBahasa();
 
   const router = useRouter();
+  const { data: penggunaAktif } = usePenggunaAktif();
+  const daftarPesananQuery = useDaftarPesanan(1, 5, Boolean(penggunaAktif));
 
   const [orderReference, setOrderReference] = useState("");
 
@@ -150,6 +159,82 @@ export default function HalamanLacakPesanan() {
             </Link>
           </div>
         </div>
+
+        {penggunaAktif && (
+          <div className="mx-auto mt-8 max-w-xl rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-7">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Truck className="size-4 text-neutral-800" />
+                <h3 className="text-sm font-extrabold text-neutral-950">
+                  <T>{"Pesanan Terbarumu"}</T>
+                </h3>
+              </div>
+
+              <Link
+                href="/akun/pesanan-saya"
+                className="text-xs font-bold text-yellow-800 hover:underline"
+              >
+                <T>{"Lihat semua"}</T>
+              </Link>
+            </div>
+
+            {daftarPesananQuery.isLoading ? (
+              <div className="mt-4 space-y-2.5">
+                <div className="h-16 animate-pulse rounded-xl bg-neutral-100" />
+                <div className="h-16 animate-pulse rounded-xl bg-neutral-100" />
+              </div>
+            ) : (daftarPesananQuery.data?.data?.length ?? 0) === 0 ? (
+              <div className="mt-4 flex items-center gap-2.5 rounded-xl bg-neutral-50 p-4 text-xs text-neutral-500">
+                <Package className="size-4 shrink-0 text-neutral-400" />
+                <span>
+                  <T>{"Belum ada pesanan pada akun ini."}</T>
+                </span>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-2.5">
+                {(daftarPesananQuery.data?.data ?? []).map((order) => {
+                  const shipmentUtama = order.shipments?.[0];
+                  return (
+                    <Link
+                      key={order.id}
+                      href={`/pesanan/${encodeURIComponent(order.orderNumber)}`}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-3.5 transition hover:border-neutral-900 hover:bg-neutral-50"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <p className="font-mono text-xs font-black text-neutral-950">
+                          {order.orderNumber}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-neutral-500">
+                          <span className="font-semibold text-neutral-800">
+                            {formatRupiah(Number(order.grandTotal))}
+                          </span>
+                          {shipmentUtama?.waybillId ? (
+                            <span className="inline-flex items-center gap-1 rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-neutral-700">
+                              <Truck className="size-3" />
+                              {shipmentUtama.courierName ??
+                                shipmentUtama.courierCompany}
+                              : {shipmentUtama.waybillId}
+                            </span>
+                          ) : order.shipping?.courierName ? (
+                            <span className="text-[11px] text-neutral-500">
+                              • {order.shipping.courierName}{" "}
+                              {order.shipping.serviceName ?? ""}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <StatusPesanan status={order.status} />
+                        <ArrowRight className="size-4 text-neutral-400" />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </section>
     </main>
   );

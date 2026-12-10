@@ -32,6 +32,16 @@ export interface ItemBuatPesanan {
   quantity: number;
 }
 
+// Info pengiriman pada pembuatan pesanan.
+export interface InfoPengirimanPesananInput {
+  courierCode: string;
+  serviceCode: string;
+  courierName?: string;
+  serviceName?: string;
+  estimate?: string;
+  destinationAreaId?: string;
+}
+
 // Payload untuk pembuatan pesanan.
 export interface BuatPesananInput {
   items: ItemBuatPesanan[];
@@ -40,8 +50,53 @@ export interface BuatPesananInput {
   customerPhone: string;
   shippingAddress: AlamatPesanan;
   paymentMethod: MetodePembayaran;
+  shipping?: InfoPengirimanPesananInput;
   promoCode?: string | null;
   customerNote?: string;
+}
+
+export interface SnapshotPengirimanPesanan {
+  courierCode: string | null;
+  courierName: string | null;
+  serviceCode: string | null;
+  serviceName: string | null;
+  estimate: string | null;
+  destinationAreaId: string | null;
+  destinationPostalCode: string | null;
+}
+
+export interface RiwayatPengirimanPesanan {
+  id: string;
+  status: string;
+  providerStatus: string | null;
+  description: string;
+  location: string | null;
+  occurredAt: string;
+}
+
+export interface ShipmentPesanan {
+  id: string;
+  provider: string;
+  referenceId: string;
+  courierCompany: string;
+  courierType: string;
+  courierName: string | null;
+  courierServiceName: string | null;
+  waybillId: string | null;
+  trackingId: string | null;
+  trackingUrl: string | null;
+  status: string;
+  providerStatus: string | null;
+  shippingCost: string;
+  insuranceCost: string;
+  driverName: string | null;
+  driverPhone: string | null;
+  driverPlateNumber: string | null;
+  bookedAt: string | null;
+  pickedUpAt: string | null;
+  deliveredAt: string | null;
+  lastTrackedAt: string | null;
+  histories: RiwayatPengirimanPesanan[];
 }
 
 // Snapshot satu item pada pesanan.
@@ -75,6 +130,8 @@ export interface Pesanan {
   taxTotal: string;
   grandTotal: string;
   shippingAddress: AlamatPesanan;
+  shipping?: SnapshotPengirimanPesanan | null;
+  shipments?: ShipmentPesanan[];
   paymentMethod: MetodePembayaran;
   customerNote: string | null;
   items: ItemDetailPesanan[];

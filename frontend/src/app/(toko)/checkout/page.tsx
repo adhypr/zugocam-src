@@ -23,9 +23,19 @@ import {
 import { usePenggunaAktif } from "@/features/autentikasi/autentikasi.hooks";
 import {
   DAFTAR_KURIR_ZUGOCAM,
+  type KurirPengiriman,
   useCheckoutDraftStore,
 } from "@/features/checkout/checkout-draft.store";
 import { useKeranjangStore } from "@/features/keranjang/keranjang.store";
+import {
+  useStatusPengiriman,
+  useTarifPengiriman,
+} from "@/features/pengiriman/pengiriman.hooks";
+import type {
+  AreaPengiriman,
+  CekTarifPengirimanPayload,
+  OpsiTarifPengiriman,
+} from "@/features/pengiriman/pengiriman.types";
 import {
   useBuatAlamatPengguna,
   useDaftarAlamatPengguna,
@@ -62,6 +72,33 @@ function salinAlamatKePesanan(item: AlamatPengguna): AlamatPesanan {
   };
 }
 
+const KURIR_BITESHIP_DIDUKUNG = [
+  "jne",
+  "jnt",
+  "sicepat",
+  "anteraja",
+  "pos",
+  "tiki",
+];
+
+function petakanTarifBiteship(
+  tarif: readonly OpsiTarifPengiriman[],
+): KurirPengiriman[] {
+  return [...tarif]
+    .sort((a, b) => a.totalBiaya - b.totalBiaya)
+    .map((opsi) => ({
+      id: `${opsi.kodeKurir}:${opsi.kodeLayanan}`,
+      courierCode: opsi.kodeKurir.toLowerCase(),
+      serviceCode: opsi.kodeLayanan,
+      nama: `${opsi.namaKurir} — ${opsi.namaLayanan}`,
+      namaLayanan: opsi.namaLayanan,
+      estimasi: opsi.estimasi?.trim() || "Estimasi tiba 1 - 4 hari kerja",
+      ongkir: Math.max(0, Math.round(opsi.totalBiaya)),
+      kodeSingkat: opsi.namaKurir.toUpperCase(),
+      sumber: "biteship" as const,
+    }));
+}
+
 export default function HalamanCheckout() {
   const { t } = useBahasa();
 
@@ -80,12 +117,16 @@ export default function HalamanCheckout() {
   );
   const voucher = useCheckoutDraftStore((state) => state.voucher);
   const kurirId = useCheckoutDraftStore((state) => state.kurirId);
-  const setKurirId = useCheckoutDraftStore((state) => state.setKurirId);
+  const kurirTerpilih = useCheckoutDraftStore((state) => state.kurirTerpilih);
+  const setKurirTerpilih = useCheckoutDraftStore(
+    (state) => state.setKurirTerpilih,
+  );
   const bankVa = useCheckoutDraftStore((state) => state.bankVa);
   const setBankVa = useCheckoutDraftStore((state) => state.setBankVa);
   const resetDraft = useCheckoutDraftStore((state) => state.resetDraft);
 
   const buatPesananMutation = useBuatPesanan();
+  const statusPengirimanQuery = useStatusPengiriman(Boolean(user));
 
   const [fase, setFase] = useState<FaseCheckout>("pengiriman");
   const [pelanggan, setPelanggan] = useState<InfoPelangganCheckout>({
@@ -103,6 +144,9 @@ export default function HalamanCheckout() {
   const [metodePembayaran, setMetodePembayaran] =
     useState<MetodePembayaran>("TRANSFER_MANUAL");
   const [catatan, setCatatan] = useState("");
+  const [destinationAreaId, setDestinationAreaId] = useState<string | null>(
+    null,
+  );
   const [setujuSyarat, setSetujuSyarat] = useState(true);
   const [errorForm, setErrorForm] = useState("");
 
@@ -190,6 +234,115 @@ export default function HalamanCheckout() {
       ),
     [itemsCheckout],
   );
+
+  const biteshipReady = Boolean(statusPengirimanQuery.data?.ready);
+  const kodePosBersih = alamat.postalCode.trim();
+  const kodePosValid = /^\d{5}$/.test(kodePosBersih);
+
+  const payloadTarifBiteship = useMemo<CekTarifPengirimanPayload | null>(() => {
+    if (!biteshipReady || itemsCheckout.length === 0) return null;
+
+    const itemsPayload = itemsCheckout.map((item) => ({
+      productId: item.productId,
+      quantity: item.quantity,
+    }));
+
+    if (modeAlamat === "tersimpan" && alamatTersimpanId) {
+      return {
+        addressId: alamatTersimpanId,
+        couriers: KURIR_BITESHIP_DIDUKUNG,
+        items: itemsPayload,
+      };
+    }
+
+    if (destinationAreaId) {
+      return {
+        areaId: destinationAreaId,
+        couriers: KURIR_BITESHIP_DIDUKUNG,
+        items: itemsPayload,
+      };
+    }
+
+    if (kodePosValid) {
+      return {
+        postalCode: kodePosBersih,
+        couriers: KURIR_BITESHIP_DIDUKUNG,
+        items: itemsPayload,
+      };
+    }
+
+    return null;
+  }, [
+    biteshipReady,
+    itemsCheckout,
+    modeAlamat,
+    alamatTersimpanId,
+    destinationAreaId,
+    kodePosValid,
+    kodePosBersih,
+  ]);
+
+  const kunciTarifBiteship = useMemo(
+    () =>
+      payloadTarifBiteship ? JSON.stringify(payloadTarifBiteship) : "disabled",
+    [payloadTarifBiteship],
+  );
+
+  const tarifBiteshipQuery = useTarifPengiriman(
+    kunciTarifBiteship,
+    payloadTarifBiteship,
+    Boolean(user && payloadTarifBiteship),
+  );
+
+  const daftarKurirBiteship = useMemo(
+    () =>
+      tarifBiteshipQuery.data && tarifBiteshipQuery.data.length > 0
+        ? petakanTarifBiteship(tarifBiteshipQuery.data)
+        : [],
+    [tarifBiteshipQuery.data],
+  );
+
+  const daftarKurirTersedia = useMemo<readonly KurirPengiriman[]>(
+    () =>
+      daftarKurirBiteship.length > 0
+        ? daftarKurirBiteship
+        : DAFTAR_KURIR_ZUGOCAM,
+    [daftarKurirBiteship],
+  );
+
+  const kurirAktif = useMemo<KurirPengiriman>(() => {
+    return (
+      daftarKurirTersedia.find((item) => item.id === kurirId) ??
+      (kurirTerpilih &&
+      daftarKurirTersedia.some((item) => item.id === kurirTerpilih.id)
+        ? kurirTerpilih
+        : undefined) ??
+      daftarKurirTersedia[0] ??
+      DAFTAR_KURIR_ZUGOCAM[0]!
+    );
+  }, [daftarKurirTersedia, kurirId, kurirTerpilih]);
+
+  useEffect(() => {
+    if (
+      kurirAktif &&
+      (!kurirTerpilih ||
+        kurirTerpilih.id !== kurirAktif.id ||
+        kurirTerpilih.ongkir !== kurirAktif.ongkir)
+    ) {
+      setKurirTerpilih(kurirAktif);
+    }
+  }, [kurirAktif, kurirTerpilih, setKurirTerpilih]);
+
+  function handlePilihAreaBiteship(area: AreaPengiriman) {
+    setDestinationAreaId(area.id);
+    setAlamat((prev) => ({
+      ...prev,
+      province: area.provinsi ?? prev.province,
+      city: area.kota ?? prev.city,
+      district: area.kecamatan ?? area.nama,
+      postalCode: area.kodePos ? String(area.kodePos) : prev.postalCode,
+    }));
+  }
 
   function handleUbahPelanggan(next: InfoPelangganCheckout) {
     setPelanggan(next);
@@ -312,10 +465,6 @@ export default function HalamanCheckout() {
         }
       }
 
-      const kurirAktif =
-        DAFTAR_KURIR_ZUGOCAM.find((item) => item.id === kurirId) ??
-        DAFTAR_KURIR_ZUGOCAM[0]!;
-
       const potonganCatatan: string[] = [
         `Kurir: ${kurirAktif.nama}`,
         ...(metodePembayaran === "TRANSFER_MANUAL"
@@ -343,6 +492,16 @@ export default function HalamanCheckout() {
           streetAddress: alamat.streetAddress.trim(),
         },
         paymentMethod: metodePembayaran,
+        shipping: {
+          courierCode: kurirAktif.courierCode,
+          serviceCode: kurirAktif.serviceCode,
+          courierName: kurirAktif.kodeSingkat,
+          serviceName: kurirAktif.namaLayanan,
+          estimate: kurirAktif.estimasi,
+          ...(modeAlamat === "baru" && destinationAreaId
+            ? { destinationAreaId }
+            : {}),
+        },
         ...(voucher ? { promoCode: voucher.code } : {}),
         customerNote: potonganCatatan.join(" | "),
       });
@@ -538,6 +697,7 @@ export default function HalamanCheckout() {
             modeAlamat={modeAlamat}
             onUbahModeAlamat={(mode) => {
               setModeAlamat(mode);
+              setDestinationAreaId(null);
               if (mode === "baru") {
                 setGunakanInfoPelanggan(false);
                 setAlamat({
@@ -555,19 +715,45 @@ export default function HalamanCheckout() {
             }}
             alamatTersimpanId={alamatTersimpanId}
             onPilihAlamatTersimpan={(item) => {
+              setDestinationAreaId(null);
               setAlamatTersimpanId(item.id);
               setAlamat(salinAlamatKePesanan(item));
             }}
             alamat={alamat}
-            onUbahAlamat={setAlamat}
+            onUbahAlamat={(next) => {
+              if (next.postalCode !== alamat.postalCode) {
+                setDestinationAreaId(null);
+              }
+              setAlamat(next);
+            }}
             gunakanInfoPelanggan={gunakanInfoPelanggan}
             onToggleGunakanInfoPelanggan={handleToggleGunakanInfoPelanggan}
             simpanAlamatBaru={simpanAlamatBaru}
             onToggleSimpanAlamatBaru={setSimpanAlamatBaru}
             catatan={catatan}
             onUbahCatatan={setCatatan}
-            kurirId={kurirId}
-            onPilihKurir={setKurirId}
+            daftarKurir={daftarKurirTersedia}
+            kurirAktif={kurirAktif}
+            onPilihKurir={setKurirTerpilih}
+            biteshipReady={biteshipReady}
+            sedangHitungOngkir={tarifBiteshipQuery.isFetching}
+            errorOngkir={
+              tarifBiteshipQuery.isError
+                ? tarifBiteshipQuery.error instanceof Error
+                  ? tarifBiteshipQuery.error.message
+                  : "Gagal mengambil tarif Biteship."
+                : biteshipReady &&
+                    modeAlamat === "baru" &&
+                    !kodePosValid &&
+                    !destinationAreaId
+                  ? "Isi kode pos 5 digit atau pilih area tujuan untuk menghitung ongkir real-time Biteship."
+                  : null
+            }
+            onMuatUlangOngkir={() => {
+              void tarifBiteshipQuery.refetch();
+            }}
+            destinationAreaId={destinationAreaId}
+            onPilihAreaBiteship={handlePilihAreaBiteship}
             metodePembayaran={metodePembayaran}
             onPilihMetodePembayaran={setMetodePembayaran}
             bankVa={bankVa}
@@ -581,7 +767,7 @@ export default function HalamanCheckout() {
           <TahapKonfirmasi
             pelanggan={pelanggan}
             alamat={alamat}
-            kurirId={kurirId}
+            kurirAktif={kurirAktif}
             metodePembayaran={metodePembayaran}
             bankVa={bankVa}
             catatan={catatan}
