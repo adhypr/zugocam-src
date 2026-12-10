@@ -104,7 +104,21 @@ export const cekTarifPengirimanSchema = z
       .string()
       .trim()
       .min(1, "Alamat tujuan wajib dipilih.")
-      .max(BATAS_ID, "ID alamat terlalu panjang."),
+      .max(BATAS_ID, "ID alamat terlalu panjang.")
+      .optional(),
+
+    postalCode: z
+      .string()
+      .trim()
+      .regex(/^\d{5}$/, "Kode pos tujuan harus terdiri dari 5 digit angka.")
+      .optional(),
+
+    areaId: z
+      .string()
+      .trim()
+      .min(1, "ID area Biteship tidak boleh kosong.")
+      .max(BATAS_KODE_AREA, "ID area Biteship terlalu panjang.")
+      .optional(),
 
     couriers: z
       .array(kodeKurirSchema)
@@ -133,6 +147,14 @@ export const cekTarifPengirimanSchema = z
       .optional(),
   })
   .superRefine((input, context) => {
+    if (!input.addressId && !input.postalCode && !input.areaId) {
+      context.addIssue({
+        code: "custom",
+        path: ["postalCode"],
+        message: "Pilih alamat tersimpan, area tujuan, atau isi kode pos tujuan.",
+      });
+    }
+
     // Mencegah produk yang sama dikirim berulang kali.
     const productIds = input.items.map((item) => item.productId);
 

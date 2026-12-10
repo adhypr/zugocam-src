@@ -145,6 +145,18 @@ const schemaUbahStatusPesanan: SchemaDokumentasi = {
         enum: [...STATUS_PESANAN],
         description: "Status baru pesanan.",
       },
+      courier: {
+        type: "string",
+        minLength: 2,
+        maxLength: 60,
+        description: "Nama kurir pengiriman manual (opsional).",
+      },
+      trackingNumber: {
+        type: "string",
+        minLength: 4,
+        maxLength: 100,
+        description: "Nomor resi pengiriman manual (opsional).",
+      },
     },
   },
 };

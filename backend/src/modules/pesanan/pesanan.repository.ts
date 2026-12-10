@@ -71,11 +71,38 @@ const PESANAN_ADMIN_SELECT = {
     take: 1,
     select: PEMBAYARAN_ADMIN_SELECT,
   },
+
+  shipments: {
+    orderBy: {
+      createdAt: "desc",
+    },
+    take: 1,
+    select: {
+      id: true,
+      provider: true,
+      courierCompany: true,
+      courierName: true,
+      courierServiceName: true,
+      waybillId: true,
+      trackingId: true,
+      trackingUrl: true,
+      status: true,
+      lastTrackedAt: true,
+    },
+  },
 } satisfies Prisma.OrderSelect;
 
 // Field pesanan lengkap untuk detail administrator.
 const PESANAN_ADMIN_DETAIL_SELECT = {
   ...PESANAN_ADMIN_SELECT,
+
+  shippingCourierCode: true,
+  shippingCourierName: true,
+  shippingServiceCode: true,
+  shippingServiceName: true,
+  shippingEstimate: true,
+  destinationAreaId: true,
+  destinationPostalCode: true,
 
   address: true,
   notes: true,
@@ -97,6 +124,21 @@ const PESANAN_ADMIN_DETAIL_SELECT = {
     },
     take: 1,
     select: PEMBAYARAN_ADMIN_DETAIL_SELECT,
+  },
+
+  shipments: {
+    orderBy: {
+      createdAt: "desc",
+    },
+    take: 3,
+    include: {
+      histories: {
+        orderBy: {
+          occurredAt: "desc",
+        },
+        take: 50,
+      },
+    },
   },
 } satisfies Prisma.OrderSelect;
 
@@ -427,6 +469,7 @@ export class PesananRepository {
     orderNumber: string,
     currentStatus: OrderStatus,
     nextStatus: OrderStatus,
+    resiInfo?: { courier?: string; trackingNumber?: string },
   ) {
     return this.prisma.$transaction(
       async (transaction) => {
@@ -438,8 +481,14 @@ export class PesananRepository {
 
           select: {
             id: true,
+            orderNumber: true,
             status: true,
             total: true,
+            shippingCost: true,
+            shippingCourierCode: true,
+            shippingCourierName: true,
+            shippingServiceCode: true,
+            shippingServiceName: true,
           },
         });
 
@@ -507,6 +556,70 @@ export class PesananRepository {
             transaction,
             pesanan.id,
           );
+        }
+
+        // Menyimpan atau memperbarui data resi manual apabila admin mengirim resi saat SHIPPED.
+        if (nextStatus === "SHIPPED" && resiInfo?.trackingNumber) {
+          const namaKurir =
+            resiInfo.courier?.trim() ||
+            pesanan.shippingCourierName ||
+            "Kurir";
+          const kodeKurir = namaKurir
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_")
+            .slice(0, 60) || "kurir";
+          const nomorResi = resiInfo.trackingNumber.trim().toUpperCase();
+          const referenceId = `ZUGOCAM-${pesanan.orderNumber}`;
+          const sekarang = new Date();
+
+          const pengiriman = await transaction.pengiriman.upsert({
+            where: {
+              provider_referenceId: {
+                provider: "BITESHIP",
+                referenceId,
+              },
+            },
+            create: {
+              orderId: pesanan.id,
+              provider: "BITESHIP",
+              referenceId,
+              waybillId: nomorResi,
+              courierCompany: kodeKurir,
+              courierType: pesanan.shippingServiceCode ?? "regular",
+              courierName: namaKurir,
+              courierServiceName: pesanan.shippingServiceName ?? "Reguler",
+              shippingCost: pesanan.shippingCost,
+              status: "IN_TRANSIT",
+              providerStatus: "MANUAL",
+              bookedAt: sekarang,
+              pickedUpAt: sekarang,
+              metadata: {
+                source: "ADMIN_MANUAL",
+                orderNumber: pesanan.orderNumber,
+              },
+            },
+            update: {
+              waybillId: nomorResi,
+              courierCompany: kodeKurir,
+              courierName: namaKurir,
+              status: "IN_TRANSIT",
+              providerStatus: "MANUAL",
+              pickedUpAt: sekarang,
+            },
+            select: {
+              id: true,
+            },
+          });
+
+          await transaction.pengirimanRiwayat.create({
+            data: {
+              pengirimanId: pengiriman.id,
+              status: "IN_TRANSIT",
+              providerStatus: "MANUAL",
+              description: `Paket dikirim melalui ${namaKurir} dengan nomor resi ${nomorResi}.`,
+              occurredAt: sekarang,
+            },
+          });
         }
 
         // Mengambil data terbaru setelah seluruh perubahan berhasil.

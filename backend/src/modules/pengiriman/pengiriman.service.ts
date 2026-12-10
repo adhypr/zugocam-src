@@ -86,6 +86,9 @@ const PREFIX_REFERENCE = "ZUGOCAM";
 
 const BATAS_JUMLAH_RIWAYAT = 50;
 
+// Berat default apabila produk belum memiliki konfigurasi berat eksplisit.
+const DEFAULT_BERAT_PRODUK_GRAM = 500;
+
 // ==========================================================
 // VALIDASI KONFLIK DATABASE
 // ==========================================================
@@ -254,22 +257,12 @@ function buatBarangDariProduk(
   produk: ProdukTersedia,
   quantity: number,
 ): BarangPengiriman {
-  const berat = produk.weightGrams;
-
-  if (
-    berat === null ||
-    !Number.isSafeInteger(berat) ||
-    berat <= 0
-  ) {
-    throw new AppError(
-      `Berat produk ${produk.name} belum dikonfigurasi.`,
-      422,
-      "SHIPPING_PRODUCT_WEIGHT_REQUIRED",
-      {
-        productId: produk.id,
-      },
-    );
-  }
+  const berat =
+    produk.weightGrams !== null &&
+    Number.isSafeInteger(produk.weightGrams) &&
+    produk.weightGrams > 0
+      ? produk.weightGrams
+      : DEFAULT_BERAT_PRODUK_GRAM;
 
   const nilai = Number(produk.price.toString());
 
@@ -324,26 +317,17 @@ function buatBarangDariPesanan(
   pesanan: PesananPengiriman,
 ): BarangPengiriman[] {
   return pesanan.items.map((item) => {
-    const berat =
+    const beratKandidat =
       item.weightGrams ??
       item.product?.weightGrams ??
       null;
 
-    if (
-      berat === null ||
-      !Number.isSafeInteger(berat) ||
-      berat <= 0
-    ) {
-      throw new AppError(
-        `Berat produk ${item.productName} belum tersedia.`,
-        422,
-        "SHIPPING_ORDER_ITEM_WEIGHT_REQUIRED",
-        {
-          orderItemId: item.id,
-          productId: item.productId,
-        },
-      );
-    }
+    const berat =
+      beratKandidat !== null &&
+      Number.isSafeInteger(beratKandidat) &&
+      beratKandidat > 0
+        ? beratKandidat
+        : DEFAULT_BERAT_PRODUK_GRAM;
 
     const nilai = Number(item.unitPrice.toString());
 
@@ -482,7 +466,7 @@ export class PengirimanService {
 
   // Menghentikan operasi ketika Biteship belum dikonfigurasi.
   private ambilProvider(): PengirimanProvider {
-    if (this.provider === null) {
+    if (!this.provider) {
       throw new AppError(
         "Layanan pengiriman belum dikonfigurasi.",
         503,
@@ -491,6 +475,10 @@ export class PengirimanService {
     }
 
     return this.provider;
+  }
+
+  apakahProviderTersedia(): boolean {
+    return Boolean(this.provider);
   }
 
   // ========================================================
@@ -564,32 +552,48 @@ export class PengirimanService {
   // 4. CEK ONGKOS KIRIM
   // ========================================================
 
-  // Menghitung tarif untuk alamat dan keranjang pelanggan.
+  // Menghitung tarif untuk alamat tersimpan atau kode pos / area tujuan.
   async cekTarif(
     userId: string,
     input: CekTarifPengirimanSchemaInput,
   ): Promise<OpsiTarifPengiriman[]> {
     const provider = this.ambilProvider();
 
-    // Memastikan alamat merupakan milik pelanggan.
-    const alamat =
-      await this.repository.cariAlamatMilikPengguna(
+    let tujuan: LokasiPengiriman;
+
+    if (input.addressId) {
+      const alamat = await this.repository.cariAlamatMilikPengguna(
         userId,
         input.addressId,
       );
 
-    if (!alamat) {
-      throw new AppError(
-        "Alamat tujuan tidak ditemukan.",
-        404,
-        "SHIPPING_ADDRESS_NOT_FOUND",
-      );
+      if (!alamat) {
+        throw new AppError(
+          "Alamat tujuan tidak ditemukan.",
+          404,
+          "SHIPPING_ADDRESS_NOT_FOUND",
+        );
+      }
+
+      tujuan = buatLokasiDariAlamat(alamat);
+    } else if (input.areaId) {
+      tujuan = {
+        namaKontak: "Penerima ZUGOCAM",
+        nomorTelepon: "0800000000",
+        alamat: input.areaId,
+        areaId: input.areaId,
+      };
+    } else {
+      tujuan = {
+        namaKontak: "Penerima ZUGOCAM",
+        nomorTelepon: "0800000000",
+        alamat: input.postalCode ?? "-",
+        postalCode: konversiKodePos(input.postalCode ?? ""),
+      };
     }
 
     // Mengambil barang dan nilai berdasarkan database.
     const barang = await this.ambilBarangUntukTarif(input);
-
-    const tujuan = buatLokasiDariAlamat(alamat);
 
     const permintaan: CekTarifPengirimanInput = {
       asal: this.konfigurasi.asal,
@@ -605,6 +609,61 @@ export class PengirimanService {
     };
 
     return provider.cekTarif(permintaan);
+  }
+
+  // Menghitung dan memverifikasi tarif layanan tertentu dari Biteship saat pembuatan pesanan.
+  async hitungTarifLayananPesanan(input: {
+    items: Array<{ productId: string; quantity: number }>;
+    courierCode: string;
+    serviceCode: string;
+    destinationAreaId?: string | null;
+    destinationPostalCode: string;
+  }): Promise<OpsiTarifPengiriman> {
+    const provider = this.ambilProvider();
+    const barang = await this.ambilBarangUntukTarif({
+      items: input.items,
+      couriers: [input.courierCode],
+      postalCode: input.destinationPostalCode,
+    });
+
+    const tujuan: LokasiPengiriman = input.destinationAreaId?.trim()
+      ? {
+          namaKontak: "Penerima ZUGOCAM",
+          nomorTelepon: "0800000000",
+          alamat: input.destinationPostalCode,
+          areaId: input.destinationAreaId.trim(),
+        }
+      : {
+          namaKontak: "Penerima ZUGOCAM",
+          nomorTelepon: "0800000000",
+          alamat: input.destinationPostalCode,
+          postalCode: konversiKodePos(input.destinationPostalCode),
+        };
+
+    const daftarTarif = await provider.cekTarif({
+      asal: this.konfigurasi.asal,
+      tujuan,
+      kurir: [input.courierCode.toLowerCase()],
+      barang,
+    });
+
+    const kodeKurir = input.courierCode.toLowerCase();
+    const kodeLayanan = input.serviceCode.toLowerCase();
+    const tarifCocok = daftarTarif.find(
+      (tarif) =>
+        tarif.kodeKurir.toLowerCase() === kodeKurir &&
+        tarif.kodeLayanan.toLowerCase() === kodeLayanan,
+    );
+
+    if (!tarifCocok) {
+      throw new AppError(
+        "Layanan pengiriman yang dipilih tidak tersedia untuk tujuan ini.",
+        422,
+        "SHIPPING_COURIER_SERVICE_UNAVAILABLE",
+      );
+    }
+
+    return tarifCocok;
   }
 
   // ========================================================
@@ -1141,6 +1200,9 @@ export class PengirimanService {
       location: null,
       occurredAt: new Date(),
     });
+
+    // Menandai pesanan sebagai SHIPPED apabila masih berstatus PROCESSING.
+    await this.repository.tandaiPesananDikirim(pesanan.id);
 
     return serialisasiPengiriman(pengiriman);
   }

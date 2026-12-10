@@ -71,8 +71,8 @@ function responsValidasi(
 // KONFIGURASI LOKASI ASAL
 // ==========================================================
 
-// Memastikan data gudang sudah lengkap untuk operasi pengiriman.
-function pastikanLokasiAsalSiap(): void {
+// Memeriksa apakah lokasi asal pengiriman telah dikonfigurasi lengkap.
+export function apakahLokasiAsalSiap(): boolean {
   const namaKontak = env.BITESHIP_ORIGIN_CONTACT_NAME ?? "ZUGOCAM";
   const nomorTelepon = env.BITESHIP_ORIGIN_CONTACT_PHONE ?? "";
   const alamat = env.BITESHIP_ORIGIN_ADDRESS ?? "";
@@ -83,13 +83,17 @@ function pastikanLokasiAsalSiap(): void {
     Boolean(areaId) ||
     (kodePos !== undefined && /^\d{5}$/.test(kodePos));
 
-  const lokasiValid =
+  return (
     namaKontak.trim().length > 0 &&
     nomorTelepon.trim().length > 0 &&
     alamat.trim().length > 0 &&
-    referensiLokasiValid;
+    referensiLokasiValid
+  );
+}
 
-  if (!lokasiValid) {
+// Memastikan data gudang sudah lengkap untuk operasi pengiriman.
+function pastikanLokasiAsalSiap(): void {
+  if (!apakahLokasiAsalSiap()) {
     throw new AppError(
       "Konfigurasi lokasi asal pengiriman belum lengkap.",
       503,
@@ -195,6 +199,26 @@ export class PengirimanController {
     }
 
     return userId;
+  }
+
+  // GET /shipping/status
+  async statusProvider(
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ) {
+    const biteshipEnabled = this.service.apakahProviderTersedia();
+    const originConfigured = apakahLokasiAsalSiap();
+
+    return reply.code(200).send({
+      success: true,
+      message: "Status integrasi pengiriman berhasil diambil.",
+      data: {
+        biteshipEnabled,
+        originConfigured,
+        ready: biteshipEnabled && originConfigured,
+      },
+      requestId: request.id,
+    });
   }
 
   // ========================================================

@@ -82,6 +82,36 @@ function serialisasiPesananAdmin(pesanan: PesananDetailAdmin) {
 
     payment: pembayaran ? serialisasiPembayaranAdmin(pembayaran) : null,
 
+    shipping:
+      pesanan.shippingCourierCode ||
+      pesanan.shippingCourierName ||
+      pesanan.shippingServiceCode ||
+      pesanan.shippingServiceName ||
+      pesanan.shippingEstimate
+        ? {
+            courierCode: pesanan.shippingCourierCode,
+            courierName: pesanan.shippingCourierName,
+            serviceCode: pesanan.shippingServiceCode,
+            serviceName: pesanan.shippingServiceName,
+            estimate: pesanan.shippingEstimate,
+            destinationAreaId: pesanan.destinationAreaId,
+            destinationPostalCode: pesanan.destinationPostalCode,
+          }
+        : null,
+
+    shipments: pesanan.shipments.map((pengiriman) => ({
+      id: pengiriman.id,
+      provider: pengiriman.provider,
+      courierCompany: pengiriman.courierCompany,
+      courierName: pengiriman.courierName,
+      courierServiceName: pengiriman.courierServiceName,
+      waybillId: pengiriman.waybillId,
+      trackingId: pengiriman.trackingId,
+      trackingUrl: pengiriman.trackingUrl,
+      status: pengiriman.status,
+      lastTrackedAt: pengiriman.lastTrackedAt?.toISOString() ?? null,
+    })),
+
     customerNote: pesanan.notes,
 
     items: pesanan.items.map((item) => ({
@@ -147,6 +177,17 @@ export function createPesananController(repository: PesananRepository) {
           paymentMethod: pembayaran?.method ?? null,
 
           paymentStatus: pembayaran?.status ?? null,
+
+          shipments: pesanan.shipments.map((pengiriman) => ({
+            id: pengiriman.id,
+            courierCompany: pengiriman.courierCompany,
+            courierName: pengiriman.courierName,
+            courierServiceName: pengiriman.courierServiceName,
+            waybillId: pengiriman.waybillId,
+            trackingId: pengiriman.trackingId,
+            trackingUrl: pengiriman.trackingUrl,
+            status: pengiriman.status,
+          })),
 
           createdAt: pesanan.createdAt.toISOString(),
 
@@ -238,6 +279,12 @@ export function createPesananController(repository: PesananRepository) {
         params.orderNumber,
         currentStatus,
         nextStatus,
+        body.trackingNumber
+          ? {
+              ...(body.courier ? { courier: body.courier } : {}),
+              trackingNumber: body.trackingNumber,
+            }
+          : undefined,
       );
 
       if (!updatedOrder) {

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 
 import { AppError } from "../../shared/errors/app-error.js";
+import type { PengirimanService } from "../pengiriman/pengiriman.service.js";
 import {
   kembalikanKuotaPromoDalamTransaksi,
   terapkanPromoDalamTransaksi,
@@ -10,8 +11,14 @@ import {
 
 import type { BuatPesananInput, DaftarPesananQuery } from "./pesanan.schema.js";
 
-// Ongkos kirim sementara gratis pada MVP.
+// Ongkos kirim fallback apabila Biteship belum diaktifkan.
 const ONGKIR_MVP = new Prisma.Decimal(0);
+const DEFAULT_BERAT_ITEM_GRAM = 500;
+
+interface OpsiPengirimanPesananService {
+  readonly pengirimanService?: PengirimanService;
+  readonly shippingOriginReady?: boolean;
+}
 
 // Relasi yang diperlukan untuk respons pesanan.
 const PILIHAN_RELASI_PESANAN = {
@@ -49,6 +56,21 @@ const PILIHAN_RELASI_PESANAN = {
       createdAt: true,
     },
   },
+
+  shipments: {
+    orderBy: {
+      createdAt: "desc",
+    },
+    take: 3,
+    include: {
+      histories: {
+        orderBy: {
+          occurredAt: "desc",
+        },
+        take: 50,
+      },
+    },
+  },
 } satisfies Prisma.OrderInclude;
 
 // Tipe pesanan beserta relasi yang digunakan service.
@@ -82,6 +104,13 @@ function gabungkanAlamat(input: BuatPesananInput["shippingAddress"]): string {
 // Mengubah Decimal dan relasi menjadi respons API.
 function serialisasiPesanan(pesanan: PesananDenganRelasi) {
   const pembayaran = pesanan.payments[0] ?? null;
+  const hasShippingSnapshot = Boolean(
+    pesanan.shippingCourierCode ||
+    pesanan.shippingCourierName ||
+    pesanan.shippingServiceCode ||
+    pesanan.shippingServiceName ||
+    pesanan.shippingEstimate,
+  );
 
   return {
     id: pesanan.id,
@@ -107,6 +136,50 @@ function serialisasiPesanan(pesanan: PesananDenganRelasi) {
       phone: pesanan.phone,
       address: pesanan.address,
     },
+
+    shipping: hasShippingSnapshot
+      ? {
+          courierCode: pesanan.shippingCourierCode,
+          courierName: pesanan.shippingCourierName,
+          serviceCode: pesanan.shippingServiceCode,
+          serviceName: pesanan.shippingServiceName,
+          estimate: pesanan.shippingEstimate,
+          destinationAreaId: pesanan.destinationAreaId,
+          destinationPostalCode: pesanan.destinationPostalCode,
+        }
+      : null,
+
+    shipments: pesanan.shipments.map((pengiriman) => ({
+      id: pengiriman.id,
+      provider: pengiriman.provider,
+      referenceId: pengiriman.referenceId,
+      courierCompany: pengiriman.courierCompany,
+      courierType: pengiriman.courierType,
+      courierName: pengiriman.courierName,
+      courierServiceName: pengiriman.courierServiceName,
+      waybillId: pengiriman.waybillId,
+      trackingId: pengiriman.trackingId,
+      trackingUrl: pengiriman.trackingUrl,
+      status: pengiriman.status,
+      providerStatus: pengiriman.providerStatus,
+      shippingCost: pengiriman.shippingCost.toString(),
+      insuranceCost: pengiriman.insuranceCost.toString(),
+      driverName: pengiriman.driverName,
+      driverPhone: pengiriman.driverPhone,
+      driverPlateNumber: pengiriman.driverPlateNumber,
+      bookedAt: pengiriman.bookedAt?.toISOString() ?? null,
+      pickedUpAt: pengiriman.pickedUpAt?.toISOString() ?? null,
+      deliveredAt: pengiriman.deliveredAt?.toISOString() ?? null,
+      lastTrackedAt: pengiriman.lastTrackedAt?.toISOString() ?? null,
+      histories: pengiriman.histories.map((riwayat) => ({
+        id: riwayat.id,
+        status: riwayat.status,
+        providerStatus: riwayat.providerStatus,
+        description: riwayat.description,
+        location: riwayat.location,
+        occurredAt: riwayat.occurredAt.toISOString(),
+      })),
+    })),
 
     paymentMethod: pembayaran?.method ?? null,
     paymentStatus: pembayaran?.status ?? null,
@@ -145,10 +218,44 @@ function serialisasiPesanan(pesanan: PesananDenganRelasi) {
 
 // Service utama pengelolaan pesanan.
 export class PesananService {
-  constructor(private readonly database: PrismaClient) {}
+  constructor(
+    private readonly database: PrismaClient,
+    private readonly pengirimanOpsi?: OpsiPengirimanPesananService,
+  ) {}
 
   // Membuat pesanan dan mengurangi stok secara transaksional.
   async buat(userId: string, input: BuatPesananInput) {
+    let shippingCostTerverifikasi = ONGKIR_MVP;
+    let courierCode = input.shipping?.courierCode ?? null;
+    let courierName = input.shipping?.courierName ?? null;
+    let serviceCode = input.shipping?.serviceCode ?? null;
+    let serviceName = input.shipping?.serviceName ?? null;
+    let shippingEstimate = input.shipping?.estimate ?? null;
+
+    // Hitung tarif langsung ke Biteship di luar transaksi database bila integrasi siap.
+    if (
+      this.pengirimanOpsi?.pengirimanService?.apakahProviderTersedia() &&
+      this.pengirimanOpsi.shippingOriginReady &&
+      input.shipping
+    ) {
+      const tarifBiteship =
+        await this.pengirimanOpsi.pengirimanService.hitungTarifLayananPesanan({
+          items: input.items,
+          courierCode: input.shipping.courierCode,
+          serviceCode: input.shipping.serviceCode,
+          destinationAreaId: input.shipping.destinationAreaId ?? null,
+          destinationPostalCode: input.shippingAddress.postalCode,
+        });
+
+      shippingCostTerverifikasi = new Prisma.Decimal(tarifBiteship.totalBiaya);
+      courierCode = tarifBiteship.kodeKurir;
+      courierName = tarifBiteship.namaKurir;
+      serviceCode = tarifBiteship.kodeLayanan;
+      serviceName = tarifBiteship.namaLayanan;
+      shippingEstimate =
+        tarifBiteship.estimasi ?? input.shipping.estimate ?? null;
+    }
+
     return this.database.$transaction(
       async (transaction) => {
         // Memastikan akun masih tersedia.
@@ -201,6 +308,10 @@ export class PesananService {
             name: true,
             price: true,
             stock: true,
+            weightGrams: true,
+            lengthCm: true,
+            widthCm: true,
+            heightCm: true,
           },
         });
 
@@ -263,6 +374,13 @@ export class PesananService {
             productName: produk.name,
             quantity: item.quantity,
             unitPrice,
+            weightGrams:
+              produk.weightGrams && produk.weightGrams > 0
+                ? produk.weightGrams
+                : DEFAULT_BERAT_ITEM_GRAM,
+            lengthCm: produk.lengthCm,
+            widthCm: produk.widthCm,
+            heightCm: produk.heightCm,
           };
         });
 
@@ -305,7 +423,7 @@ export class PesananService {
           );
         }
 
-        const shippingCost = ONGKIR_MVP;
+        const shippingCost = shippingCostTerverifikasi;
 
         let hasilPromo: {
           promoId: string | null;
@@ -356,6 +474,15 @@ export class PesananService {
             phone: input.shippingAddress.phone,
 
             address: gabungkanAlamat(input.shippingAddress),
+
+            destinationAreaId: input.shipping?.destinationAreaId ?? null,
+            destinationPostalCode: input.shippingAddress.postalCode.trim(),
+
+            shippingCourierCode: courierCode,
+            shippingCourierName: courierName,
+            shippingServiceCode: serviceCode,
+            shippingServiceName: serviceName,
+            shippingEstimate,
 
             notes: input.customerNote?.trim() || null,
 

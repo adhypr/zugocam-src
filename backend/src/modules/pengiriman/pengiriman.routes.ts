@@ -77,14 +77,13 @@ const schemaCekTarif: SchemaDokumentasi = {
   tags: TAG_PENGIRIMAN,
   summary: "Menghitung tarif pengiriman",
   description:
-    "Menghitung pilihan tarif kurir berdasarkan alamat tujuan dan produk yang tersedia pada database ZUGOCAM.",
+    "Menghitung pilihan tarif kurir berdasarkan alamat tersimpan atau kode pos / area tujuan dan produk yang tersedia pada database ZUGOCAM.",
 
   body: {
     type: "object",
     additionalProperties: false,
 
     required: [
-      "addressId",
       "couriers",
       "items",
     ],
@@ -94,6 +93,17 @@ const schemaCekTarif: SchemaDokumentasi = {
         type: "string",
         minLength: 1,
         maxLength: 30,
+      },
+
+      postalCode: {
+        type: "string",
+        pattern: String.raw`^\d{5}$`,
+      },
+
+      areaId: {
+        type: "string",
+        minLength: 1,
+        maxLength: 100,
       },
 
       couriers: {
@@ -267,6 +277,19 @@ const pengirimanRoutes: FastifyPluginAsync = async (
   const preHandler: preHandlerHookHandler[] = [
     authenticate,
   ];
+
+  // GET /shipping/status
+  fastify.get(
+    "/status",
+    {
+      preHandler,
+      schema: {
+        tags: TAG_PENGIRIMAN,
+        summary: "Memeriksa kesiapan integrasi Biteship",
+      },
+    },
+    controller.statusProvider.bind(controller),
+  );
 
   // ========================================================
   // 2. PENCARIAN AREA PENGIRIMAN

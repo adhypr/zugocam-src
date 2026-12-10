@@ -14,6 +14,10 @@ import {
   referensiPesananParamsSchema,
 } from "./pesanan.schema.js";
 
+import {
+  apakahLokasiAsalSiap,
+  buatServicePengiriman,
+} from "../pengiriman/pengiriman.controller.js";
 import { PesananService } from "./pesanan.service.js";
 
 // ==========================================================
@@ -136,8 +140,11 @@ const pesananRoutes: FastifyPluginAsync = async (
   // 1. INISIALISASI SERVICE
   // ========================================================
 
-  // Menginisialisasi service pesanan.
-  const service = new PesananService(fastify.prisma);
+  // Menginisialisasi service pesanan dengan opsi integrasi Biteship.
+  const service = new PesananService(fastify.prisma, {
+    pengirimanService: buatServicePengiriman(fastify),
+    shippingOriginReady: apakahLokasiAsalSiap(),
+  });
 
   // Memastikan seluruh endpoint memerlukan autentikasi.
   const preHandler = [authenticate];

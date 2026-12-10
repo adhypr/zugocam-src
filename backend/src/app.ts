@@ -8,6 +8,7 @@ import { daftarkanErrorHandler } from "./shared/errors/error-handler.js";
 import keamananPlugin from "./plugins/keamanan.plugin.js";
 import databasePlugin from "./plugins/database.plugin.js";
 import autentikasiPlugin from "./plugins/autentikasi.plugin.js";
+import biteshipPlugin from "./plugins/biteship.plugin.js";
 import { storagePlugin } from "./plugins/storage.plugin.js";
 
 // Plugin tambahan.
@@ -71,6 +72,9 @@ export function buildApp() {
 
   // Mengaktifkan autentikasi dan otorisasi.
   app.register(autentikasiPlugin);
+
+  // Mengaktifkan integrasi Biteship apabila API key tersedia.
+  app.register(biteshipPlugin);
 
   // Mengaktifkan layanan penyimpanan file.
   app.register(storagePlugin);

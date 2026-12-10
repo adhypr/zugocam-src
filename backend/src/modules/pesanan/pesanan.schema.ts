@@ -86,6 +86,21 @@ const emailPesananSchema = z
   )
   .transform((value) => value.toLowerCase());
 
+// Validasi snapshot pengiriman pada checkout.
+export const infoPengirimanPesananSchema = z.strictObject({
+  courierCode: z
+    .string()
+    .trim()
+    .min(2)
+    .max(60)
+    .transform((value) => value.toLowerCase()),
+  serviceCode: z.string().trim().min(1).max(100),
+  courierName: z.string().trim().min(1).max(100).optional(),
+  serviceName: z.string().trim().min(1).max(120).optional(),
+  estimate: z.string().trim().max(80).optional(),
+  destinationAreaId: z.string().trim().min(1).max(100).optional(),
+});
+
 // Validasi pembuatan pesanan.
 export const buatPesananSchema = z
   .strictObject({
@@ -103,6 +118,8 @@ export const buatPesananSchema = z
     shippingAddress: alamatPesananSchema,
 
     paymentMethod: metodePembayaranSchema,
+
+    shipping: infoPengirimanPesananSchema.optional(),
 
     promoCode: z.preprocess(
       (value) =>
@@ -175,6 +192,8 @@ export const nomorPesananParamsSchema = z.strictObject({
 // Validasi perubahan status pesanan.
 export const ubahStatusPesananSchema = z.strictObject({
   status: statusPesananSchema,
+  courier: z.string().trim().min(2).max(60).optional(),
+  trackingNumber: z.string().trim().min(4).max(100).optional(),
 });
 
 // Tipe hasil inferensi schema.

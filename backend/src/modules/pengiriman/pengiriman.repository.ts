@@ -442,6 +442,19 @@ export class PengirimanRepository {
       data,
     });
   }
+
+  // Memperbarui status pesanan menjadi SHIPPED setelah booking kurir berhasil.
+  tandaiPesananDikirim(orderId: string) {
+    return this.prisma.order.updateMany({
+      where: {
+        id: orderId,
+        status: "PROCESSING",
+      },
+      data: {
+        status: "SHIPPED",
+      },
+    });
+  }
 }
 
 // ==========================================================
