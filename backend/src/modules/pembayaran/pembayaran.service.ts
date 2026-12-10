@@ -70,10 +70,9 @@ export class PembayaranService {
       );
     }
 
-    const pembayaran = await this.repository.buatPembayaran(
-      pesanan.id,
-      jumlahPembayaran,
-    );
+    const pembayaran =
+      (await this.repository.cariPembayaranPendingTanpaSnap(pesanan.id)) ??
+      (await this.repository.buatPembayaran(pesanan.id, jumlahPembayaran));
 
     const providerOrderId = `ZC-${pembayaran.id}`;
 
@@ -98,6 +97,11 @@ export class PembayaranService {
         email: pesanan.user.email,
         phone: pesanan.phone,
         shipping_address: alamatPengiriman,
+      },
+      callbacks: {
+        finish: `${env.FRONTEND_URL}/pembayaran/${encodeURIComponent(
+          pesanan.orderNumber,
+        )}`,
       },
     };
 
@@ -284,5 +288,162 @@ export class PembayaranService {
       orderUpdated: hasil.pesananDiperbarui,
       processed: true,
     };
+  }
+
+  async sinkronkanStatus(userId: string, input: BuatPembayaranInput) {
+    const serverKey = env.MIDTRANS_SERVER_KEY;
+
+    if (!serverKey) {
+      return {
+        synced: false,
+        reason: "MIDTRANS_NOT_CONFIGURED" as const,
+        orderStatus: null,
+        paymentStatus: null,
+      };
+    }
+
+    const pesanan = await this.repository.cariPesananMilikPengguna(
+      input.orderId,
+      userId,
+    );
+
+    if (!pesanan) {
+      throw new AppError("Pesanan tidak ditemukan.", 404, "ORDER_NOT_FOUND");
+    }
+
+    const pembayaran = await this.repository.cariPembayaranMidtransTerbaru(
+      pesanan.id,
+    );
+
+    if (!pembayaran?.providerReference) {
+      return {
+        synced: false,
+        reason: "NO_MIDTRANS_TRANSACTION" as const,
+        orderStatus: pesanan.status,
+        paymentStatus: pembayaran?.status ?? null,
+      };
+    }
+
+    if (pesanan.status !== "PENDING" && pembayaran.status === "PAID") {
+      return {
+        synced: true,
+        reason: "ALREADY_PAID" as const,
+        orderStatus: pesanan.status,
+        paymentStatus: pembayaran.status,
+      };
+    }
+
+    const coreBaseUrl = env.MIDTRANS_IS_PRODUCTION
+      ? "https://api.midtrans.com"
+      : "https://api.sandbox.midtrans.com";
+    const authorization = Buffer.from(`${serverKey}:`).toString("base64");
+
+    try {
+      const response = await fetch(
+        `${coreBaseUrl}/v2/${encodeURIComponent(
+          pembayaran.providerReference,
+        )}/status`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Basic ${authorization}`,
+            Accept: "application/json",
+          },
+          signal: AbortSignal.timeout(BATAS_WAKTU_MIDTRANS_MS),
+        },
+      );
+
+      if (response.status === 401 || response.status === 403) {
+        return {
+          synced: false,
+          reason: "CORE_API_NOT_ENABLED" as const,
+          orderStatus: pesanan.status,
+          paymentStatus: pembayaran.status,
+        };
+      }
+
+      if (response.status === 404) {
+        return {
+          synced: false,
+          reason: "TRANSACTION_NOT_FOUND_YET" as const,
+          orderStatus: pesanan.status,
+          paymentStatus: pembayaran.status,
+        };
+      }
+
+      const body: unknown = await response.json().catch(() => null);
+
+      if (
+        !response.ok ||
+        typeof body !== "object" ||
+        body === null ||
+        !("transaction_status" in body) ||
+        typeof (body as { transaction_status?: unknown }).transaction_status !==
+          "string"
+      ) {
+        return {
+          synced: false,
+          reason: "STATUS_UNAVAILABLE" as const,
+          orderStatus: pesanan.status,
+          paymentStatus: pembayaran.status,
+        };
+      }
+
+      const statusMidtrans = body as {
+        transaction_status: string;
+        transaction_id?: string;
+        payment_type?: string;
+        fraud_status?: string;
+        gross_amount?: string | number;
+        status_code?: string;
+      };
+
+      const jumlahNotifikasi = Number(statusMidtrans.gross_amount);
+      const jumlahTersimpan = Number(pembayaran.amount);
+
+      if (
+        Number.isFinite(jumlahNotifikasi) &&
+        jumlahNotifikasi !== jumlahTersimpan
+      ) {
+        return {
+          synced: false,
+          reason: "AMOUNT_MISMATCH" as const,
+          orderStatus: pesanan.status,
+          paymentStatus: pembayaran.status,
+        };
+      }
+
+      const statusBerikutnya = this.tentukanStatusPembayaran({
+        order_id: pembayaran.providerReference,
+        status_code: statusMidtrans.status_code ?? "200",
+        gross_amount: String(jumlahTersimpan),
+        signature_key: "0".repeat(128),
+        transaction_status: statusMidtrans.transaction_status,
+        transaction_id: statusMidtrans.transaction_id,
+        payment_type: statusMidtrans.payment_type,
+        fraud_status: statusMidtrans.fraud_status,
+      });
+
+      const hasil = await this.repository.prosesNotifikasi(
+        pembayaran.id,
+        statusBerikutnya,
+        statusMidtrans.transaction_id,
+        statusMidtrans.payment_type,
+      );
+
+      return {
+        synced: true,
+        reason: "SYNCED" as const,
+        orderStatus: hasil?.pesananDiperbarui ? "PROCESSING" : pesanan.status,
+        paymentStatus: hasil?.payment.status ?? statusBerikutnya,
+      };
+    } catch {
+      return {
+        synced: false,
+        reason: "NETWORK_ERROR" as const,
+        orderStatus: pesanan.status,
+        paymentStatus: pembayaran.status,
+      };
+    }
   }
 }

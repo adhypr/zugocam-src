@@ -188,6 +188,10 @@ export class PengaturanAdminService {
       promoPopupEnabled: store.promoPopupEnabled,
       promoPopupPromoId: store.promoPopupPromoId,
       promoPopup,
+      midtransEnabled: Boolean(
+        env.MIDTRANS_SERVER_KEY && env.MIDTRANS_CLIENT_KEY,
+      ),
+      midtransIsProduction: env.MIDTRANS_IS_PRODUCTION,
     };
   }
 

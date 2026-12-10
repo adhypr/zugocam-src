@@ -67,4 +67,39 @@ export class PembayaranController {
       requestId: request.id,
     });
   }
+
+  async sinkronkanStatus(request: FastifyRequest, reply: FastifyReply) {
+    const userId = request.user.sub;
+
+    if (!userId) {
+      throw new AppError(
+        "Identitas pengguna tidak valid.",
+        401,
+        "AUTHENTICATION_REQUIRED",
+      );
+    }
+
+    const validasi = buatPembayaranSchema.safeParse(request.body);
+
+    if (!validasi.success) {
+      return reply.code(400).send({
+        success: false,
+        message: "Data sinkronisasi pembayaran tidak valid.",
+        errors: validasi.error.issues.map((issue) => ({
+          field: issue.path.join("."),
+          message: issue.message,
+        })),
+        requestId: request.id,
+      });
+    }
+
+    const data = await this.service.sinkronkanStatus(userId, validasi.data);
+
+    return reply.code(200).send({
+      success: true,
+      message: "Status pembayaran berhasil diperiksa.",
+      data,
+      requestId: request.id,
+    });
+  }
 }

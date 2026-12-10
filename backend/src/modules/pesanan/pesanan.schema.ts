@@ -33,6 +33,7 @@ export const statusPesananSchema = z.enum([
 
 // Metode pembayaran checkout yang tersedia.
 export const metodePembayaranSchema = z.enum([
+  "MIDTRANS",
   "QRIS_MANUAL",
   "TRANSFER_MANUAL",
   "COD",

@@ -96,6 +96,21 @@ const pembayaranRoutes: FastifyPluginCallback = (
     controller.buatPembayaran.bind(controller),
   );
 
+  // POST /payments/sync
+  fastify.post(
+    "/payments/sync",
+    {
+      preHandler: verifikasiSesiPembayaran,
+      schema: {
+        tags: TAG_PEMBAYARAN,
+        summary: "Memeriksa dan menyinkronkan status pembayaran Midtrans",
+        description:
+          "Memeriksa status transaksi terbaru di Midtrans untuk pesanan milik pengguna yang sedang login.",
+      },
+    },
+    controller.sinkronkanStatus.bind(controller),
+  );
+
   // ========================================================
   // 3. LOG REGISTRASI ROUTE
   // ========================================================

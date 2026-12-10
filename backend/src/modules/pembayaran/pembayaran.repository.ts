@@ -48,6 +48,40 @@ export class PembayaranRepository {
     });
   }
 
+  async cariPembayaranPendingTanpaSnap(orderId: string) {
+    return this.prisma.payment.findFirst({
+      where: {
+        orderId,
+        provider: "MIDTRANS",
+        status: "PENDING",
+        snapToken: null,
+      },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        amount: true,
+      },
+    });
+  }
+
+  async cariPembayaranMidtransTerbaru(orderId: string) {
+    return this.prisma.payment.findFirst({
+      where: {
+        orderId,
+        provider: "MIDTRANS",
+        providerReference: { not: null },
+      },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        orderId: true,
+        providerReference: true,
+        status: true,
+        amount: true,
+      },
+    });
+  }
+
   async buatPembayaran(orderId: string, amount: number) {
     return this.prisma.payment.create({
       data: {

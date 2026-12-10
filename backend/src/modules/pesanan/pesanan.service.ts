@@ -492,7 +492,8 @@ export class PesananService {
 
             payments: {
               create: {
-                provider: "MANUAL",
+                provider:
+                  input.paymentMethod === "MIDTRANS" ? "MIDTRANS" : "MANUAL",
                 method: input.paymentMethod,
                 status: "PENDING",
                 amount: total,
