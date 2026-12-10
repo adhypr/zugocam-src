@@ -199,4 +199,35 @@ describe("batas topik pada service EZA", () => {
       code: "AI_PROVIDER_UNAVAILABLE",
     });
   });
+
+  it("mengambil kontak terbaru setiap percakapan dan tidak mengirim field lain", async () => {
+    const { konteks } = siapkanService();
+    const ambilKontak = vi
+      .fn()
+      .mockResolvedValueOnce({
+        contactPhone: "0211234567",
+        whatsappNumber: "628111111111",
+        contactEmail: "toko@example.com",
+        storeAddress: "Alamat uji",
+        operatingHours: "09.00–17.00",
+      })
+      .mockResolvedValueOnce(null);
+    const service = new AiService(
+      konteks as unknown as KonteksProdukService,
+      ambilKontak,
+    );
+    await service.chat(pesan({ message: "Apa kontak toko?" }));
+    await service.chat(pesan({ message: "Apa jam operasional?" }));
+    const pertama = provider.generateContent.mock.calls[0]?.[0].config
+      .systemInstruction as string;
+    const kedua = provider.generateContent.mock.calls[1]?.[0].config
+      .systemInstruction as string;
+    expect(pertama).toContain("628111111111");
+    expect(pertama).toContain("toko@example.com");
+    expect(kedua).toContain(
+      "Tidak tersedia. Arahkan pelanggan ke halaman Kontak.",
+    );
+    expect(kedua).not.toContain("628111111111");
+    expect(ambilKontak).toHaveBeenCalledTimes(2);
+  });
 });

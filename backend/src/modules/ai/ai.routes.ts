@@ -1,7 +1,4 @@
-import type {
-  FastifyPluginAsync,
-  FastifySchema,
-} from "fastify";
+import type { FastifyPluginAsync, FastifySchema } from "fastify";
 
 import { AppError } from "../../shared/errors/app-error.js";
 
@@ -48,15 +45,24 @@ const schemaChatAI: SchemaDokumentasi = {
 // ==========================================================
 
 // Mendaftarkan endpoint percakapan asisten Eza.
-const aiRoutes: FastifyPluginAsync = async (
-  fastify,
-): Promise<void> => {
+const aiRoutes: FastifyPluginAsync = async (fastify): Promise<void> => {
   // ========================================================
   // 1. INISIALISASI SERVICE
   // ========================================================
 
   // Service AI tidak membutuhkan dependency tambahan.
-  const aiService = new AiService();
+  const aiService = new AiService(undefined, () =>
+    fastify.prisma.storeSetting.findUnique({
+      where: { id: "default" },
+      select: {
+        contactPhone: true,
+        whatsappNumber: true,
+        contactEmail: true,
+        storeAddress: true,
+        operatingHours: true,
+      },
+    }),
+  );
 
   // ========================================================
   // 2. PERCAKAPAN ASISTEN AI
@@ -80,17 +86,14 @@ const aiRoutes: FastifyPluginAsync = async (
       const validasi = aiChatSchema.safeParse(request.body);
 
       if (!validasi.success) {
-        throw new AppError(
-          "Pesan atau parameter AI tidak valid.",
-          {
-            statusCode: 400,
-            code: "AI_VALIDATION_ERROR",
-            details: validasi.error.issues.map((issue) => ({
-              field: issue.path.join("."),
-              message: issue.message,
-            })),
-          },
-        );
+        throw new AppError("Pesan atau parameter AI tidak valid.", {
+          statusCode: 400,
+          code: "AI_VALIDATION_ERROR",
+          details: validasi.error.issues.map((issue) => ({
+            field: issue.path.join("."),
+            message: issue.message,
+          })),
+        });
       }
 
       // Memproses percakapan sesuai mode yang diminta.
@@ -110,9 +113,7 @@ const aiRoutes: FastifyPluginAsync = async (
   // 3. LOG REGISTRASI ROUTE
   // ========================================================
 
-  fastify.log.info(
-    "Route asisten AI Eza berhasil didaftarkan.",
-  );
+  fastify.log.info("Route asisten AI Eza berhasil didaftarkan.");
 };
 
 export default aiRoutes;
