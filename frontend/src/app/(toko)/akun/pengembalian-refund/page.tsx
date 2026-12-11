@@ -1,9 +1,5 @@
 "use client";
-
-import { useAkunData } from "@/components/akun/akun-context";
-import { TabReturSaya } from "@/components/akun/tab-menu-lainnya";
-
-export default function HalamanPengembalianRefund() {
-  const { returList } = useAkunData();
-  return <TabReturSaya returList={returList} />;
+import { PanelPurnajual } from "@/components/purnajual/panel-purnajual";
+export default function Halaman() {
+  return <PanelPurnajual jenis="refund" />;
 }

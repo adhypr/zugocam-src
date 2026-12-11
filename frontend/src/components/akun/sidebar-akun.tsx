@@ -17,6 +17,12 @@ export const MENU_AKUN = [
     exact: true,
   },
   {
+    href: "/akun/klaim-garansi",
+    label: "Klaim Garansi",
+    icon: "garansi",
+    exact: false,
+  },
+  {
     href: "/akun/profil-saya",
     label: "Profil Saya",
     icon: "profil",

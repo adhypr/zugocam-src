@@ -22,6 +22,18 @@ const MENU_UTAMA = [
     exact: true,
   },
   {
+    label: "Klaim Garansi",
+    href: "/admin/klaim-garansi",
+    icon: "garansi",
+    exact: false,
+  },
+  {
+    label: "Retur & Refund",
+    href: "/admin/retur-refund",
+    icon: "retur",
+    exact: false,
+  },
+  {
     label: "Produk",
     href: "/admin/produk",
     icon: "produkAsli",

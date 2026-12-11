@@ -1,0 +1,32 @@
+export const statusLabel: Record<string, string> = {
+  SUBMITTED: "Diajukan",
+  UNDER_REVIEW: "Ditinjau",
+  APPROVED: "Disetujui",
+  REJECTED: "Ditolak",
+  WAITING_FOR_PRODUCT: "Menunggu produk",
+  PRODUCT_RECEIVED: "Produk diterima",
+  IN_REPAIR: "Dalam servis",
+  COMPLETED: "Selesai",
+  CANCELLED: "Dibatalkan",
+  WAITING_FOR_ITEM: "Menunggu barang retur",
+  ITEM_RECEIVED: "Barang retur diterima",
+  INSPECTING: "Diperiksa",
+  REFUND_PROCESSING: "Refund diproses",
+  REFUND_FAILED: "Refund gagal",
+  SUCCEEDED: "Dana dikembalikan",
+  FAILED: "Gagal",
+  PENDING: "Menunggu",
+};
+export const transisi: Record<string, string[]> = {
+  SUBMITTED: ["UNDER_REVIEW", "APPROVED", "REJECTED"],
+  UNDER_REVIEW: ["APPROVED", "REJECTED"],
+  APPROVED: [
+    "WAITING_FOR_PRODUCT",
+    "PRODUCT_RECEIVED",
+    "IN_REPAIR",
+    "COMPLETED",
+  ],
+  WAITING_FOR_PRODUCT: ["PRODUCT_RECEIVED"],
+  PRODUCT_RECEIVED: ["IN_REPAIR", "COMPLETED"],
+  IN_REPAIR: ["COMPLETED"],
+};

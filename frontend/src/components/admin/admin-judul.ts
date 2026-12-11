@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 export const ADMIN_TITLE_SUFFIX = "ZUGOCAM Admin";
 
 const JUDUL_HALAMAN_ADMIN: Record<string, string> = {
+  "/admin/klaim-garansi": "Klaim Garansi",
+  "/admin/retur-refund": "Retur & Refund",
   "/admin": "Dashboard Admin",
   "/admin/produk": "Manajemen Produk",
   "/admin/produk/baru": "Tambah Produk",

@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        source: "/uploads/:path*",
+        destination: `${new URL(upstreamApiUrl).origin}/uploads/:path*`,
+      },
+      {
         source: "/api/v1/:path*",
         destination: `${upstreamApiUrl}/:path*`,
       },

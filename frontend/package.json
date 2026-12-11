@@ -5,6 +5,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "test:i18n": "node tests/i18n.test.cjs",
+    "test:purnajual": "node tests/purnajual.test.cjs",
     "test:faq": "node tests/faq.test.cjs",
     "test:auth": "node tests/autentikasi.test.cjs",
     "dev": "next dev",
