@@ -8,7 +8,6 @@ import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import {
   ArrowLeft,
-  Building2,
   Camera,
   ChevronRight,
   Clock,
@@ -35,33 +34,6 @@ import {
 } from "@/features/pesanan/pesanan.hooks";
 import { formatRupiah } from "@/lib/format-rupiah";
 
-const KODE_BANK_VA: Record<string, { kode: string; nama: string }> = {
-  BCA: { kode: "88456", nama: "Bank BCA" },
-  MANDIRI: { kode: "89012", nama: "Bank Mandiri" },
-  BNI: { kode: "88045", nama: "Bank BNI" },
-  BRI: { kode: "88123", nama: "Bank BRI" },
-};
-
-function ekstrakBankDariCatatan(
-  catatan: string | null | undefined,
-  bankQuery: string | null,
-): string {
-  if (bankQuery && KODE_BANK_VA[bankQuery.toUpperCase()]) {
-    return bankQuery.toUpperCase();
-  }
-  if (catatan) {
-    const cocok = /Bank VA:\s*(BCA|MANDIRI|BNI|BRI)/i.exec(catatan);
-    if (cocok?.[1]) return cocok[1].toUpperCase();
-  }
-  return "BCA";
-}
-
-function buatNomorVa(bank: string, orderNumber: string): string {
-  const info = KODE_BANK_VA[bank] ?? KODE_BANK_VA.BCA!;
-  const digit = orderNumber.replace(/\D/g, "").slice(-10).padStart(10, "0");
-  return `${info.kode}${digit}`;
-}
-
 function formatHitungMundur(sisaDetik: number): string {
   const aman = Math.max(0, sisaDetik);
   const jam = Math.floor(aman / 3600);
@@ -79,7 +51,6 @@ function KontenHalamanPembayaran() {
   const searchParams = useSearchParams();
   const reference =
     typeof params.reference === "string" ? params.reference : "";
-  const bankQuery = searchParams.get("bank");
   const dariPesanan = searchParams.get("dari") === "pesanan";
   const transactionStatusParam = searchParams.get("transaction_status");
 
@@ -287,23 +258,20 @@ function KontenHalamanPembayaran() {
     );
   }
 
-  const bankTerpilih = ekstrakBankDariCatatan(order.customerNote, bankQuery);
-  const infoBank = KODE_BANK_VA[bankTerpilih] ?? KODE_BANK_VA.BCA!;
-  const nomorVa = buatNomorVa(bankTerpilih, order.orderNumber);
   const labelMetode = isMidtrans
     ? "Midtrans Online Payment"
     : isQris
       ? "QRIS & E-Wallet"
       : isCod
         ? "Bayar di Tempat (COD)"
-        : `Virtual Account (${bankTerpilih})`;
+        : "Transfer bank";
   const referensiPembayaran = isMidtrans
     ? `SNAP-${order.orderNumber.slice(-8)}`
     : isQris
       ? `QRIS-${order.orderNumber.slice(-8)}`
       : isCod
         ? `COD-${order.orderNumber.slice(-8)}`
-        : `VA-${bankTerpilih}-${nomorVa.slice(-8)}`;
+        : (order.payment?.id ?? order.orderNumber);
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] pb-16">
@@ -605,126 +573,16 @@ function KontenHalamanPembayaran() {
                     </div>
                   </div>
                 ) : (
-                  /* VIRTUAL ACCOUNT / TRANSFER BANK */
-                  <div className="space-y-5">
-                    <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-4">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex size-9 items-center justify-center bg-[#FFD400] text-[#171717]">
-                          <Building2 className="size-5" />
-                        </span>
-                        <div>
-                          <h2 className="text-sm font-black uppercase text-[#171717]">
-                            Virtual Account <T>{infoBank.nama}</T>
-                          </h2>
-                          <p className="text-xs text-[#737373]">
-                            <T>{"Atas Nama: "}</T>
-                            <strong>ZUGOCAM OFFICIAL STORE</strong>
-                          </p>
-                        </div>
-                      </div>
-                      <span className="bg-[#FFFBEB] px-2.5 py-1 text-[10px] font-black uppercase text-[#9A7D00]">
-                        <T>{"Menunggu Bayar"}</T>
-                      </span>
-                    </div>
-
-                    {/* Nomor VA + Nominal */}
-                    <div className="space-y-4 border border-[#E5E7EB] bg-[#F9FAFB] p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase text-[#737373]">
-                            <T>{"Nomor Virtual Account ("}</T>
-                            {bankTerpilih})
-                          </p>
-                          <p className="mt-1 font-mono text-xl font-black tracking-wider text-[#171717]">
-                            {nomorVa}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void salinTeks(nomorVa, "Nomor Virtual Account")
-                          }
-                          className="inline-flex h-9 items-center gap-1.5 rounded-none border border-[#171717] bg-white px-3.5 text-xs font-black uppercase text-[#171717] transition hover:bg-[#171717] hover:text-white"
-                        >
-                          <Copy className="size-3.5" />
-                          <span>
-                            <T>{"Salin Nomor VA"}</T>
-                          </span>
-                        </button>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-3">
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase text-[#737373]">
-                            <T>{"Total Pembayaran"}</T>
-                          </p>
-                          <p className="mt-1 text-xl font-black text-[#171717]">
-                            {formatRupiah(order.grandTotal)}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void salinTeks(
-                              String(Math.round(Number(order.grandTotal))),
-                              "Nominal pembayaran",
-                            )
-                          }
-                          className="inline-flex h-9 items-center gap-1.5 rounded-none border border-[#D4D4D4] bg-white px-3.5 text-xs font-bold uppercase text-[#171717] transition hover:border-[#171717]"
-                        >
-                          <Copy className="size-3.5" />
-                          <span>
-                            <T>{"Salin Nominal"}</T>
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Langkah Transfer */}
-                    <div className="space-y-2 text-xs text-[#404040]">
-                      <h3 className="font-black uppercase text-[#171717]">
-                        <T>{"Cara Pembayaran via Mobile Banking / ATM "}</T>
-                        {bankTerpilih}
-                      </h3>
-                      <ol className="list-decimal space-y-1.5 pl-4 leading-relaxed">
-                        <li>
-                          <T>
-                            {
-                              "Masuk ke aplikasi Mobile Banking / Internet Banking"
-                            }
-                          </T>
-                          <T> </T>
-                          <strong>
-                            <T>{infoBank.nama}</T>
-                          </strong>
-                          .
-                        </li>
-                        <li>
-                          <T>{"Pilih menu "}</T>
-                          <strong>Transfer</strong>
-                          <T>{" lalu pilih"}</T>
-                          <T> </T>
-                          <strong>Virtual Account</strong>.
-                        </li>
-                        <li>
-                          <T>{"Masukkan nomor Virtual Account"}</T>
-                          <T> </T>
-                          <strong className="font-mono">{nomorVa}</strong>
-                          <T>{" dan pastikan nominal tepat"}</T>
-                          <T> </T>
-                          <strong>{formatRupiah(order.grandTotal)}</strong>.
-                        </li>
-                        <li>
-                          <T>{"Selesaikan pembayaran, lalu tekan tombol"}</T>
-                          <T> </T>
-                          <strong>
-                            <T>{"Cek Status Pembayaran"}</T>
-                          </strong>
-                          <T>{" di sebelah kanan."}</T>
-                        </li>
-                      </ol>
-                    </div>
-                  </div>
+                  <p
+                    role="status"
+                    className="text-sm leading-relaxed text-[#525252]"
+                  >
+                    <T>
+                      {
+                        "Transfer manual tidak lagi tersedia. Hubungi layanan pelanggan untuk bantuan pesanan ini."
+                      }
+                    </T>
+                  </p>
                 )}
               </div>
             </section>

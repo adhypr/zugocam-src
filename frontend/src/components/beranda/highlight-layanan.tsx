@@ -20,7 +20,7 @@ const daftarJaminan = [
   },
   {
     judul: "Pembayaran Mudah",
-    subjudul: "VA Bank, QRIS, E-Wallet & COD",
+    subjudul: "VA Bank, QRIS & E-Wallet via Midtrans",
     icon: CreditCard,
   },
   {

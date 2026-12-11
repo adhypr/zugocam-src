@@ -44,10 +44,7 @@ import {
 } from "@/features/pengguna/pengguna.hooks";
 import type { AlamatPengguna } from "@/features/pengguna/pengguna.types";
 import { useBuatPesanan } from "@/features/pesanan/pesanan.hooks";
-import type {
-  AlamatPesanan,
-  MetodePembayaran,
-} from "@/features/pesanan/pesanan.types";
+import type { AlamatPesanan } from "@/features/pesanan/pesanan.types";
 
 type FaseCheckout = "pengiriman" | "konfirmasi";
 
@@ -122,8 +119,6 @@ export default function HalamanCheckout() {
   const setKurirTerpilih = useCheckoutDraftStore(
     (state) => state.setKurirTerpilih,
   );
-  const bankVa = useCheckoutDraftStore((state) => state.bankVa);
-  const setBankVa = useCheckoutDraftStore((state) => state.setBankVa);
   const resetDraft = useCheckoutDraftStore((state) => state.resetDraft);
 
   const buatPesananMutation = useBuatPesanan();
@@ -147,8 +142,6 @@ export default function HalamanCheckout() {
   const [alamat, setAlamat] = useState<AlamatPesanan>(ALAMAT_AWAL);
   const [gunakanInfoPelanggan, setGunakanInfoPelanggan] = useState(false);
   const [simpanAlamatBaru, setSimpanAlamatBaru] = useState(false);
-  const [metodePembayaran, setMetodePembayaran] =
-    useState<MetodePembayaran>("TRANSFER_MANUAL");
   const [catatan, setCatatan] = useState("");
   const [kelurahanAlamatBaru, setKelurahanAlamatBaru] = useState("");
   const [destinationAreaId, setDestinationAreaId] = useState<string | null>(
@@ -159,16 +152,7 @@ export default function HalamanCheckout() {
 
   const sudahPrefillProfil = useRef(false);
   const sudahPrefillAlamat = useRef(false);
-  const sudahDefaultMidtrans = useRef(false);
   const sedangSelesai = useRef(false);
-
-  useEffect(() => {
-    if (sudahDefaultMidtrans.current || !midtransEnabled) return;
-    sudahDefaultMidtrans.current = true;
-    setMetodePembayaran((prev) =>
-      prev === "TRANSFER_MANUAL" || prev === "QRIS_MANUAL" ? "MIDTRANS" : prev,
-    );
-  }, [midtransEnabled]);
 
   useEffect(() => {
     if (!useKeranjangStore.getState().isHydrated) {
@@ -386,6 +370,10 @@ export default function HalamanCheckout() {
   }
 
   function validasiDataPengiriman(): string | null {
+    if (!midtransEnabled) {
+      return "Pembayaran Midtrans sedang tidak tersedia. Silakan coba lagi nanti.";
+    }
+
     const regexTelepon = /^[0-9+().\s-]+$/;
 
     if (pelanggan.name.trim().length < 2) {
@@ -487,9 +475,6 @@ export default function HalamanCheckout() {
 
       const potonganCatatan: string[] = [
         `Kurir: ${kurirAktif.nama}`,
-        ...(metodePembayaran === "TRANSFER_MANUAL"
-          ? [`Bank VA: ${bankVa}`]
-          : []),
         ...(voucher ? [`Voucher: ${voucher.code}`] : []),
         ...(catatan.trim() ? [`Catatan: ${catatan.trim()}`] : []),
       ];
@@ -511,7 +496,7 @@ export default function HalamanCheckout() {
           postalCode: alamat.postalCode.trim(),
           streetAddress: alamat.streetAddress.trim(),
         },
-        paymentMethod: metodePembayaran,
+        paymentMethod: "MIDTRANS",
         shipping: {
           courierCode: kurirAktif.courierCode,
           serviceCode: kurirAktif.serviceCode,
@@ -535,11 +520,7 @@ export default function HalamanCheckout() {
       toast.success(t("Pesanan berhasil dibuat! Lanjutkan pembayaran."));
 
       const orderNumber = response.data.orderNumber;
-      const qs =
-        metodePembayaran === "TRANSFER_MANUAL"
-          ? `?bank=${encodeURIComponent(bankVa)}`
-          : "";
-      router.replace(`/pembayaran/${encodeURIComponent(orderNumber)}${qs}`);
+      router.replace(`/pembayaran/${encodeURIComponent(orderNumber)}`);
     } catch (error) {
       const pesan =
         error instanceof Error
@@ -777,12 +758,9 @@ export default function HalamanCheckout() {
             }}
             destinationAreaId={destinationAreaId}
             onPilihAreaBiteship={handlePilihAreaBiteship}
-            metodePembayaran={metodePembayaran}
-            onPilihMetodePembayaran={setMetodePembayaran}
             midtransEnabled={midtransEnabled}
+            sedangMemuatPembayaran={pengaturanPublikQuery.isPending}
             midtransIsProduction={midtransIsProduction}
-            bankVa={bankVa}
-            onPilihBankVa={setBankVa}
             totalQty={totalQty}
             subtotal={subtotal}
             voucher={voucher}
@@ -793,8 +771,7 @@ export default function HalamanCheckout() {
             pelanggan={pelanggan}
             alamat={alamat}
             kurirAktif={kurirAktif}
-            metodePembayaran={metodePembayaran}
-            bankVa={bankVa}
+            pembayaranTersedia={midtransEnabled}
             catatan={catatan}
             items={itemsCheckout}
             totalQty={totalQty}

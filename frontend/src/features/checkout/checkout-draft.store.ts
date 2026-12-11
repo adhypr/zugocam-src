@@ -1,7 +1,5 @@
 import { create } from "zustand";
 
-export type BankVirtualAccount = "BCA" | "MANDIRI" | "BNI" | "BRI";
-
 export interface KurirPengiriman {
   readonly id: string;
   readonly courierCode: string;
@@ -62,13 +60,11 @@ interface CheckoutDraftState {
   voucher: VoucherTerpilih | null;
   kurirId: string;
   kurirTerpilih: KurirPengiriman | null;
-  bankVa: BankVirtualAccount;
 
   setSelectedProductIds: (ids: string[] | null) => void;
   setVoucher: (voucher: VoucherTerpilih | null) => void;
   setKurirId: (kurirId: string) => void;
   setKurirTerpilih: (kurir: KurirPengiriman | null) => void;
-  setBankVa: (bankVa: BankVirtualAccount) => void;
   resetDraft: () => void;
 }
 
@@ -77,7 +73,6 @@ export const useCheckoutDraftStore = create<CheckoutDraftState>()((set) => ({
   voucher: null,
   kurirId: DAFTAR_KURIR_ZUGOCAM[0]?.id ?? "jne-reg",
   kurirTerpilih: DAFTAR_KURIR_ZUGOCAM[0] ?? null,
-  bankVa: "BCA",
 
   setSelectedProductIds: (ids) => set({ selectedProductIds: ids }),
   setVoucher: (voucher) => set({ voucher }),
@@ -87,13 +82,11 @@ export const useCheckoutDraftStore = create<CheckoutDraftState>()((set) => ({
       kurirTerpilih: kurir,
       kurirId: kurir?.id ?? DAFTAR_KURIR_ZUGOCAM[0]?.id ?? "jne-reg",
     }),
-  setBankVa: (bankVa) => set({ bankVa }),
   resetDraft: () =>
     set({
       selectedProductIds: null,
       voucher: null,
       kurirId: DAFTAR_KURIR_ZUGOCAM[0]?.id ?? "jne-reg",
       kurirTerpilih: DAFTAR_KURIR_ZUGOCAM[0] ?? null,
-      bankVa: "BCA",
     }),
 }));

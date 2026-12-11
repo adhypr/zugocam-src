@@ -54,7 +54,7 @@ const metodePembayaranBadges = [
   "BNI",
   "BRI",
   "QRIS",
-  "COD",
+  "Midtrans",
 ] as const;
 
 const jasaPengirimanBadges = ["JNE", "J&T", "SiCepat", "GoSend"] as const;

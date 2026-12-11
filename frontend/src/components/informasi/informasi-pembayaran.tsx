@@ -8,19 +8,19 @@ export function InformasiPembayaran() {
     {
       title: "QRIS",
       description:
-        "Gunakan QRIS hanya apabila instruksi dan kode pembayaran resmi tersedia pada pesanan.",
+        "Pilih QRIS di halaman Midtrans dan ikuti instruksi pembayaran yang tersedia.",
       icon: QrCode,
     },
     {
       title: "Transfer bank",
       description:
-        "Pastikan rekening tujuan dan nominal pembayaran berasal dari instruksi resmi Zugocam.",
+        "Gunakan Virtual Account yang diterbitkan Midtrans untuk pesanan Anda.",
       icon: Banknote,
     },
     {
-      title: "Bayar di tempat",
+      title: "E-Wallet",
       description:
-        "Ketersediaan metode COD bergantung pada kebijakan dan konfigurasi layanan toko.",
+        "Pilih e-wallet yang tersedia di halaman pembayaran Midtrans.",
       icon: Wallet,
     },
   ];
@@ -31,7 +31,7 @@ export function InformasiPembayaran() {
         <p className="text-sm leading-7 text-neutral-600">
           <T>
             {
-              "Pilihan pembayaran yang bisa digunakan akan ditampilkan pada halaman checkout. Ikuti instruksi yang terkait dengan nomor pesananmu."
+              "Seluruh pembayaran pesanan baru diproses melalui Midtrans. Pilih metode yang tersedia dan ikuti instruksi untuk nomor pesananmu."
             }
           </T>
         </p>

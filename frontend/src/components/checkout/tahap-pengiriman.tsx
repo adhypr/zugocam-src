@@ -7,20 +7,15 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
-  Banknote,
-  Building2,
-  CreditCard,
   Loader2,
   MapPin,
   Plus,
-  QrCode,
   RefreshCw,
   Search,
   Truck,
 } from "lucide-react";
 
 import type {
-  BankVirtualAccount,
   KurirPengiriman,
   VoucherTerpilih,
 } from "@/features/checkout/checkout-draft.store";
@@ -28,10 +23,8 @@ import { InputWilayahIndonesia } from "@/components/alamat/input-wilayah-indones
 import { useCariAreaPengiriman } from "@/features/pengiriman/pengiriman.hooks";
 import type { AreaPengiriman } from "@/features/pengiriman/pengiriman.types";
 import type { AlamatPengguna } from "@/features/pengguna/pengguna.types";
-import type {
-  AlamatPesanan,
-  MetodePembayaran,
-} from "@/features/pesanan/pesanan.types";
+import type { AlamatPesanan } from "@/features/pesanan/pesanan.types";
+import { MetodePembayaran } from "./metode-pembayaran";
 import { formatRupiah } from "@/lib/format-rupiah";
 
 export interface InfoPelangganCheckout {
@@ -72,25 +65,15 @@ interface TahapPengirimanProps {
   readonly destinationAreaId: string | null;
   readonly onPilihAreaBiteship: (area: AreaPengiriman) => void;
 
-  readonly metodePembayaran: MetodePembayaran;
-  readonly onPilihMetodePembayaran: (metode: MetodePembayaran) => void;
   readonly midtransEnabled?: boolean;
+  readonly sedangMemuatPembayaran?: boolean;
   readonly midtransIsProduction?: boolean;
-  readonly bankVa: BankVirtualAccount;
-  readonly onPilihBankVa: (bank: BankVirtualAccount) => void;
 
   readonly totalQty: number;
   readonly subtotal: number;
   readonly voucher: VoucherTerpilih | null;
   readonly onLanjutKonfirmasi: () => void;
 }
-
-const DAFTAR_BANK_VA: readonly BankVirtualAccount[] = [
-  "BCA",
-  "MANDIRI",
-  "BNI",
-  "BRI",
-];
 
 export function TahapPengiriman({
   pelanggan,
@@ -119,12 +102,9 @@ export function TahapPengiriman({
   onMuatUlangOngkir,
   destinationAreaId,
   onPilihAreaBiteship,
-  metodePembayaran,
-  onPilihMetodePembayaran,
   midtransEnabled = false,
+  sedangMemuatPembayaran = false,
   midtransIsProduction = false,
-  bankVa,
-  onPilihBankVa,
   totalQty,
   subtotal,
   voucher,
@@ -641,161 +621,11 @@ export function TahapPengiriman({
             </h2>
           </div>
 
-          <div className="space-y-2.5">
-            {midtransEnabled && (
-              <label
-                className={`flex cursor-pointer items-start gap-3 rounded-none border p-3.5 transition ${
-                  metodePembayaran === "MIDTRANS"
-                    ? "border-[#171717] bg-[#FFFDF2] ring-1 ring-[#FFD400]"
-                    : "border-[#E5E7EB] bg-white hover:border-[#171717]"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="metode-pembayaran"
-                  checked={metodePembayaran === "MIDTRANS"}
-                  onChange={() => onPilihMetodePembayaran("MIDTRANS")}
-                  className="mt-0.5 size-4 accent-[#171717]"
-                />
-                <CreditCard className="mt-0.5 size-4 shrink-0 text-[#171717]" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-xs font-black text-[#171717]">
-                      Midtrans Payment Gateway
-                    </p>
-                    <span className="border border-[#171717] bg-[#FFD400] px-1.5 py-0.5 text-[9px] font-black uppercase text-[#171717]">
-                      {midtransIsProduction ? "Snap Instan" : "Sandbox"}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-[#737373]">
-                    <T>
-                      {
-                        "Bayar instan via Virtual Account, QRIS, GoPay, OVO, DANA, atau Kartu melalui Midtrans Snap"
-                      }
-                    </T>
-                  </p>
-                </div>
-              </label>
-            )}
-
-            {!midtransEnabled && (
-              <>
-                {/* Virtual Account / Transfer Bank (fallback manual jika Midtrans nonaktif) */}
-                <div
-                  className={`rounded-none border transition ${
-                    metodePembayaran === "TRANSFER_MANUAL"
-                      ? "border-[#171717] bg-[#FFFDF2] ring-1 ring-[#FFD400]"
-                      : "border-[#E5E7EB] bg-white hover:border-[#171717]"
-                  }`}
-                >
-                  <label className="flex cursor-pointer items-start gap-3 p-3.5">
-                    <input
-                      type="radio"
-                      name="metode-pembayaran"
-                      checked={metodePembayaran === "TRANSFER_MANUAL"}
-                      onChange={() =>
-                        onPilihMetodePembayaran("TRANSFER_MANUAL")
-                      }
-                      className="mt-0.5 size-4 accent-[#171717]"
-                    />
-                    <Building2 className="mt-0.5 size-4 shrink-0 text-[#171717]" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-black text-[#171717]">
-                        Virtual Account / Transfer Bank
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-[#737373]">
-                        <T>
-                          {
-                            "Transfer melalui Virtual Account (BCA, Mandiri, BNI, BRI)"
-                          }
-                        </T>
-                      </p>
-                    </div>
-                  </label>
-
-                  {metodePembayaran === "TRANSFER_MANUAL" && (
-                    <div className="border-t border-[#E5E7EB] px-3.5 py-2.5">
-                      <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#525252]">
-                        <T>{"Pilih Bank Virtual Account:"}</T>
-                      </p>
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {DAFTAR_BANK_VA.map((bank) => (
-                          <button
-                            key={bank}
-                            type="button"
-                            onClick={() => onPilihBankVa(bank)}
-                            className={`h-8 rounded-none border text-[11px] font-black transition ${
-                              bankVa === bank
-                                ? "border-[#171717] bg-[#FFD400] text-[#171717]"
-                                : "border-[#D4D4D4] bg-white text-[#525252] hover:border-[#171717]"
-                            }`}
-                          >
-                            <T>{bank}</T>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* QRIS (fallback manual jika Midtrans nonaktif) */}
-                <label
-                  className={`flex cursor-pointer items-start gap-3 rounded-none border p-3.5 transition ${
-                    metodePembayaran === "QRIS_MANUAL"
-                      ? "border-[#171717] bg-[#FFFDF2] ring-1 ring-[#FFD400]"
-                      : "border-[#E5E7EB] bg-white hover:border-[#171717]"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="metode-pembayaran"
-                    checked={metodePembayaran === "QRIS_MANUAL"}
-                    onChange={() => onPilihMetodePembayaran("QRIS_MANUAL")}
-                    className="mt-0.5 size-4 accent-[#171717]"
-                  />
-                  <QrCode className="mt-0.5 size-4 shrink-0 text-[#171717]" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-black text-[#171717]">
-                      QRIS &amp; E-Wallet
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-[#737373]">
-                      <T>
-                        {
-                          "Scan QRIS resmi via OVO, DANA, GoPay, ShopeePay, atau m-Banking"
-                        }
-                      </T>
-                    </p>
-                  </div>
-                </label>
-              </>
-            )}
-
-            {/* COD */}
-            <label
-              className={`flex cursor-pointer items-start gap-3 rounded-none border p-3.5 transition ${
-                metodePembayaran === "COD"
-                  ? "border-[#171717] bg-[#FFFDF2] ring-1 ring-[#FFD400]"
-                  : "border-[#E5E7EB] bg-white hover:border-[#171717]"
-              }`}
-            >
-              <input
-                type="radio"
-                name="metode-pembayaran"
-                checked={metodePembayaran === "COD"}
-                onChange={() => onPilihMetodePembayaran("COD")}
-                className="mt-0.5 size-4 accent-[#171717]"
-              />
-              <Banknote className="mt-0.5 size-4 shrink-0 text-[#171717]" />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-black text-[#171717]">
-                  <T>{"Bayar di Tempat (COD)"}</T>
-                </p>
-                <p className="mt-0.5 text-[11px] text-[#737373]">
-                  <T>{"Bayar tunai langsung saat paket tiba di alamat Anda"}</T>
-                </p>
-              </div>
-            </label>
-          </div>
+          <MetodePembayaran
+            tersedia={midtransEnabled}
+            isProduction={midtransIsProduction}
+            sedangMemuat={sedangMemuatPembayaran}
+          />
         </section>
 
         {/* Ringkasan Pesanan */}
@@ -861,7 +691,8 @@ export function TahapPengiriman({
           <button
             type="button"
             onClick={onLanjutKonfirmasi}
-            className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wider text-[#171717] transition hover:bg-[#E5BE00]"
+            disabled={!midtransEnabled}
+            className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wider text-[#171717] transition hover:bg-[#E5BE00] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span>
               <T>{"Lanjut ke Review Pesanan"}</T>

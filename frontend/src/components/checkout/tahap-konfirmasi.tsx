@@ -16,15 +16,11 @@ import {
 } from "lucide-react";
 
 import type {
-  BankVirtualAccount,
   KurirPengiriman,
   VoucherTerpilih,
 } from "@/features/checkout/checkout-draft.store";
 import type { ItemKeranjang } from "@/features/keranjang/keranjang.types";
-import type {
-  AlamatPesanan,
-  MetodePembayaran,
-} from "@/features/pesanan/pesanan.types";
+import type { AlamatPesanan } from "@/features/pesanan/pesanan.types";
 import { formatRupiah } from "@/lib/format-rupiah";
 
 import type { InfoPelangganCheckout } from "./tahap-pengiriman";
@@ -33,8 +29,6 @@ interface TahapKonfirmasiProps {
   readonly pelanggan: InfoPelangganCheckout;
   readonly alamat: AlamatPesanan;
   readonly kurirAktif: KurirPengiriman;
-  readonly metodePembayaran: MetodePembayaran;
-  readonly bankVa: BankVirtualAccount;
   readonly catatan: string;
   readonly items: ItemKeranjang[];
   readonly totalQty: number;
@@ -43,45 +37,15 @@ interface TahapKonfirmasiProps {
   readonly setujuSyarat: boolean;
   readonly onToggleSetujuSyarat: (value: boolean) => void;
   readonly sedangMembuat: boolean;
+  readonly pembayaranTersedia: boolean;
   readonly onKembaliUbah: () => void;
   readonly onBuatPesanan: () => void;
-}
-
-function labelMetodeBayar(
-  metode: MetodePembayaran,
-  bankVa: BankVirtualAccount,
-): { judul: string; deskripsi: string } {
-  if (metode === "MIDTRANS") {
-    return {
-      judul: "Midtrans Payment Gateway",
-      deskripsi:
-        "Pembayaran instan via Virtual Account, QRIS, GoPay, OVO, DANA, atau Kartu (Midtrans Snap)",
-    };
-  }
-  if (metode === "TRANSFER_MANUAL") {
-    return {
-      judul: `Virtual Account (${bankVa})`,
-      deskripsi: `Pembayaran melalui Virtual Account / Transfer Bank ${bankVa}`,
-    };
-  }
-  if (metode === "COD") {
-    return {
-      judul: "Bayar di Tempat (COD)",
-      deskripsi: "Pembayaran tunai langsung saat kurir tiba",
-    };
-  }
-  return {
-    judul: "QRIS & E-Wallet",
-    deskripsi: "Scan QRIS resmi ZUGOCAM via m-Banking / e-Wallet",
-  };
 }
 
 export function TahapKonfirmasi({
   pelanggan,
   alamat,
   kurirAktif,
-  metodePembayaran,
-  bankVa,
   catatan,
   items,
   totalQty,
@@ -90,10 +54,10 @@ export function TahapKonfirmasi({
   setujuSyarat,
   onToggleSetujuSyarat,
   sedangMembuat,
+  pembayaranTersedia,
   onKembaliUbah,
   onBuatPesanan,
 }: TahapKonfirmasiProps) {
-  const infoBayar = labelMetodeBayar(metodePembayaran, bankVa);
   const diskonVoucher = voucher
     ? Math.min(voucher.discountAmount, subtotal)
     : 0;
@@ -240,10 +204,12 @@ export function TahapKonfirmasi({
 
           <div className="mt-3 text-xs">
             <p className="font-bold text-[#171717]">
-              <T>{infoBayar.judul}</T>
+              <T>{"Midtrans Payment Gateway"}</T>
             </p>
             <p className="mt-0.5 text-[#525252]">
-              <T>{infoBayar.deskripsi}</T>
+              <T>
+                {"Pilih metode pembayaran yang tersedia di halaman Midtrans."}
+              </T>
             </p>
           </div>
         </div>
@@ -385,7 +351,7 @@ export function TahapKonfirmasi({
 
           <button
             type="button"
-            disabled={sedangMembuat || !setujuSyarat}
+            disabled={sedangMembuat || !setujuSyarat || !pembayaranTersedia}
             onClick={onBuatPesanan}
             className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-none bg-[#FFD400] px-4 text-xs font-black uppercase tracking-wider text-[#171717] transition hover:bg-[#E5BE00] disabled:cursor-not-allowed disabled:opacity-45"
           >

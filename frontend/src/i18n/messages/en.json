@@ -1584,5 +1584,16 @@
   "Memuat desa/kelurahan...": "Loading villages...",
   "Pilih kecamatan dahulu": "Select district first",
   "Pilih Desa / Kelurahan": "Select Village / Subdistrict",
-  "Contoh: 80227": "Example: 80227"
+  "Contoh: 80227": "Example: 80227",
+  "Pilih Virtual Account, QRIS, e-wallet, atau kartu sesuai pilihan yang tersedia di halaman pembayaran Midtrans.": "Choose a Virtual Account, QRIS, e-wallet, or card from the options available on the Midtrans payment page.",
+  "Pilih metode pembayaran yang tersedia di halaman Midtrans.": "Choose an available payment method on the Midtrans page.",
+  "Pembayaran Midtrans sedang tidak tersedia. Silakan coba lagi nanti.": "Midtrans payments are currently unavailable. Please try again later.",
+  "Memuat metode pembayaran...": "Loading payment methods...",
+  "VA Bank, QRIS & E-Wallet via Midtrans": "Bank VA, QRIS & E-Wallet via Midtrans",
+  "Pilih QRIS di halaman Midtrans dan ikuti instruksi pembayaran yang tersedia.": "Choose QRIS on the Midtrans page and follow the payment instructions.",
+  "Gunakan Virtual Account yang diterbitkan Midtrans untuk pesanan Anda.": "Use the Virtual Account issued by Midtrans for your order.",
+  "Pilih e-wallet yang tersedia di halaman pembayaran Midtrans.": "Choose an available e-wallet on the Midtrans payment page.",
+  "Seluruh pembayaran pesanan baru diproses melalui Midtrans. Pilih metode yang tersedia dan ikuti instruksi untuk nomor pesananmu.": "All new order payments are processed through Midtrans. Choose an available method and follow the instructions for your order number.",
+  "Seluruh pembayaran diproses melalui Midtrans. Pilih Virtual Account, QRIS, e-wallet, atau kartu sesuai pilihan yang tersedia di halaman pembayaran Midtrans.": "All payments are processed through Midtrans. Choose a Virtual Account, QRIS, e-wallet, or card from the options available on the Midtrans payment page.",
+  "Transfer manual tidak lagi tersedia. Hubungi layanan pelanggan untuk bantuan pesanan ini.": "Manual bank transfers are no longer available. Contact customer service for help with this order."
 }

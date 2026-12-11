@@ -1,9 +1,6 @@
-// Metode pembayaran yang tersedia pada checkout MVP.
+// Metode pembayaran pada riwayat pesanan, termasuk metode lama.
 export type MetodePembayaran =
-  | "MIDTRANS"
-  | "QRIS_MANUAL"
-  | "TRANSFER_MANUAL"
-  | "COD";
+  "MIDTRANS" | "QRIS_MANUAL" | "TRANSFER_MANUAL" | "COD";
 
 // Status perjalanan pesanan.
 export type StatusPesanan =
@@ -53,7 +50,7 @@ export interface BuatPesananInput {
   customerEmail: string;
   customerPhone: string;
   shippingAddress: AlamatPesanan;
-  paymentMethod: MetodePembayaran;
+  paymentMethod: "MIDTRANS";
   shipping?: InfoPengirimanPesananInput;
   promoCode?: string | null;
   customerNote?: string;

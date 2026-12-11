@@ -163,7 +163,7 @@ export const DAFTAR_FAQ: readonly FaqItem[] = [
     category: "PEMBAYARAN",
     question: "Metode pembayaran apa saja yang tersedia?",
     answer:
-      "Tersedia pembayaran melalui Transfer Bank, Virtual Account (BCA, Mandiri, BNI, BRI), QRIS, E-Wallet, dan layanan pembayaran lain yang tampil di halaman checkout untuk verifikasi cepat.",
+      "Seluruh pembayaran diproses melalui Midtrans. Pilih Virtual Account, QRIS, e-wallet, atau kartu sesuai pilihan yang tersedia di halaman pembayaran Midtrans.",
   },
   {
     id: "konfirmasi-pembayaran",
