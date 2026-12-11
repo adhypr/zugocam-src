@@ -2,17 +2,10 @@
 import { T } from "@/i18n/text";
 
 import Link from "next/link";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
+import type { NamaIkonZugocam } from "@/components/ui/ikon-zugocam";
 
-import {
-  Aperture,
-  ArrowRight,
-  Camera,
-  Film,
-  Grid2X2,
-  Package,
-  Plane,
-  Video,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { useDaftarKategori } from "@/features/kategori/kategori.hooks";
 
@@ -49,15 +42,21 @@ const kategoriDefault: readonly ItemKategoriVisual[] = [
   { nama: "Aksesori", slug: "aksesori", href: "/produk?kategori=aksesori" },
 ];
 
-function pilihIkonKategori(slug: string, nama: string) {
+function pilihIkonKategori(slug: string, nama: string): NamaIkonZugocam {
   const teks = `${slug} ${nama}`.toLowerCase();
 
-  if (teks.includes("lensa") || teks.includes("lens")) return Aperture;
-  if (teks.includes("drone") || teks.includes("aerial")) return Plane;
-  if (teks.includes("video") || teks.includes("action")) return Video;
-  if (teks.includes("studio") || teks.includes("aksesori")) return Package;
-  if (teks.includes("film") || teks.includes("pocket")) return Film;
-  return Camera;
+  if (teks.includes("lensa") || teks.includes("lens")) return "lensa";
+  if (teks.includes("drone") || teks.includes("aerial")) return "drone";
+  if (teks.includes("video") || teks.includes("action")) return "kamera";
+  if (
+    teks.includes("studio") ||
+    teks.includes("aksesori") ||
+    teks.includes("accessor") ||
+    teks.includes("tripod")
+  )
+    return "aksesori";
+  if (teks.includes("film") || teks.includes("pocket")) return "kamera";
+  return "kamera";
 }
 
 export function JelajahiKategori({
@@ -113,7 +112,7 @@ export function JelajahiKategori({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         {daftarTampil.map((item, idx) => {
-          const Icon = pilihIkonKategori(item.slug, item.nama);
+          const ikon = pilihIkonKategori(item.slug, item.nama);
           const isAktif =
             activeSlug !== undefined ? activeSlug === item.slug : idx === 0;
 
@@ -131,9 +130,9 @@ export function JelajahiKategori({
                 onClick={() => onSelectCategory(item.slug)}
                 className={cardClass}
               >
-                <Icon
-                  size={28}
-                  strokeWidth={1.7}
+                <IkonZugocam
+                  nama={ikon}
+                  ukuran={56}
                   className="transition-transform group-hover:scale-105"
                 />
                 <span className="line-clamp-1 text-[11px] font-black uppercase tracking-wide">
@@ -145,9 +144,9 @@ export function JelajahiKategori({
 
           return (
             <Link key={item.slug} href={item.href} className={cardClass}>
-              <Icon
-                size={28}
-                strokeWidth={1.7}
+              <IkonZugocam
+                nama={ikon}
+                ukuran={56}
                 className="transition-transform group-hover:scale-105"
               />
               <span className="line-clamp-1 text-[11px] font-black uppercase tracking-wide">
@@ -167,9 +166,9 @@ export function JelajahiKategori({
                 : "bg-white text-[#171717] hover:bg-[#FFFBEB]"
             }`}
           >
-            <Grid2X2
-              size={28}
-              strokeWidth={1.7}
+            <IkonZugocam
+              nama="produkAsli"
+              ukuran={56}
               className="transition-transform group-hover:scale-105"
             />
             <span className="text-[11px] font-black uppercase tracking-wide">
@@ -181,9 +180,9 @@ export function JelajahiKategori({
             href="/kategori"
             className="group flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-4 text-center text-[#171717] shadow-[4px_4px_0px_0px_#171717] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFBEB] hover:shadow-[6px_6px_0px_0px_#171717]"
           >
-            <Grid2X2
-              size={28}
-              strokeWidth={1.7}
+            <IkonZugocam
+              nama="produkAsli"
+              ukuran={56}
               className="transition-transform group-hover:scale-105"
             />
             <span className="text-[11px] font-black uppercase tracking-wide">

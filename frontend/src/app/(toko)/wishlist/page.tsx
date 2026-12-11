@@ -1,4 +1,6 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
+
 import { T } from "@/i18n/text";
 import { useBahasa } from "@/i18n/language.store";
 
@@ -365,7 +367,7 @@ export default function HalamanWishlist() {
             ) : wishlistItems.length === 0 ? (
               <div className="rounded-none border border-dashed border-[#D4D4D4] bg-white px-6 py-16 text-center">
                 <div className="mx-auto flex size-14 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
-                  <Heart className="size-7" />
+                  <IkonZugocam nama="favorit" ukuran={64} />
                 </div>
                 <h2 className="mt-4 text-base font-black uppercase text-[#171717]">
                   <T>{"Wishlist Masih Kosong"}</T>

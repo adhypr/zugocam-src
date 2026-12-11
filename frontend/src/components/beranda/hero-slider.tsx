@@ -5,14 +5,12 @@ import { usePanelPencarianEza } from "@/features/ai-chat/panel-pencarian.store";
 
 import { useState } from "react";
 import Link from "next/link";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 
 import {
-  Aperture,
   ArrowRight,
-  Camera,
   ChevronLeft,
   ChevronRight,
-  Plane,
   ShieldCheck,
 } from "lucide-react";
 
@@ -69,12 +67,12 @@ const daftarSlide: readonly SlideHero[] = [
 
 function SlideIcon({ type }: { readonly type: SlideHero["icon"] }) {
   if (type === "lens") {
-    return <Aperture size={92} strokeWidth={1.3} className="text-[#FFD400]" />;
+    return <IkonZugocam nama="lensa" ukuran={144} />;
   }
   if (type === "drone") {
-    return <Plane size={92} strokeWidth={1.3} className="text-[#FFD400]" />;
+    return <IkonZugocam nama="drone" ukuran={144} />;
   }
-  return <Camera size={92} strokeWidth={1.3} className="text-[#FFD400]" />;
+  return <IkonZugocam nama="kamera" ukuran={144} />;
 }
 
 export function HeroSlider() {

@@ -1,4 +1,6 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
+
 import { getIntlLocale } from "@/i18n/language.store";
 import { useBahasa } from "@/i18n/language.store";
 
@@ -10,7 +12,6 @@ import {
   ArrowRight,
   Calendar,
   Camera,
-  Check,
   CheckCircle2,
   CreditCard,
   FileText,
@@ -19,7 +20,6 @@ import {
   ReceiptText,
   ShoppingCart,
   Truck,
-  X,
   XCircle,
 } from "lucide-react";
 
@@ -64,18 +64,11 @@ export function TampilanHasilPembayaran({
     <div className="space-y-6">
       {/* Banner Utama Berhasil / Gagal */}
       <section className="rounded-none border border-[#E5E7EB] bg-white px-6 py-10 text-center">
-        <div
-          className={`mx-auto flex size-14 items-center justify-center rounded-none border-4 ${
-            berhasil
-              ? "border-emerald-500 bg-emerald-50 text-emerald-600"
-              : "border-red-500 bg-red-50 text-red-600"
-          }`}
-        >
-          {berhasil ? (
-            <Check className="size-8 stroke-[3]" />
-          ) : (
-            <X className="size-8 stroke-[3]" />
-          )}
+        <div className="mx-auto flex size-24 items-center justify-center">
+          <IkonZugocam
+            nama={berhasil ? "pembayaranBerhasil" : "pembayaranGagal"}
+            ukuran={96}
+          />
         </div>
 
         <div className="mt-5 inline-block">

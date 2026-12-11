@@ -1,11 +1,13 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
+
 import { T } from "@/i18n/text";
 import { useBahasa } from "@/i18n/language.store";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
-import { Bot, ChevronDown, Search, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 
 import { PanelEza } from "@/components/ai-chat/panel-eza";
 import { usePanelPencarianEza } from "@/features/ai-chat/panel-pencarian.store";
@@ -206,7 +208,7 @@ export function PencarianGlobal() {
                 : "border-[#E5E7EB] bg-[#FAFAFB] text-[#171717] hover:border-[#FFD400] hover:bg-[#FFFBDB]"
             }`}
           >
-            <Bot size={14} className="text-[#D6AC00]" />
+            <IkonZugocam nama="eza" ukuran={22} />
             <span>
               <T>{"Tanya Eza"}</T>
             </span>

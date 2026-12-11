@@ -1,10 +1,12 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
+
 import { T } from "@/i18n/text";
 import { useBahasa } from "@/i18n/language.store";
 
 import { useEffect, useRef, useMemo } from "react";
 
-import { Bot, RotateCcw, Sparkles, X } from "lucide-react";
+import { RotateCcw, Sparkles, X } from "lucide-react";
 
 import { useKirimPesanEza } from "@/features/ai-chat/ai-chat.hooks";
 import {
@@ -156,7 +158,7 @@ export function PanelEza({
       <header className="flex shrink-0 items-center justify-between border-b border-neutral-100 bg-neutral-950 px-4 py-4 text-white">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-2xl bg-yellow-400 text-neutral-950">
-            <Bot className="size-5" />
+            <IkonZugocam nama="eza" ukuran={40} />
           </div>
 
           <div>

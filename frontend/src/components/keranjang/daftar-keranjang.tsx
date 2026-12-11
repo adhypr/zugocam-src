@@ -1,11 +1,13 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
+
 import { T } from "@/i18n/text";
 
 import { useEffect } from "react";
 
 import Link from "next/link";
 
-import { ArrowRight, Heart, LockKeyhole, ShoppingBag } from "lucide-react";
+import { ArrowRight, Heart, LockKeyhole } from "lucide-react";
 
 import { usePenggunaAktif } from "@/features/autentikasi/autentikasi.hooks";
 import { useKeranjangStore } from "@/features/keranjang/keranjang.store";
@@ -102,7 +104,7 @@ export function DaftarKeranjang() {
     return (
       <div className="flex flex-col items-center justify-center rounded-none border border-dashed border-neutral-300 bg-white px-6 py-16 text-center">
         <div className="flex size-16 items-center justify-center rounded-none bg-yellow-100 text-yellow-700">
-          <ShoppingBag className="size-8" />
+          <IkonZugocam nama="keranjang" ukuran={64} />
         </div>
 
         <h2 className="mt-5 text-xl font-extrabold text-neutral-950">

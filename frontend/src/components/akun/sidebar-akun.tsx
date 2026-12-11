@@ -1,4 +1,6 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
+
 import { T } from "@/i18n/text";
 import { useBahasa } from "@/i18n/language.store";
 
@@ -20,6 +22,18 @@ import {
   Truck,
   User,
 } from "lucide-react";
+
+const ilustrasiMenu: Readonly<
+  Record<string, import("@/components/ui/ikon-zugocam").NamaIkonZugocam>
+> = {
+  "/akun/profil-saya": "profil",
+  "/akun/alamat-saya": "alamat",
+  "/akun/pesanan-saya": "pesanan",
+  "/akun/lacak-pesanan": "pelacakan",
+  "/akun/review-saya": "ulasan",
+  "/akun/pengembalian-refund": "retur",
+  "/akun/keamanan-akun": "garansi",
+};
 
 export const MENU_AKUN = [
   {
@@ -123,7 +137,7 @@ export function SidebarAkun({
       {/* Header Profil Singkat */}
       <div className="flex items-center gap-3 border-b border-[#E5E7EB] p-4">
         <div className="flex size-14 shrink-0 items-center justify-center rounded-none bg-[#E5E7EB] text-[#404040]">
-          <User className="size-8 stroke-[1.75]" />
+          <IkonZugocam nama="profil" ukuran={56} />
         </div>
 
         <div className="min-w-0 flex-1">
@@ -142,6 +156,7 @@ export function SidebarAkun({
       <nav aria-label={t("Navigasi akun saya")} className="py-1.5">
         {MENU_AKUN.map((item) => {
           const Icon = item.icon;
+          const ilustrasi = ilustrasiMenu[item.href];
           const aktif = item.exact
             ? pathname === item.href
             : pathname.startsWith(item.href);
@@ -156,11 +171,15 @@ export function SidebarAkun({
                   : "font-semibold text-[#262626] hover:bg-[#F9FAFB] hover:text-[#171717]"
               }`}
             >
-              <Icon
-                className={`size-4 shrink-0 ${
-                  aktif ? "text-[#171717]" : "text-[#404040]"
-                }`}
-              />
+              {ilustrasi ? (
+                <IkonZugocam nama={ilustrasi} ukuran={28} />
+              ) : (
+                <Icon
+                  className={`size-4 shrink-0 ${
+                    aktif ? "text-[#171717]" : "text-[#404040]"
+                  }`}
+                />
+              )}
               <span className="flex-1 truncate">
                 <T>{item.label}</T>
               </span>

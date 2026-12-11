@@ -1,4 +1,6 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
+
 import { T } from "@/i18n/text";
 import { useBahasa } from "@/i18n/language.store";
 
@@ -17,7 +19,6 @@ import {
   LockKeyhole,
   Minus,
   Plus,
-  ShoppingBag,
   ShoppingCart,
   Tag,
   Trash2,
@@ -404,7 +405,7 @@ export function KontenKeranjang() {
         ) : items.length === 0 ? (
           <div className="mx-auto flex max-w-2xl flex-col items-center justify-center rounded-none border border-dashed border-[#D4D4D4] bg-white px-6 py-16 text-center">
             <div className="flex size-16 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
-              <ShoppingBag className="size-8" />
+              <IkonZugocam nama="keranjang" ukuran={64} />
             </div>
 
             <h2 className="mt-5 text-xl font-black uppercase text-[#171717]">

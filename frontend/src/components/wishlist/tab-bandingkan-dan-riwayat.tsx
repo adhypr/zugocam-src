@@ -1,15 +1,10 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 import { T } from "@/i18n/text";
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowLeftRight,
-  ArrowRight,
-  Camera,
-  Clock,
-  Trash2,
-} from "lucide-react";
+import { ArrowRight, Camera, Clock, Trash2 } from "lucide-react";
 
 import { TabelPerbandinganProduk } from "@/components/produk/tabel-perbandingan-produk";
 import type { ProdukKeranjang } from "@/features/keranjang/keranjang.types";
@@ -34,7 +29,7 @@ export function TabBandingkan({
     return (
       <div className="rounded-none border border-dashed border-[#D4D4D4] bg-white px-6 py-16 text-center">
         <div className="mx-auto flex size-14 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
-          <ArrowLeftRight className="size-7" />
+          <IkonZugocam nama="perbandingan" ukuran={64} />
         </div>
         <h2 className="mt-4 text-base font-black uppercase text-[#171717]">
           <T>{"Belum Ada Produk Dibandingkan"}</T>
