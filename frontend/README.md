@@ -14,3 +14,19 @@ domain web.
 
 Jalankan `npm run test:auth` untuk menguji verifikasi sesi, kegagalan cookie,
 pemulihan profil setelah 401, serta pembersihan data saat berganti akun/logout.
+
+## Editor FAQ
+
+Buka `/admin/pengaturan` → **FAQ Pembeli** untuk menambah atau mengedit
+pertanyaan, jawaban, kategori, urutan, dan status FAQ. Tab FAQ menggunakan
+`/admin/faqs` dan tetap dapat dibuka jika endpoint pengaturan toko gagal.
+Hak akses ADMIN tetap diperiksa oleh backend.
+
+Halaman `/faq` dan pusat bantuan menggunakan `/faqs`, termasuk pagination.
+Hanya FAQ yang diterbitkan oleh backend yang tampil kepada pembeli.
+Draft dan arsip tetap tersedia dalam editor admin. FAQ statis lama tidak
+digunakan sebagai pengganti jika API gagal atau database kosong; isi dan
+publikasikan FAQ melalui editor. Tidak ada pemindahan data produksi otomatis.
+
+Jalankan `npm run test:faq` untuk memeriksa kontrak API editor, pagination,
+kegagalan akses/simpan, serta respons publik kosong atau gagal.

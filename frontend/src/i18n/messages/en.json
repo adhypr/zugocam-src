@@ -1595,5 +1595,8 @@
   "Pilih e-wallet yang tersedia di halaman pembayaran Midtrans.": "Choose an available e-wallet on the Midtrans payment page.",
   "Seluruh pembayaran pesanan baru diproses melalui Midtrans. Pilih metode yang tersedia dan ikuti instruksi untuk nomor pesananmu.": "All new order payments are processed through Midtrans. Choose an available method and follow the instructions for your order number.",
   "Seluruh pembayaran diproses melalui Midtrans. Pilih Virtual Account, QRIS, e-wallet, atau kartu sesuai pilihan yang tersedia di halaman pembayaran Midtrans.": "All payments are processed through Midtrans. Choose a Virtual Account, QRIS, e-wallet, or card from the options available on the Midtrans payment page.",
-  "Transfer manual tidak lagi tersedia. Hubungi layanan pelanggan untuk bantuan pesanan ini.": "Manual bank transfers are no longer available. Contact customer service for help with this order."
+  "Transfer manual tidak lagi tersedia. Hubungi layanan pelanggan untuk bantuan pesanan ini.": "Manual bank transfers are no longer available. Contact customer service for help with this order.",
+  "Memuat FAQ...": "Loading FAQs...",
+  "FAQ belum dapat dimuat. Silakan coba lagi.": "FAQs could not be loaded. Please try again.",
+  "Belum ada FAQ yang dipublikasikan.": "No FAQs have been published yet."
 }

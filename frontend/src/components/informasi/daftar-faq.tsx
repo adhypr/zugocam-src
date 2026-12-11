@@ -1,22 +1,21 @@
 "use client";
 
+import { useFaqPublik } from "@/features/faq/faq.hooks";
+import { StatusFaq } from "./status-faq";
 import { T } from "@/i18n/text";
 import { useBahasa } from "@/i18n/language.store";
 import { useMemo, useState } from "react";
 import { Plus, Search, X } from "lucide-react";
 
-import {
-  DAFTAR_FAQ,
-  FAQ_KATEGORI,
-  FAQ_LABEL_MAP,
-  type FaqKategori,
-} from "@/features/informasi/bantuan.data";
-
 export function DaftarFaq() {
   const { t, bahasa } = useBahasa();
-  const [kategoriAktif, setKategoriAktif] = useState<"ALL" | FaqKategori>(
-    "ALL",
-  );
+  const {
+    query: faqQuery,
+    daftar: DAFTAR_FAQ,
+    kategori: FAQ_KATEGORI,
+    labelMap: FAQ_LABEL_MAP,
+  } = useFaqPublik();
+  const [kategoriAktif, setKategoriAktif] = useState<string>("ALL");
   const [kataKunci, setKataKunci] = useState("");
   const [idTerbuka, setIdTerbuka] = useState<string | null>(null);
 
@@ -27,20 +26,28 @@ export function DaftarFaq() {
         return false;
       return (
         !query ||
-        [item.question, item.answer, FAQ_LABEL_MAP[item.category]].some(
-          (teks) => t(teks).toLowerCase().includes(query),
-        )
+        [
+          item.question,
+          item.answer,
+          FAQ_LABEL_MAP[item.category] ?? item.category,
+        ].some((teks) => t(teks).toLowerCase().includes(query))
       );
     });
-  }, [kategoriAktif, kataKunci, bahasa, t]);
+  }, [kategoriAktif, kataKunci, bahasa, t, DAFTAR_FAQ, FAQ_LABEL_MAP]);
 
-  function pilihKategori(kategori: "ALL" | FaqKategori) {
+  function pilihKategori(kategori: string) {
     setKategoriAktif(kategori);
     setIdTerbuka(null);
   }
 
   return (
     <div className="space-y-7">
+      <StatusFaq
+        isPending={faqQuery.isPending}
+        error={faqQuery.error}
+        kosong={DAFTAR_FAQ.length === 0}
+        onRetry={() => void faqQuery.refetch()}
+      />
       <div className="border border-[#E5E7EB] bg-white p-4 sm:p-5">
         <label
           htmlFor="faq-search-input"
@@ -122,7 +129,9 @@ export function DaftarFaq() {
         </div>
       </div>
 
-      {daftarTersaring.length === 0 ? (
+      {faqQuery.isPending ||
+      faqQuery.isError ||
+      DAFTAR_FAQ.length === 0 ? null : daftarTersaring.length === 0 ? (
         <div className="border border-dashed border-[#D4D4D4] bg-white px-5 py-12 text-center">
           <Search
             aria-hidden="true"
@@ -201,7 +210,7 @@ export function DaftarFaq() {
                           id={`faq-jawaban-${item.id}`}
                           hidden={!terbuka}
                           aria-labelledby={`faq-tombol-${item.id}`}
-                          className="border-t border-[#E5E7EB] px-4 py-4 text-sm leading-7 text-[#525866] sm:px-5"
+                          className="whitespace-pre-wrap border-t border-[#E5E7EB] px-4 py-4 text-sm leading-7 text-[#525866] sm:px-5"
                         >
                           <T>{item.answer}</T>
                         </div>

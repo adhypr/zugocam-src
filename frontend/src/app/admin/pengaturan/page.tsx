@@ -5,13 +5,14 @@ import { useState } from "react";
 
 import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 
+import { TabFaqAdmin } from "@/components/admin/pengaturan/tab-faq-admin";
 import { TabAkunAdmin } from "@/components/admin/pengaturan/tab-akun-admin";
 import { TabPengaturanToko } from "@/components/admin/pengaturan/tab-pengaturan-toko";
 import { TabSistemModul } from "@/components/admin/pengaturan/tab-sistem-modul";
 import { usePengaturanAdmin } from "@/features/pengaturan/pengaturan.hooks";
 import { ApiError } from "@/lib/api-client";
 
-type TabAktif = "toko" | "akun" | "sistem";
+type TabAktif = "toko" | "akun" | "sistem" | "faq";
 
 export default function AdminPengaturanPage() {
   const [tabAktif, setTabAktif] = useState<TabAktif>("toko");
@@ -75,35 +76,45 @@ export default function AdminPengaturanPage() {
           <IkonZugocam nama="sistem" ukuran={28} />
           Sistem &amp; Integrasi
         </button>
+        <button
+          type="button"
+          onClick={() => setTabAktif("faq")}
+          className={`inline-flex min-h-11 items-center gap-2 border border-[#171717] px-4 text-xs font-black uppercase ${tabAktif === "faq" ? "bg-[#FFD400] text-[#171717] shadow-[3px_3px_0px_0px_#171717]" : "bg-white text-[#525252]"}`}
+        >
+          <IkonZugocam nama="artikel" ukuran={28} /> FAQ Pembeli
+        </button>
       </div>
 
       {/* Error State */}
-      {pengaturanQuery.isError && tabAktif !== "akun" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>
-              {pengaturanQuery.error instanceof ApiError &&
-              pengaturanQuery.error.status === 404
-                ? 'Endpoint /api/v1/admin/settings belum tersedia di server backend (404). Tab "Pengguna & Keamanan" tetap dapat digunakan.'
-                : pengaturanQuery.error instanceof Error
-                  ? pengaturanQuery.error.message
-                  : "Gagal memuat data pengaturan dari server."}
-            </span>
+      {pengaturanQuery.isError &&
+        (tabAktif === "toko" || tabAktif === "sistem") && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>
+                {pengaturanQuery.error instanceof ApiError &&
+                pengaturanQuery.error.status === 404
+                  ? 'Endpoint /api/v1/admin/settings belum tersedia di server backend (404). Tab "Pengguna & Keamanan" tetap dapat digunakan.'
+                  : pengaturanQuery.error instanceof Error
+                    ? pengaturanQuery.error.message
+                    : "Gagal memuat data pengaturan dari server."}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void pengaturanQuery.refetch()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Coba Lagi
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => void pengaturanQuery.refetch()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Coba Lagi
-          </button>
-        </div>
-      )}
+        )}
 
       {/* Konten Tab */}
-      {tabAktif === "akun" ? (
+      {tabAktif === "faq" ? (
+        <TabFaqAdmin />
+      ) : tabAktif === "akun" ? (
         <TabAkunAdmin />
       ) : pengaturanQuery.isLoading ? (
         <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-gray-200/80 bg-white py-16 text-sm text-gray-500">

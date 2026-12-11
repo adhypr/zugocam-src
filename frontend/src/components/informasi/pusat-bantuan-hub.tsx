@@ -1,4 +1,6 @@
 "use client";
+import { useFaqPublik } from "@/features/faq/faq.hooks";
+import { StatusFaq } from "./status-faq";
 import { T } from "@/i18n/text";
 import { useBahasa } from "@/i18n/language.store";
 
@@ -34,14 +36,10 @@ import {
 } from "lucide-react";
 
 import {
-  DAFTAR_FAQ,
   DAFTAR_KEBIJAKAN_RINGKAS,
-  FAQ_KATEGORI,
-  FAQ_LABEL_MAP,
   KATEGORI_BANTUAN,
   STORE_CONTACT,
   TOPIK_POPULER,
-  type FaqKategori,
   type IkonBantuanKey,
   type KategoriBantuanItem,
   type KebijakanTabId,
@@ -202,6 +200,12 @@ function SectionHeading({
  */
 export function PusatBantuanHub() {
   const { t, bahasa } = useBahasa();
+  const {
+    query: faqQuery,
+    daftar: DAFTAR_FAQ,
+    kategori: FAQ_KATEGORI,
+    labelMap: FAQ_LABEL_MAP,
+  } = useFaqPublik();
 
   const [inputCari, setInputCari] = useState("");
   const [kataKunci, setKataKunci] = useState("");
@@ -210,7 +214,7 @@ export function PusatBantuanHub() {
     null,
   );
 
-  const [faqKategoriAktif, setFaqKategoriAktif] = useState<FaqKategori>("UMUM");
+  const [faqKategoriAktif, setFaqKategoriAktif] = useState<string>("UMUM");
   const [faqTerbukaId, setFaqTerbukaId] = useState<string | null>(
     "apa-itu-zugocam",
   );
@@ -229,6 +233,11 @@ export function PusatBantuanHub() {
     );
   }, [kataKunci, bahasa, t]);
 
+  const kategoriTerpilih = FAQ_KATEGORI.some(
+    (item) => item.value === faqKategoriAktif,
+  )
+    ? faqKategoriAktif
+    : (FAQ_KATEGORI[0]?.value ?? "UMUM");
   const hasilFaq = useMemo(() => {
     const q = kataKunci.trim().toLowerCase();
     if (!q) return [];
@@ -236,13 +245,15 @@ export function PusatBantuanHub() {
       (item) =>
         t(item.question).toLowerCase().includes(q) ||
         t(item.answer).toLowerCase().includes(q) ||
-        t(FAQ_LABEL_MAP[item.category]).toLowerCase().includes(q),
+        t(FAQ_LABEL_MAP[item.category] ?? item.category)
+          .toLowerCase()
+          .includes(q),
     );
-  }, [kataKunci, bahasa, t]);
+  }, [kataKunci, bahasa, t, DAFTAR_FAQ, FAQ_LABEL_MAP]);
 
   const daftarFaqKategori = useMemo(
-    () => DAFTAR_FAQ.filter((item) => item.category === faqKategoriAktif),
-    [faqKategoriAktif],
+    () => DAFTAR_FAQ.filter((item) => item.category === kategoriTerpilih),
+    [kategoriTerpilih, DAFTAR_FAQ],
   );
 
   useEffect(() => {
@@ -267,7 +278,7 @@ export function PusatBantuanHub() {
     }
   }
 
-  function pilihKategoriFaq(kategori: FaqKategori) {
+  function pilihKategoriFaq(kategori: string) {
     setFaqKategoriAktif(kategori);
     const pertanyaanPertama = DAFTAR_FAQ.find(
       (item) => item.category === kategori,
@@ -710,6 +721,12 @@ export function PusatBantuanHub() {
 
       {/* Pertanyaan yang Sering Diajukan (FAQ) - 2 Kolom */}
       <section id="bagian-faq" className="container-zugocam mt-10">
+        <StatusFaq
+          isPending={faqQuery.isPending}
+          error={faqQuery.error}
+          kosong={DAFTAR_FAQ.length === 0}
+          onRetry={() => void faqQuery.refetch()}
+        />
         <SectionHeading
           title={t("Pertanyaan yang Sering Diajukan (FAQ)")}
           actionLabel={t("Lihat Semua FAQ")}
@@ -720,7 +737,7 @@ export function PusatBantuanHub() {
           {/* Sidebar Kategori FAQ */}
           <div className="rounded-none border border-[#E5E7EB] bg-white lg:col-span-4">
             {FAQ_KATEGORI.map((kat) => {
-              const aktif = faqKategoriAktif === kat.value;
+              const aktif = kategoriTerpilih === kat.value;
               return (
                 <button
                   key={kat.value}
