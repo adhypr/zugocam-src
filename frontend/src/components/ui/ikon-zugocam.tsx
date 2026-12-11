@@ -1,6 +1,10 @@
 import Image from "next/image";
 
 const asetIkon = {
+  promoAktif: "35-promo-aktif.svg",
+  hadiah: "36-hadiah.svg",
+  artikelTerbit: "37-artikel-terbit.svg",
+  sistem: "38-sistem.svg",
   artikel: "31-artikel.svg",
   kategori: "32-kategori.svg",
   promo: "33-promo.svg",

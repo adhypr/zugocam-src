@@ -169,24 +169,28 @@ export default function AdminArtikelPage() {
           value={isLoading ? "—" : stats.total.toLocaleString("id-ID")}
           description="Seluruh artikel tersimpan"
           icon={Newspaper}
+          illustration="artikel"
         />
         <KartuStatistik
           title="Dipublikasikan"
           value={isLoading ? "—" : stats.published.toLocaleString("id-ID")}
           description="Tayang di halaman publik"
           icon={BookOpen}
+          illustration="artikelTerbit"
         />
         <KartuStatistik
           title="Draft"
           value={isLoading ? "—" : stats.draft.toLocaleString("id-ID")}
           description="Menunggu penyuntingan"
           icon={FileEdit}
+          illustration="artikel"
         />
         <KartuStatistik
           title="Kategori Artikel"
           value={isLoading ? "—" : jumlahKategori.toLocaleString("id-ID")}
           description="Topik artikel aktif"
           icon={FolderOpen}
+          illustration="kategori"
         />
       </div>
 

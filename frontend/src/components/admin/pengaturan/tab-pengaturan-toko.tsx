@@ -1,18 +1,9 @@
 "use client";
 
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 import { useEffect, useState, type FormEvent } from "react";
 
-import {
-  Eye,
-  EyeOff,
-  Gift,
-  Loader2,
-  Megaphone,
-  Save,
-  Sparkles,
-  Store,
-  Truck,
-} from "lucide-react";
+import { Eye, EyeOff, Loader2, Save, Sparkles } from "lucide-react";
 
 import { useSimpanPengaturanToko } from "@/features/pengaturan/pengaturan.hooks";
 import type { PengaturanToko } from "@/features/pengaturan/pengaturan.types";
@@ -88,7 +79,7 @@ export function TabPengaturanToko({ initialStore }: TabPengaturanTokoProps) {
       <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-2xs md:p-6">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-[#9A7D00]">
-            <Store className="h-4 w-4" />
+            <IkonZugocam nama="toko" ukuran={36} />
           </span>
           <div>
             <h2 className="text-base font-black text-[#171717]">
@@ -245,7 +236,7 @@ export function TabPengaturanToko({ initialStore }: TabPengaturanTokoProps) {
         <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-2xs md:p-6">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-[#9A7D00]">
-              <Megaphone className="h-4 w-4" />
+              <IkonZugocam nama="notifikasi" ukuran={36} />
             </span>
             <div>
               <h2 className="text-base font-black text-[#171717]">
@@ -280,7 +271,7 @@ export function TabPengaturanToko({ initialStore }: TabPengaturanTokoProps) {
         <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-2xs md:p-6">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-[#9A7D00]">
-              <Truck className="h-4 w-4" />
+              <IkonZugocam nama="pengiriman" ukuran={36} />
             </span>
             <div>
               <h2 className="text-base font-black text-[#171717]">
@@ -350,7 +341,7 @@ export function TabPengaturanToko({ initialStore }: TabPengaturanTokoProps) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-[#9A7D00]">
-              <Gift className="h-4 w-4" />
+              <IkonZugocam nama="hadiah" ukuran={36} />
             </span>
             <div>
               <h2 className="text-base font-black text-[#171717]">

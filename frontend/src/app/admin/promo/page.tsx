@@ -149,6 +149,7 @@ export default function AdminPromoPage() {
           }
           description="Seluruh voucher & promo tercatat"
           icon={Tag}
+          illustration="promo"
         />
 
         <KartuStatistik
@@ -162,6 +163,7 @@ export default function AdminPromoPage() {
           }
           description="Aktif pada halaman ini"
           icon={CheckCircle2}
+          illustration="promoAktif"
         />
 
         <KartuStatistik
@@ -175,6 +177,7 @@ export default function AdminPromoPage() {
           }
           description="Akumulasi pemakaian di halaman ini"
           icon={Gift}
+          illustration="hadiah"
         />
       </section>
 

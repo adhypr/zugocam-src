@@ -1,15 +1,9 @@
 "use client";
 
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 import { useState } from "react";
 
-import {
-  AlertCircle,
-  Loader2,
-  RefreshCw,
-  Server,
-  Shield,
-  Store,
-} from "lucide-react";
+import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 
 import { TabAkunAdmin } from "@/components/admin/pengaturan/tab-akun-admin";
 import { TabPengaturanToko } from "@/components/admin/pengaturan/tab-pengaturan-toko";
@@ -46,39 +40,39 @@ export default function AdminPengaturanPage() {
         <button
           type="button"
           onClick={() => setTabAktif("toko")}
-          className={`inline-flex h-10 items-center gap-2 rounded-none border border-[#171717] px-4 text-xs font-black uppercase transition ${
+          className={`inline-flex min-h-11 items-center gap-2 rounded-none border border-[#171717] px-4 text-xs font-black uppercase transition ${
             tabAktif === "toko"
               ? "bg-[#FFD400] text-[#171717] shadow-[3px_3px_0px_0px_#171717]"
               : "bg-white text-[#525252] hover:bg-[#F4F5F7] hover:text-[#171717]"
           }`}
         >
-          <Store className="h-4 w-4" />
+          <IkonZugocam nama="toko" ukuran={28} />
           Profil Toko
         </button>
 
         <button
           type="button"
           onClick={() => setTabAktif("akun")}
-          className={`inline-flex h-10 items-center gap-2 rounded-none border border-[#171717] px-4 text-xs font-black uppercase transition ${
+          className={`inline-flex min-h-11 items-center gap-2 rounded-none border border-[#171717] px-4 text-xs font-black uppercase transition ${
             tabAktif === "akun"
               ? "bg-[#FFD400] text-[#171717] shadow-[3px_3px_0px_0px_#171717]"
               : "bg-white text-[#525252] hover:bg-[#F4F5F7] hover:text-[#171717]"
           }`}
         >
-          <Shield className="h-4 w-4" />
+          <IkonZugocam nama="garansi" ukuran={28} />
           Pengguna &amp; Keamanan
         </button>
 
         <button
           type="button"
           onClick={() => setTabAktif("sistem")}
-          className={`inline-flex h-10 items-center gap-2 rounded-none border border-[#171717] px-4 text-xs font-black uppercase transition ${
+          className={`inline-flex min-h-11 items-center gap-2 rounded-none border border-[#171717] px-4 text-xs font-black uppercase transition ${
             tabAktif === "sistem"
               ? "bg-[#FFD400] text-[#171717] shadow-[3px_3px_0px_0px_#171717]"
               : "bg-white text-[#525252] hover:bg-[#F4F5F7] hover:text-[#171717]"
           }`}
         >
-          <Server className="h-4 w-4" />
+          <IkonZugocam nama="sistem" ukuran={28} />
           Sistem &amp; Integrasi
         </button>
       </div>
