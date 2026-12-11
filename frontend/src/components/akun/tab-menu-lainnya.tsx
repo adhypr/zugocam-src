@@ -1,4 +1,5 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 import { getIntlLocale } from "@/i18n/language.store";
 
 import { T } from "@/i18n/text";
@@ -9,7 +10,6 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   ArrowRight,
-  Bell,
   Camera,
   CheckCircle2,
   ChevronRight,
@@ -20,7 +20,6 @@ import {
   ShieldCheck,
   Star,
   Trash2,
-  Truck,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -40,6 +39,7 @@ import { formatRupiah } from "@/lib/format-rupiah";
 import { AksiBarisPesanan } from "./aksi-baris-pesanan";
 import {
   getBadgeStatusPesanan,
+  getIkonAktivitasAkun,
   type AktivitasAkunItem,
 } from "./tab-dashboard-akun";
 
@@ -709,7 +709,7 @@ export function TabNotifikasiAkun({
     <div className="space-y-5">
       <div>
         <div className="flex items-center gap-2.5">
-          <span className="h-7 w-1.5 bg-[#FFD400]" />
+          <IkonZugocam nama="notifikasi" ukuran={36} />
           <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
             <T>{"Notifikasi & Aktivitas"}</T>
           </h1>
@@ -725,15 +725,6 @@ export function TabNotifikasiAkun({
 
       <div className="divide-y divide-[#E5E7EB] rounded-none border border-[#D4D4D4] bg-white">
         {aktivitas.map((item) => {
-          const Icon =
-            item.jenis === "pengiriman"
-              ? Truck
-              : item.jenis === "ulasan"
-                ? Star
-                : item.jenis === "promo"
-                  ? Bell
-                  : Package;
-
           return (
             <Link
               key={item.id}
@@ -742,7 +733,10 @@ export function TabNotifikasiAkun({
             >
               <div className="flex items-center gap-3">
                 <span className="flex size-8 shrink-0 items-center justify-center bg-[#F4F5F7] text-[#171717]">
-                  <Icon className="size-4" />
+                  <IkonZugocam
+                    nama={getIkonAktivitasAkun(item.jenis)}
+                    ukuran={32}
+                  />
                 </span>
                 <div>
                   <p className="text-xs font-bold text-[#171717]">
@@ -863,7 +857,7 @@ export function TabPengaturanAkun() {
     <div className="space-y-5">
       <div>
         <div className="flex items-center gap-2.5">
-          <span className="h-7 w-1.5 bg-[#FFD400]" />
+          <IkonZugocam nama="pengaturan" ukuran={36} />
           <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
             <T>{"Pengaturan"}</T>
           </h1>
@@ -877,44 +871,50 @@ export function TabPengaturanAkun() {
 
       <div className="divide-y divide-[#E5E7EB] rounded-none border border-[#D4D4D4] bg-white">
         <label className="flex cursor-pointer items-center justify-between gap-4 p-4">
-          <div>
-            <p className="text-xs font-black text-[#171717]">
-              <T>{"Notifikasi Status Pesanan"}</T>
-            </p>
-            <p className="text-xs text-[#737373]">
-              <T>
-                {
-                  "Tampilkan pembaruan pembayaran, pengemasan, dan pengiriman di dashboard akun."
-                }
-              </T>
-            </p>
+          <div className="flex min-w-0 items-center gap-3">
+            <IkonZugocam nama="notifikasi" ukuran={36} />
+            <div>
+              <p className="text-xs font-black text-[#171717]">
+                <T>{"Notifikasi Status Pesanan"}</T>
+              </p>
+              <p className="text-xs text-[#737373]">
+                <T>
+                  {
+                    "Tampilkan pembaruan pembayaran, pengemasan, dan pengiriman di dashboard akun."
+                  }
+                </T>
+              </p>
+            </div>
           </div>
           <input
             type="checkbox"
             checked={notifPesanan}
             onChange={(event) => setNotifPesanan(event.target.checked)}
-            className="size-4 accent-[#171717]"
+            className="size-4 shrink-0 accent-[#171717]"
           />
         </label>
 
         <label className="flex cursor-pointer items-center justify-between gap-4 p-4">
-          <div>
-            <p className="text-xs font-black text-[#171717]">
-              <T>{"Info Promo & Rilis Gear Terbaru"}</T>
-            </p>
-            <p className="text-xs text-[#737373]">
-              <T>
-                {
-                  "Terima pengingat promo eksklusif kamera, lensa, dan aksesoris ZUGOCAM."
-                }
-              </T>
-            </p>
+          <div className="flex min-w-0 items-center gap-3">
+            <IkonZugocam nama="kamera" ukuran={36} />
+            <div>
+              <p className="text-xs font-black text-[#171717]">
+                <T>{"Info Promo & Rilis Gear Terbaru"}</T>
+              </p>
+              <p className="text-xs text-[#737373]">
+                <T>
+                  {
+                    "Terima pengingat promo eksklusif kamera, lensa, dan aksesoris ZUGOCAM."
+                  }
+                </T>
+              </p>
+            </div>
           </div>
           <input
             type="checkbox"
             checked={notifPromo}
             onChange={(event) => setNotifPromo(event.target.checked)}
-            className="size-4 accent-[#171717]"
+            className="size-4 shrink-0 accent-[#171717]"
           />
         </label>
 
@@ -925,14 +925,16 @@ export function TabPengaturanAkun() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/pusat-bantuan"
-              className="rounded-none border border-[#D4D4D4] px-3 py-1.5 text-xs font-bold text-[#171717] hover:border-[#171717]"
+              className="inline-flex items-center gap-2 rounded-none border border-[#D4D4D4] px-3 py-1.5 text-xs font-bold text-[#171717] hover:border-[#171717]"
             >
+              <IkonZugocam nama="layanan" ukuran={24} />
               <T>{"Pusat Bantuan"}</T>
             </Link>
             <Link
               href="/kebijakan"
-              className="rounded-none border border-[#D4D4D4] px-3 py-1.5 text-xs font-bold text-[#171717] hover:border-[#171717]"
+              className="inline-flex items-center gap-2 rounded-none border border-[#D4D4D4] px-3 py-1.5 text-xs font-bold text-[#171717] hover:border-[#171717]"
             >
+              <IkonZugocam nama="garansi" ukuran={24} />
               <T>{"Kebijakan & Privasi"}</T>
             </Link>
           </div>

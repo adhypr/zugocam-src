@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="yellow" x1="18" y1="22" x2="110" y2="110" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE65C"/><stop offset="1" stop-color="#FFB800"/></linearGradient>
+    <linearGradient id="purple" x1="76" y1="26" x2="112" y2="82" gradientUnits="userSpaceOnUse"><stop stop-color="#D17BFF"/><stop offset="1" stop-color="#A13AE0"/></linearGradient>
+  </defs>
+  <g stroke="#171717" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="13" y="22" width="102" height="79" rx="11" fill="#FFFDF7"/>
+    <path d="M13 39h102"/>
+    <circle cx="25" cy="31" r="2" fill="#FFD400" stroke="none"/>
+    <circle cx="33" cy="31" r="2" fill="#BC58EE" stroke="none"/>
+    <circle cx="41" cy="31" r="2" fill="#171717" stroke="none"/>
+    <rect x="24" y="49" width="34" height="40" rx="5" fill="url(#yellow)"/>
+    <path d="M32 60h17M32 69h11M32 79h15" stroke-width="3"/>
+    <rect x="69" y="71" width="9" height="18" rx="2" fill="url(#yellow)" stroke-width="3"/>
+    <rect x="83" y="61" width="9" height="28" rx="2" fill="url(#purple)" stroke-width="3"/>
+    <rect x="97" y="49" width="9" height="40" rx="2" fill="url(#yellow)" stroke-width="3"/>
+    <path d="M50 102v10h28v-10M40 113h48"/>
+    <path d="m109 9 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#FFD400" stroke-width="2.5"/>
+    <path d="m9 77-5 2m7 8-4 4" stroke="#A13AE0" stroke-width="3"/>
+  </g>
+</svg>

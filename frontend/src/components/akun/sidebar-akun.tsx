@@ -7,94 +7,68 @@ import { useBahasa } from "@/i18n/language.store";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import {
-  Bell,
-  CheckCircle2,
-  LayoutGrid,
-  LogOut,
-  MapPin,
-  Package,
-  RotateCcw,
-  Settings,
-  Shield,
-  ShieldCheck,
-  Star,
-  Truck,
-  User,
-} from "lucide-react";
-
-const ilustrasiMenu: Readonly<
-  Record<string, import("@/components/ui/ikon-zugocam").NamaIkonZugocam>
-> = {
-  "/akun/profil-saya": "profil",
-  "/akun/alamat-saya": "alamat",
-  "/akun/pesanan-saya": "pesanan",
-  "/akun/lacak-pesanan": "pelacakan",
-  "/akun/review-saya": "ulasan",
-  "/akun/pengembalian-refund": "retur",
-  "/akun/keamanan-akun": "garansi",
-};
+import { CheckCircle2, LogOut, Shield } from "lucide-react";
 
 export const MENU_AKUN = [
   {
     href: "/akun",
     label: "Dashboard",
-    icon: LayoutGrid,
+    icon: "dashboard",
     exact: true,
   },
   {
     href: "/akun/profil-saya",
     label: "Profil Saya",
-    icon: User,
+    icon: "profil",
     exact: false,
   },
   {
     href: "/akun/alamat-saya",
     label: "Alamat Saya",
-    icon: MapPin,
+    icon: "alamat",
     exact: false,
   },
   {
     href: "/akun/pesanan-saya",
     label: "Pesanan Saya",
-    icon: Package,
+    icon: "pesanan",
     exact: false,
   },
   {
     href: "/akun/lacak-pesanan",
     label: "Lacak Pesanan",
-    icon: Truck,
+    icon: "pelacakan",
     exact: false,
   },
   {
     href: "/akun/review-saya",
     label: "Review Saya",
-    icon: Star,
+    icon: "ulasan",
     exact: false,
   },
   {
     href: "/akun/pengembalian-refund",
     label: "Pengembalian & Refund",
-    icon: RotateCcw,
+    icon: "retur",
     exact: false,
   },
   {
     href: "/akun/notifikasi",
     label: "Notifikasi",
-    icon: Bell,
+    icon: "notifikasi",
     exact: false,
     showBadge: true,
   },
   {
     href: "/akun/keamanan-akun",
     label: "Keamanan Akun",
-    icon: ShieldCheck,
+    icon: "garansi",
     exact: false,
   },
   {
     href: "/akun/pengaturan",
     label: "Pengaturan",
-    icon: Settings,
+    icon: "pengaturan",
     exact: false,
   },
 ] as const;
@@ -155,8 +129,6 @@ export function SidebarAkun({
       {/* Daftar Menu Navigasi (Route Next.js Asli) */}
       <nav aria-label={t("Navigasi akun saya")} className="py-1.5">
         {MENU_AKUN.map((item) => {
-          const Icon = item.icon;
-          const ilustrasi = ilustrasiMenu[item.href];
           const aktif = item.exact
             ? pathname === item.href
             : pathname.startsWith(item.href);
@@ -171,15 +143,7 @@ export function SidebarAkun({
                   : "font-semibold text-[#262626] hover:bg-[#F9FAFB] hover:text-[#171717]"
               }`}
             >
-              {ilustrasi ? (
-                <IkonZugocam nama={ilustrasi} ukuran={28} />
-              ) : (
-                <Icon
-                  className={`size-4 shrink-0 ${
-                    aktif ? "text-[#171717]" : "text-[#404040]"
-                  }`}
-                />
-              )}
+              <IkonZugocam nama={item.icon} ukuran={32} />
               <span className="flex-1 truncate">
                 <T>{item.label}</T>
               </span>

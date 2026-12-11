@@ -2,18 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronRight } from "lucide-react";
+
 import {
-  ChevronRight,
-  FolderTree,
-  LayoutDashboard,
-  Newspaper,
-  Package,
-  Settings,
-  ShoppingCart,
-  Store,
-  Tag,
-  Users,
-} from "lucide-react";
+  IkonZugocam,
+  type NamaIkonZugocam,
+} from "@/components/ui/ikon-zugocam";
 
 interface SidebarAdminProps {
   readonly terbukaMobile?: boolean;
@@ -24,31 +18,31 @@ const MENU_UTAMA = [
   {
     label: "Dashboard",
     href: "/admin",
-    icon: LayoutDashboard,
+    icon: "dashboard",
     exact: true,
   },
   {
     label: "Produk",
     href: "/admin/produk",
-    icon: Package,
+    icon: "produkAsli",
     exact: false,
   },
   {
     label: "Pesanan",
     href: "/admin/pesanan",
-    icon: ShoppingCart,
+    icon: "pesanan",
     exact: false,
   },
   {
     label: "Artikel",
     href: "/admin/artikel",
-    icon: Newspaper,
+    icon: "artikel",
     exact: false,
   },
   {
     label: "Pelanggan",
     href: "/admin/pengguna",
-    icon: Users,
+    icon: "profil",
     exact: false,
   },
 ] as const;
@@ -57,13 +51,13 @@ const MENU_KATALOG_PROMO = [
   {
     label: "Kategori",
     href: "/admin/kategori",
-    icon: FolderTree,
+    icon: "kategori",
     exact: false,
   },
   {
     label: "Promo & Voucher",
     href: "/admin/promo",
-    icon: Tag,
+    icon: "promo",
     exact: false,
   },
 ] as const;
@@ -78,10 +72,9 @@ function KontenNavigasi({
   function renderItem(item: {
     readonly label: string;
     readonly href: string;
-    readonly icon: typeof LayoutDashboard;
+    readonly icon: NamaIkonZugocam;
     readonly exact: boolean;
   }) {
-    const Icon = item.icon;
     const aktif = item.exact
       ? pathname === item.href
       : pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -92,19 +85,13 @@ function KontenNavigasi({
         href={item.href}
         {...(onNavigate ? { onClick: onNavigate } : {})}
         aria-current={aktif ? "page" : undefined}
-        className={`group flex h-10 items-center gap-3 rounded-none border px-3 text-xs transition ${
+        className={`group flex h-11 items-center gap-3 rounded-none border px-3 text-xs transition ${
           aktif
             ? "border-[#171717] bg-[#FFD400] font-black text-[#171717] shadow-[2px_2px_0px_0px_#171717]"
             : "border-transparent font-semibold text-[#525252] hover:border-[#E5E7EB] hover:bg-[#F9FAFB] hover:text-[#171717]"
         }`}
       >
-        <Icon
-          className={`size-4 shrink-0 ${
-            aktif
-              ? "text-[#171717]"
-              : "text-[#737373] group-hover:text-[#171717]"
-          }`}
-        />
+        <IkonZugocam nama={item.icon} ukuran={30} />
         <span className="flex-1 truncate">{item.label}</span>
         {aktif ? <ChevronRight className="size-3.5 text-[#171717]" /> : null}
       </Link>
@@ -135,15 +122,15 @@ function KontenNavigasi({
           {renderItem({
             label: "Pengaturan",
             href: "/admin/pengaturan",
-            icon: Settings,
+            icon: "pengaturan",
             exact: false,
           })}
           <Link
             href="/"
             {...(onNavigate ? { onClick: onNavigate } : {})}
-            className="flex h-10 items-center gap-3 rounded-none border border-transparent px-3 text-xs font-semibold text-[#525252] transition hover:border-[#E5E7EB] hover:bg-[#F9FAFB] hover:text-[#171717]"
+            className="flex h-11 items-center gap-3 rounded-none border border-transparent px-3 text-xs font-semibold text-[#525252] transition hover:border-[#E5E7EB] hover:bg-[#F9FAFB] hover:text-[#171717]"
           >
-            <Store className="size-4 shrink-0 text-[#737373]" />
+            <IkonZugocam nama="toko" ukuran={30} />
             <span>Kembali ke Toko</span>
           </Link>
         </div>

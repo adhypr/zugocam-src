@@ -1,4 +1,8 @@
 "use client";
+import {
+  IkonZugocam,
+  type NamaIkonZugocam,
+} from "@/components/ui/ikon-zugocam";
 import { getIntlLocale } from "@/i18n/language.store";
 
 import { T } from "@/i18n/text";
@@ -6,21 +10,7 @@ import { useBahasa } from "@/i18n/language.store";
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Aperture,
-  ArrowRight,
-  Bell,
-  Camera,
-  CheckCircle2,
-  ChevronRight,
-  Clock,
-  Headphones,
-  Heart,
-  MapPin,
-  Package,
-  Star,
-  Truck,
-} from "lucide-react";
+import { ArrowRight, Camera, ChevronRight } from "lucide-react";
 
 import type { Pesanan } from "@/features/pesanan/pesanan.types";
 import { formatRupiah } from "@/lib/format-rupiah";
@@ -33,6 +23,18 @@ export interface AktivitasAkunItem {
   readonly teks: string;
   readonly waktu: string;
   readonly href: string;
+}
+
+export function getIkonAktivitasAkun(
+  jenis: AktivitasAkunItem["jenis"],
+): NamaIkonZugocam {
+  const ikon = {
+    pesanan: "pesanan",
+    pengiriman: "pelacakan",
+    ulasan: "ulasan",
+    promo: "notifikasi",
+  } as const;
+  return ikon[jenis];
 }
 
 interface TabDashboardAkunProps {
@@ -130,7 +132,7 @@ export function TabDashboardAkun({
       {/* Header Judul */}
       <div>
         <div className="flex items-center gap-2.5">
-          <span className="h-7 w-1.5 bg-[#FFD400]" />
+          <IkonZugocam nama="dashboard" ukuran={36} />
           <h1 className="text-2xl font-black uppercase tracking-tight text-[#171717]">
             <T>{"Dashboard Akun"}</T>
           </h1>
@@ -158,12 +160,8 @@ export function TabDashboardAkun({
         />
 
         <div className="relative flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-          {/* Emblem Kamera Pro ZUGOCAM */}
-          <div className="flex size-20 shrink-0 items-center justify-center rounded-none border-2 border-[#171717] bg-[#171717] text-[#FFD400]">
-            <div className="relative flex items-center justify-center">
-              <Camera className="size-10 stroke-[1.8]" />
-              <Aperture className="absolute -bottom-2 -right-2 size-5 rounded-none bg-[#FFD400] p-0.5 text-[#171717]" />
-            </div>
+          <div className="flex size-20 shrink-0 items-center justify-center rounded-none border-2 border-[#171717] bg-[#FFFBEB]">
+            <IkonZugocam nama="dashboard" ukuran={72} />
           </div>
 
           <div className="max-w-xl sm:pl-4">
@@ -193,8 +191,8 @@ export function TabDashboardAkun({
           className="flex items-center justify-between gap-3 rounded-none border border-[#171717] bg-white p-4 text-left shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#171717]"
         >
           <div className="flex items-center gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
-              <Package className="size-5" />
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-none bg-[#FFFBEB] text-[#171717]">
+              <IkonZugocam nama="pesanan" ukuran={44} />
             </span>
             <div>
               <p className="text-[11px] font-bold text-[#525252]">
@@ -213,8 +211,8 @@ export function TabDashboardAkun({
           className="flex items-center justify-between gap-3 rounded-none border border-[#171717] bg-white p-4 text-left shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#171717]"
         >
           <div className="flex items-center gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
-              <Clock className="size-5" />
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-none bg-[#FFFBEB] text-[#171717]">
+              <IkonZugocam nama="pelacakan" ukuran={44} />
             </span>
             <div>
               <p className="text-[11px] font-bold text-[#525252]">
@@ -233,8 +231,8 @@ export function TabDashboardAkun({
           className="flex items-center justify-between gap-3 rounded-none border border-[#171717] bg-white p-4 text-left shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#171717]"
         >
           <div className="flex items-center gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
-              <CheckCircle2 className="size-5" />
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-none bg-[#FFFBEB] text-[#171717]">
+              <IkonZugocam nama="pesananDiterima" ukuran={44} />
             </span>
             <div>
               <p className="text-[11px] font-bold text-[#525252]">
@@ -253,8 +251,8 @@ export function TabDashboardAkun({
           className="flex items-center justify-between gap-3 rounded-none border border-[#171717] bg-white p-4 text-left shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#171717]"
         >
           <div className="flex items-center gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
-              <Heart className="size-5" />
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-none bg-[#FFFBEB] text-[#171717]">
+              <IkonZugocam nama="favorit" ukuran={44} />
             </span>
             <div>
               <p className="text-[11px] font-bold text-[#525252]">
@@ -283,7 +281,7 @@ export function TabDashboardAkun({
             href="/akun/pesanan-saya"
             className="flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-4 text-center shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFDF2] hover:shadow-[5px_5px_0px_0px_#171717]"
           >
-            <Package className="size-6 stroke-[1.7] text-[#171717]" />
+            <IkonZugocam nama="pesanan" ukuran={44} />
             <span className="text-xs font-bold text-[#171717]">
               <T>{"Lihat Pesanan"}</T>
             </span>
@@ -293,7 +291,7 @@ export function TabDashboardAkun({
             href="/akun/alamat-saya"
             className="flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-4 text-center shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFDF2] hover:shadow-[5px_5px_0px_0px_#171717]"
           >
-            <MapPin className="size-6 stroke-[1.7] text-[#171717]" />
+            <IkonZugocam nama="alamat" ukuran={44} />
             <span className="text-xs font-bold text-[#171717]">
               <T>{"Kelola Alamat"}</T>
             </span>
@@ -303,7 +301,7 @@ export function TabDashboardAkun({
             href="/wishlist"
             className="flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-4 text-center shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFDF2] hover:shadow-[5px_5px_0px_0px_#171717]"
           >
-            <Heart className="size-6 stroke-[1.7] text-[#171717]" />
+            <IkonZugocam nama="favorit" ukuran={44} />
             <span className="text-xs font-bold text-[#171717]">Wishlist</span>
           </Link>
 
@@ -311,7 +309,7 @@ export function TabDashboardAkun({
             href="/akun/review-saya"
             className="flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-4 text-center shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFDF2] hover:shadow-[5px_5px_0px_0px_#171717]"
           >
-            <Star className="size-6 stroke-[1.7] text-[#171717]" />
+            <IkonZugocam nama="ulasan" ukuran={44} />
             <span className="text-xs font-bold text-[#171717]">
               <T>{"Review Saya"}</T>
             </span>
@@ -321,7 +319,7 @@ export function TabDashboardAkun({
             href="/pusat-bantuan"
             className="col-span-2 flex flex-col items-center justify-center gap-2 rounded-none border border-[#171717] bg-white px-3 py-4 text-center shadow-[3px_3px_0px_0px_#171717] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-[#FFFDF2] hover:shadow-[5px_5px_0px_0px_#171717] sm:col-span-1"
           >
-            <Headphones className="size-6 stroke-[1.7] text-[#171717]" />
+            <IkonZugocam nama="layanan" ukuran={44} />
             <span className="text-xs font-bold text-[#171717]">
               <T>{"Bantuan Pelanggan"}</T>
             </span>
@@ -506,15 +504,6 @@ export function TabDashboardAkun({
 
         <div className="divide-y divide-[#E5E7EB] rounded-none border border-[#D4D4D4] bg-white">
           {aktivitas.slice(0, 4).map((item) => {
-            const Icon =
-              item.jenis === "pengiriman"
-                ? Truck
-                : item.jenis === "ulasan"
-                  ? Star
-                  : item.jenis === "promo"
-                    ? Bell
-                    : Package;
-
             return (
               <Link
                 key={item.id}
@@ -522,7 +511,10 @@ export function TabDashboardAkun({
                 className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-[#FAFAFA]"
               >
                 <div className="flex items-center gap-3">
-                  <Icon className="size-4 shrink-0 text-[#404040]" />
+                  <IkonZugocam
+                    nama={getIkonAktivitasAkun(item.jenis)}
+                    ukuran={32}
+                  />
                   <div>
                     <p className="text-xs font-semibold text-[#171717]">
                       <T>{item.teks}</T>

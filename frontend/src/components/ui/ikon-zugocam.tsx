@@ -1,30 +1,37 @@
 import Image from "next/image";
 
 const asetIkon = {
-  kamera: "01-kamera",
-  aksesori: "02-tripod-kamera",
-  lensa: "03-lensa-kamera",
-  produkAsli: "04-produk-asli",
-  drone: "05-drone",
-  garansi: "06-garansi-resmi",
-  pengiriman: "07-pengiriman-aman",
-  layanan: "08-layanan-pelanggan",
-  bank: "09-transfer-bank",
-  qris: "10-pembayaran-qris",
-  pesanan: "14-pesanan-pelanggan",
-  alamat: "15-alamat-pengiriman",
-  pelacakan: "16-pelacakan-pesanan",
-  profil: "17-profil-pelanggan",
-  retur: "18-retur-pengembalian-dana",
-  favorit: "19-daftar-favorit",
-  perbandingan: "20-perbandingan-produk",
-  pembayaranBerhasil: "21-pembayaran-berhasil",
-  pembayaranMenunggu: "22-pembayaran-menunggu",
-  keranjang: "23-keranjang-kosong",
-  ulasan: "24-ulasan-dan-penilaian",
-  pembayaranGagal: "25-pembayaran-gagal",
-  pesananDiterima: "26-pesanan-diterima",
-  eza: "27-maskot-eza",
+  artikel: "31-artikel.svg",
+  kategori: "32-kategori.svg",
+  promo: "33-promo.svg",
+  toko: "34-toko.svg",
+  dashboard: "28-dashboard.svg",
+  notifikasi: "29-notifikasi.svg",
+  pengaturan: "30-pengaturan.svg",
+  kamera: "01-kamera.png",
+  aksesori: "02-tripod-kamera.png",
+  lensa: "03-lensa-kamera.png",
+  produkAsli: "04-produk-asli.png",
+  drone: "05-drone.png",
+  garansi: "06-garansi-resmi.png",
+  pengiriman: "07-pengiriman-aman.png",
+  layanan: "08-layanan-pelanggan.png",
+  bank: "09-transfer-bank.png",
+  qris: "10-pembayaran-qris.png",
+  pesanan: "14-pesanan-pelanggan.png",
+  alamat: "15-alamat-pengiriman.png",
+  pelacakan: "16-pelacakan-pesanan.png",
+  profil: "17-profil-pelanggan.png",
+  retur: "18-retur-pengembalian-dana.png",
+  favorit: "19-daftar-favorit.png",
+  perbandingan: "20-perbandingan-produk.png",
+  pembayaranBerhasil: "21-pembayaran-berhasil.png",
+  pembayaranMenunggu: "22-pembayaran-menunggu.png",
+  keranjang: "23-keranjang-kosong.png",
+  ulasan: "24-ulasan-dan-penilaian.png",
+  pembayaranGagal: "25-pembayaran-gagal.png",
+  pesananDiterima: "26-pesanan-diterima.png",
+  eza: "27-maskot-eza.png",
 } as const;
 
 export type NamaIkonZugocam = keyof typeof asetIkon;
@@ -43,7 +50,7 @@ export function IkonZugocam({
 }) {
   return (
     <Image
-      src={`/icons/ZUGOCAM/zugocam-ilustrasi-${asetIkon[nama]}.png`}
+      src={`/icons/ZUGOCAM/zugocam-ilustrasi-${asetIkon[nama]}`}
       alt={alt}
       width={ukuran}
       height={ukuran}
