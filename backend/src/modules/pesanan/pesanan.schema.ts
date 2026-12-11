@@ -31,13 +31,10 @@ export const statusPesananSchema = z.enum([
   "CANCELLED",
 ]);
 
-// Metode pembayaran checkout yang tersedia.
-export const metodePembayaranSchema = z.enum([
-  "MIDTRANS",
-  "QRIS_MANUAL",
-  "TRANSFER_MANUAL",
-  "COD",
-]);
+// Pembatasan ini berlaku untuk pesanan baru, bukan riwayat pembayaran.
+export const metodePembayaranSchema = z.literal("MIDTRANS", {
+  error: "Pembayaran pesanan baru hanya tersedia melalui Midtrans.",
+});
 
 // Validasi nomor telepon.
 const nomorTeleponSchema = z

@@ -1,7 +1,4 @@
-import type {
-  FastifyPluginAsync,
-  FastifySchema,
-} from "fastify";
+import type { FastifyPluginAsync, FastifySchema } from "fastify";
 
 import { authenticate } from "../../shared/hooks/authenticate.js";
 
@@ -57,7 +54,7 @@ const schemaBuatCheckout: SchemaDokumentasi = {
   tags: TAG_CHECKOUT,
   summary: "Memproses checkout",
   description:
-    "Memvalidasi ulang isi keranjang, harga produk, stok, alamat, tarif kurir, dan promo. Membuat pesanan, reservasi stok, serta pembayaran manual jika dipilih dalam satu transaksi database.",
+    "Memvalidasi ulang isi keranjang, harga produk, stok, alamat, tarif kurir, dan promo. Membuat pesanan serta reservasi stok dalam satu transaksi database. Pembayaran hanya melalui Midtrans dan dibuat melalui POST /payments.",
 };
 
 // ==========================================================
@@ -65,23 +62,16 @@ const schemaBuatCheckout: SchemaDokumentasi = {
 // ==========================================================
 
 // Mendaftarkan seluruh endpoint checkout pelanggan.
-const checkoutRoutes: FastifyPluginAsync = async (
-  fastify,
-): Promise<void> => {
+const checkoutRoutes: FastifyPluginAsync = async (fastify): Promise<void> => {
   // ========================================================
   // 1. INISIALISASI DEPENDENCY
   // ========================================================
 
   // Repository dan service stok digunakan agar seluruh
   // perubahan stok tetap tercatat melalui modul Manajemen Stok.
-  const stokRepository = new StokRepository(
-    fastify.prisma,
-  );
+  const stokRepository = new StokRepository(fastify.prisma);
 
-  const stokService = new StokService(
-    stokRepository,
-    fastify.prisma,
-  );
+  const stokService = new StokService(stokRepository, fastify.prisma);
 
   // Inisialisasi service checkout.
   const service = new CheckoutService(
@@ -91,9 +81,7 @@ const checkoutRoutes: FastifyPluginAsync = async (
   );
 
   // Inisialisasi controller checkout.
-  const controller = new CheckoutController(
-    service,
-  );
+  const controller = new CheckoutController(service);
 
   // Semua endpoint checkout memerlukan autentikasi.
   const preHandler = [authenticate];
@@ -144,9 +132,7 @@ const checkoutRoutes: FastifyPluginAsync = async (
   // 5. LOG REGISTRASI ROUTE
   // ========================================================
 
-  fastify.log.info(
-    "Route checkout berhasil didaftarkan.",
-  );
+  fastify.log.info("Route checkout berhasil didaftarkan.");
 };
 
 export default checkoutRoutes;

@@ -45,33 +45,23 @@ const kodeLayananSchema = z
   .trim()
   .min(1, "Kode layanan pengiriman wajib diisi.")
   .max(BATAS_KODE_LAYANAN, "Kode layanan terlalu panjang.")
-  .regex(
-    /^[a-zA-Z0-9_.-]+$/,
-    "Kode layanan pengiriman tidak valid.",
-  );
+  .regex(/^[a-zA-Z0-9_.-]+$/, "Kode layanan pengiriman tidak valid.");
 
 // ==========================================================
 // VALIDASI METODE PEMBAYARAN
 // ==========================================================
 
-// MIDTRANS diproses melalui endpoint modul pembayaran.
-// Metode lainnya menggunakan pembayaran manual.
-export const metodePembayaranCheckoutSchema = z.enum([
-  "MIDTRANS",
-  "QRIS_MANUAL",
-  "TRANSFER_MANUAL",
-  "COD",
-]);
+// Pesanan baru hanya menerima pembayaran melalui Midtrans.
+export const metodePembayaranCheckoutSchema = z.literal("MIDTRANS", {
+  error: "Pembayaran pesanan baru hanya tersedia melalui Midtrans.",
+});
 
 // ==========================================================
 // VALIDASI RINGKASAN CHECKOUT
 // ==========================================================
 
 export const ringkasanCheckoutQuerySchema = z.strictObject({
-  refresh: z
-    .enum(["true", "false"])
-    .optional()
-    .default("false"),
+  refresh: z.enum(["true", "false"]).optional().default("false"),
 });
 
 // ==========================================================
@@ -147,9 +137,7 @@ export type TarifPengirimanCheckoutInput = z.infer<
   typeof tarifPengirimanCheckoutSchema
 >;
 
-export type BuatCheckoutInput = z.infer<
-  typeof buatCheckoutSchema
->;
+export type BuatCheckoutInput = z.infer<typeof buatCheckoutSchema>;
 
 export type RingkasanCheckoutQuery = z.infer<
   typeof ringkasanCheckoutQuerySchema

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 
 import { AppError } from "../../shared/errors/app-error.js";
+import { pastikanMidtransTersedia } from "../../shared/payments/midtrans-checkout.js";
 import type { PengirimanService } from "../pengiriman/pengiriman.service.js";
 import {
   kembalikanKuotaPromoDalamTransaksi,
@@ -225,6 +226,8 @@ export class PesananService {
 
   // Membuat pesanan dan mengurangi stok secara transaksional.
   async buat(userId: string, input: BuatPesananInput) {
+    pastikanMidtransTersedia();
+
     let shippingCostTerverifikasi = ONGKIR_MVP;
     let courierCode = input.shipping?.courierCode ?? null;
     let courierName = input.shipping?.courierName ?? null;
@@ -492,8 +495,7 @@ export class PesananService {
 
             payments: {
               create: {
-                provider:
-                  input.paymentMethod === "MIDTRANS" ? "MIDTRANS" : "MANUAL",
+                provider: "MIDTRANS",
                 method: input.paymentMethod,
                 status: "PENDING",
                 amount: total,

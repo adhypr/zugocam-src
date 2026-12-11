@@ -5,6 +5,7 @@ import { Prisma, type PrismaClient } from "../../generated/prisma/client.js";
 import { env } from "../../config/environment.js";
 
 import { AppError } from "../../shared/errors/app-error.js";
+import { pastikanMidtransTersedia } from "../../shared/payments/midtrans-checkout.js";
 
 import type {
   BarangPengiriman,
@@ -34,9 +35,6 @@ const MASA_RESERVASI_STOK_MS = 24 * 60 * 60 * 1000;
 
 // Batas minimum berat produk untuk pengiriman.
 const BERAT_MINIMUM_GRAM = 1;
-
-// ID konfigurasi QRIS utama.
-const ID_KONFIGURASI_QRIS_UTAMA = "utama";
 
 // ==========================================================
 // SELECT KERANJANG
@@ -192,10 +190,6 @@ interface KonteksCheckout {
   alamat: AlamatCheckout;
 }
 
-// Aksi pembayaran selanjutnya.
-type AksiPembayaranSelanjutnya =
-  "CREATE_MIDTRANS_PAYMENT" | "FETCH_QRIS_INSTRUCTIONS" | null;
-
 // ==========================================================
 // PEMBUAT NOMOR PESANAN
 // ==========================================================
@@ -206,29 +200,6 @@ function buatNomorPesanan(): string {
   const kodeUnik = randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase();
 
   return `ZC-${tanggal}-${kodeUnik}`;
-}
-
-// ==========================================================
-// MENENTUKAN AKSI PEMBAYARAN
-// ==========================================================
-
-function tentukanAksiPembayaran(
-  metode: BuatCheckoutInput["paymentMethod"],
-): AksiPembayaranSelanjutnya {
-  switch (metode) {
-    case "MIDTRANS":
-      return "CREATE_MIDTRANS_PAYMENT";
-
-    case "QRIS_MANUAL":
-      return "FETCH_QRIS_INSTRUCTIONS";
-
-    case "TRANSFER_MANUAL":
-    case "COD":
-      return null;
-
-    default:
-      return null;
-  }
 }
 
 // ==========================================================
@@ -807,6 +778,8 @@ export class CheckoutService {
   // ========================================================
 
   async buat(userId: string, input: BuatCheckoutInput) {
+    pastikanMidtransTersedia();
+
     // Mengambil data awal untuk meminta tarif pengiriman.
     const konteksAwal = await this.ambilKonteksCheckout(
       userId,
@@ -852,14 +825,6 @@ export class CheckoutService {
         "Nominal ongkos kirim dari penyedia tidak valid.",
         502,
         "CHECKOUT_SHIPPING_COST_INVALID",
-      );
-    }
-
-    if (input.paymentMethod === "COD" && !tarifTerpilih.mendukungCod) {
-      throw new AppError(
-        "Kurir atau layanan yang dipilih tidak mendukung pembayaran COD.",
-        422,
-        "CHECKOUT_COD_NOT_SUPPORTED",
       );
     }
 
@@ -943,34 +908,11 @@ export class CheckoutService {
 
         this.validasiBarangCheckout(keranjang.items);
 
-        // QRIS hanya bisa digunakan ketika konfigurasi QRIS
-        // utama sudah tersedia dan diaktifkan oleh admin.
-        if (input.paymentMethod === "QRIS_MANUAL") {
-          const konfigurasiQris =
-            await transaction.qrisConfiguration.findUnique({
-              where: {
-                id: ID_KONFIGURASI_QRIS_UTAMA,
-              },
-              select: {
-                isActive: true,
-              },
-            });
-
-          if (!konfigurasiQris?.isActive) {
-            throw new AppError(
-              "Pembayaran QRIS belum tersedia. Silakan pilih metode pembayaran lain.",
-              503,
-              "CHECKOUT_QRIS_NOT_CONFIGURED",
-            );
-          }
-        }
-
         const subtotal = this.hitungSubtotal(keranjang.items);
 
         const sekarang = new Date();
 
-        // Batas waktu reservasi digunakan oleh modul stok
-        // dan pembayaran manual yang membutuhkan batas waktu.
+        // Batas waktu reservasi digunakan oleh modul stok.
         const batasWaktuReservasi = new Date(
           sekarang.getTime() + MASA_RESERVASI_STOK_MS,
         );
@@ -1062,29 +1004,8 @@ export class CheckoutService {
             create: itemsPesanan,
           },
 
-          // MIDTRANS dibuat setelah pesanan tersimpan melalui
-          // POST /api/v1/payments.
-          //
-          // Pembayaran manual langsung dibuat bersama pesanan.
-          // QRIS dan transfer manual mengikuti batas waktu reservasi.
-          // COD tidak memiliki batas kedaluwarsa pembayaran.
-          ...(input.paymentMethod === "MIDTRANS"
-            ? {}
-            : {
-                payments: {
-                  create: {
-                    provider: "MANUAL",
-                    method: input.paymentMethod,
-                    status: "PENDING",
-                    amount: total,
-
-                    expiredAt:
-                      input.paymentMethod === "COD"
-                        ? null
-                        : batasWaktuReservasi,
-                  },
-                },
-              }),
+          // Pembayaran Midtrans dibuat setelah pesanan tersimpan
+          // melalui POST /api/v1/payments.
         };
 
         // Membuat pesanan sebelum reservasi agar reservasi memiliki orderId.
@@ -1140,11 +1061,6 @@ export class CheckoutService {
   ) {
     const pembayaran = pesanan.payments[0] ?? null;
 
-    const paymentInstructionsEndpoint =
-      paymentMethod === "QRIS_MANUAL"
-        ? `/payments/qris/${encodeURIComponent(pesanan.orderNumber)}`
-        : null;
-
     return {
       id: pesanan.id,
       orderNumber: pesanan.orderNumber,
@@ -1187,9 +1103,9 @@ export class CheckoutService {
 
       paymentMethod,
 
-      nextPaymentAction: tentukanAksiPembayaran(paymentMethod),
+      nextPaymentAction: "CREATE_MIDTRANS_PAYMENT",
 
-      paymentInstructionsEndpoint,
+      paymentInstructionsEndpoint: null,
 
       stockReservationExpiresAt: batasWaktuReservasi.toISOString(),
 
