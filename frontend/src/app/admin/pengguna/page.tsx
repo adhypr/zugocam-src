@@ -1,4 +1,5 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 
 import { useState } from "react";
 
@@ -110,18 +111,21 @@ export default function AdminPenggunaPage() {
           value={pagination.totalItems.toLocaleString("id-ID")}
           description="Total akun terdaftar di sistem"
           icon={Users}
+          illustration="profil"
         />
         <KartuStatistik
           title="Pelanggan (Halaman Ini)"
           value={jumlahPelanggan.toLocaleString("id-ID")}
           description="Akun pembeli terverifikasi"
           icon={User}
+          illustration="profil"
         />
         <KartuStatistik
           title="Admin (Halaman Ini)"
           value={jumlahAdmin.toLocaleString("id-ID")}
           description="Pengelola back-office toko"
           icon={ShieldCheck}
+          illustration="garansi"
         />
         <KartuStatistik
           title="Status Aktif"
@@ -252,9 +256,7 @@ export default function AdminPenggunaPage() {
                 <tr>
                   <td colSpan={6} className="px-6 py-14 text-center">
                     <div className="mx-auto flex max-w-sm flex-col items-center">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100 text-gray-400">
-                        <Users className="h-6 w-6" />
-                      </span>
+                      <IkonZugocam nama="profil" ukuran={96} />
                       <p className="mt-3 text-sm font-bold text-[#171717]">
                         Belum ada pengguna yang cocok
                       </p>

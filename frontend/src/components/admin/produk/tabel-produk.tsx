@@ -1,14 +1,9 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 
 import Image from "next/image";
 
-import {
-  Eye,
-  Image as ImageIcon,
-  Pencil,
-  Power,
-  Trash2,
-} from "lucide-react";
+import { Eye, Image as ImageIcon, Pencil, Power, Trash2 } from "lucide-react";
 
 // Data produk yang digunakan tabel admin.
 export interface ProdukAdmin {
@@ -48,11 +43,7 @@ function formatRupiah(nilai: string | number): string {
 }
 
 // Menampilkan status produk.
-function StatusProduk({
-  aktif,
-}: {
-  readonly aktif: boolean;
-}) {
+function StatusProduk({ aktif }: { readonly aktif: boolean }) {
   return (
     <span
       className={`inline-flex rounded-full px-3 py-1.5 text-[10px] font-bold ${
@@ -91,7 +82,7 @@ export function TabelProduk({
   if (items.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-14 text-center">
-        <ImageIcon className="mx-auto size-9 text-neutral-300" />
+        <IkonZugocam nama="produkAsli" ukuran={96} className="mx-auto" />
 
         <h3 className="mt-4 text-base font-extrabold text-neutral-900">
           Produk belum tersedia
@@ -133,10 +124,7 @@ export function TabelProduk({
 
           <tbody className="divide-y divide-neutral-100">
             {items.map((produk) => (
-              <tr
-                key={produk.id}
-                className="transition hover:bg-neutral-50"
-              >
+              <tr key={produk.id} className="transition hover:bg-neutral-50">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
                     <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-neutral-100">
@@ -183,9 +171,7 @@ export function TabelProduk({
                 <td className="px-5 py-4">
                   <span
                     className={`text-xs font-bold tabular-nums ${
-                      produk.stock <= 5
-                        ? "text-red-600"
-                        : "text-neutral-800"
+                      produk.stock <= 5 ? "text-red-600" : "text-neutral-800"
                     }`}
                   >
                     {produk.stock}

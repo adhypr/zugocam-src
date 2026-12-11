@@ -1,4 +1,5 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -47,7 +48,7 @@ export function TabelStokMenipis({
         </div>
       ) : produkMenipis.length === 0 ? (
         <div className="px-5 py-12 text-center">
-          <Package className="mx-auto size-8 text-emerald-500" />
+          <IkonZugocam nama="produkAsli" ukuran={96} className="mx-auto" />
           <p className="mt-3 text-xs font-black uppercase text-[#171717]">
             Semua Stok Aman
           </p>

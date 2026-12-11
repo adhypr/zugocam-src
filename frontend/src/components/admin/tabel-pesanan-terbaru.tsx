@@ -1,7 +1,8 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 
 import Link from "next/link";
-import { ArrowRight, ClipboardList } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import type {
   PesananTerbaru,
@@ -90,7 +91,7 @@ export function TabelPesananTerbaru({ data }: TabelPesananTerbaruProps) {
 
       {data.length === 0 ? (
         <div className="px-5 py-12 text-center">
-          <ClipboardList className="mx-auto size-8 text-neutral-300" />
+          <IkonZugocam nama="pesanan" ukuran={96} className="mx-auto" />
           <p className="mt-3 text-xs font-black uppercase text-[#171717]">
             Belum Ada Pesanan
           </p>

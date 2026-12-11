@@ -1,13 +1,9 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 
 import Image from "next/image";
 
-import {
-  Image as ImageIcon,
-  Pencil,
-  Power,
-  Trash2,
-} from "lucide-react";
+import { Image as ImageIcon, Pencil, Power, Trash2 } from "lucide-react";
 
 // Data kategori admin.
 export interface KategoriAdmin {
@@ -54,7 +50,7 @@ export function TabelKategori({
   if (items.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-14 text-center">
-        <ImageIcon className="mx-auto size-9 text-neutral-300" />
+        <IkonZugocam nama="aksesori" ukuran={96} className="mx-auto" />
 
         <h3 className="mt-4 text-base font-extrabold text-neutral-900">
           Belum ada kategori
@@ -93,10 +89,7 @@ export function TabelKategori({
 
           <tbody className="divide-y divide-neutral-100">
             {items.map((kategori) => (
-              <tr
-                key={kategori.id}
-                className="hover:bg-neutral-50"
-              >
+              <tr key={kategori.id} className="hover:bg-neutral-50">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
                     <div className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-neutral-100">

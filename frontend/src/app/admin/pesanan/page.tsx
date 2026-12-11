@@ -174,36 +174,41 @@ function KontenAdminPesanan() {
       </section>
 
       {/* 5 Ringkasan KPI Pesanan */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
         <KartuStatistik
           title="Total Pesanan"
           value={orders.length.toLocaleString("id-ID")}
           description="Seluruh transaksi masuk"
           icon={ShoppingCart}
+          illustration="pesanan"
         />
         <KartuStatistik
           title="Selesai"
           value={totalSelesai.toLocaleString("id-ID")}
           description="Sudah diterima & tuntas"
           icon={CheckCircle2}
+          illustration="pesananDiterima"
         />
         <KartuStatistik
           title="Dikirim"
           value={totalDikirim.toLocaleString("id-ID")}
           description="Dalam perjalanan kurir"
           icon={Truck}
+          illustration="pelacakan"
         />
         <KartuStatistik
           title="Diproses / Menunggu"
           value={totalDiproses.toLocaleString("id-ID")}
           description="Menunggu bayar atau packing"
           icon={Clock}
+          illustration="pembayaranMenunggu"
         />
         <KartuStatistik
           title="Dibatalkan"
           value={totalDibatalkan.toLocaleString("id-ID")}
           description="Dibatalkan / kedaluwarsa"
           icon={XCircle}
+          illustration="pembayaranGagal"
         />
       </section>
 
@@ -319,7 +324,7 @@ function KontenAdminPesanan() {
               shipmentIdBiteship={selectedOrder.shipments?.[0]?.id ?? null}
               hasBiteshipTracking={Boolean(
                 selectedOrder.shipments?.[0]?.trackingId ||
-                  selectedOrder.shipments?.[0]?.waybillId,
+                selectedOrder.shipments?.[0]?.waybillId,
               )}
               isSubmitting={statusMutation.isPending}
               isBookingBiteship={bookingBiteshipMutation.isPending}

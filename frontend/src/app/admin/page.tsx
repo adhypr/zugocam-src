@@ -169,12 +169,13 @@ export default function HalamanDashboardAdmin() {
       </section>
 
       {/* 4 Kartu KPI Utama */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         <KartuStatistik
           title="Total Pesanan"
           value={statistik.totalOrders.toLocaleString("id-ID")}
           description={`${statistik.pendingOrders} pesanan menunggu diproses`}
           icon={ShoppingCart}
+          illustration="pesanan"
         />
 
         <KartuStatistik
@@ -182,6 +183,7 @@ export default function HalamanDashboardAdmin() {
           value={formatRupiah(statistik.totalRevenue)}
           description={`Periode ${labelPeriode(period)}`}
           icon={Wallet}
+          illustration="pembayaranBerhasil"
         />
 
         <KartuStatistik
@@ -189,6 +191,7 @@ export default function HalamanDashboardAdmin() {
           value={statistik.activeProducts.toLocaleString("id-ID")}
           description={`${statistik.lowStockProducts} produk stok menipis`}
           icon={Package}
+          illustration="produkAsli"
         />
 
         <KartuStatistik
@@ -196,6 +199,7 @@ export default function HalamanDashboardAdmin() {
           value={statistik.totalCustomers.toLocaleString("id-ID")}
           description="Akun pelanggan terdaftar"
           icon={Users}
+          illustration="profil"
         />
       </section>
 

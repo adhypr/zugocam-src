@@ -1,6 +1,7 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 
-import { CalendarDays, Eye, RefreshCw, Truck } from "lucide-react";
+import { Eye, RefreshCw, Truck } from "lucide-react";
 
 import type { DataResiPengiriman } from "./formulir-status-pesanan";
 
@@ -160,7 +161,7 @@ export function TabelPesanan({
 
       {items.length === 0 ? (
         <div className="px-6 py-14 text-center">
-          <CalendarDays className="mx-auto size-9 text-[#9CA3AF]" />
+          <IkonZugocam nama="pesanan" ukuran={96} className="mx-auto" />
           <p className="mt-3 text-sm font-black uppercase text-[#171717]">
             Belum Ada Pesanan Ditemukan
           </p>

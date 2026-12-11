@@ -1,4 +1,5 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 
 interface ItemDistribusi {
   readonly label: string;
@@ -75,6 +76,13 @@ export function StatusPesananDonut({
       {sedangMemuat ? (
         <div className="my-auto flex h-48 items-center justify-center">
           <div className="size-28 animate-pulse rounded-full bg-[#F4F5F7]" />
+        </div>
+      ) : total === 0 ? (
+        <div className="flex min-h-60 flex-col items-center justify-center gap-3 py-5 text-center">
+          <IkonZugocam nama="pesanan" ukuran={96} />
+          <p className="text-xs text-[#737373]">
+            Belum ada pesanan untuk ditampilkan.
+          </p>
         </div>
       ) : (
         <div className="my-auto flex flex-col items-center gap-6 py-4 sm:flex-row">

@@ -1,13 +1,8 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 
 import { useEffect, useState, type FormEvent } from "react";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  LoaderCircle,
-  Save,
-  Truck,
-} from "lucide-react";
+import { LoaderCircle, Save } from "lucide-react";
 
 import type { StatusPesananAdmin } from "./tabel-pesanan";
 
@@ -143,9 +138,7 @@ export function FormulirStatusPesanan({
 
   const [status, setStatus] = useState<StatusPesananAdmin>(defaultStatus);
   const [kurir, setKurir] = useState(
-    kurirTerkunci
-      ? labelKurirTerpilih
-      : resiTersimpan?.courier ?? "JNE",
+    kurirTerkunci ? labelKurirTerpilih : (resiTersimpan?.courier ?? "JNE"),
   );
   const [nomorResi, setNomorResi] = useState(
     resiTersimpan?.trackingNumber ?? "",
@@ -162,9 +155,7 @@ export function FormulirStatusPesanan({
     const opsi = ambilOpsiTransisi(currentStatus);
     setStatus(opsi[0]?.value ?? currentStatus);
     setKurir(
-      kurirTerkunci
-        ? labelKurirTerpilih
-        : resiTersimpan?.courier ?? "JNE",
+      kurirTerkunci ? labelKurirTerpilih : (resiTersimpan?.courier ?? "JNE"),
     );
     setNomorResi(resiTersimpan?.trackingNumber ?? "");
     setBiteshipKurir(defaultShippingCourier?.trim().toLowerCase() || "jne");
@@ -230,7 +221,7 @@ export function FormulirStatusPesanan({
       >
         {belumBayar ? (
           <div className="flex items-start gap-2.5 rounded-none border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
+            <IkonZugocam nama="pembayaranMenunggu" ukuran={48} />
             <div>
               <p className="font-black uppercase">Pesanan Belum Dibayar</p>
               <p className="mt-1 leading-relaxed">
@@ -244,7 +235,14 @@ export function FormulirStatusPesanan({
 
         {statusFinal ? (
           <div className="flex items-start gap-2.5 rounded-none border border-[#171717] bg-[#F9FAFB] p-4 text-xs text-[#171717]">
-            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+            <IkonZugocam
+              nama={
+                currentStatus === "CANCELLED" || currentStatus === "EXPIRED"
+                  ? "pembayaranGagal"
+                  : "pesananDiterima"
+              }
+              ukuran={48}
+            />
             <div>
               <p className="font-black uppercase">Status Sudah Final</p>
               <p className="mt-1 leading-relaxed text-[#525252]">
@@ -284,7 +282,7 @@ export function FormulirStatusPesanan({
             {butuhInputResi ? (
               <div className="space-y-3 rounded-none border border-[#171717] bg-[#FFFBEB]/60 p-4">
                 <div className="flex items-center gap-2 text-xs font-black uppercase text-[#171717]">
-                  <Truck className="size-4" />
+                  <IkonZugocam nama="pengiriman" ukuran={48} />
                   <span>Detail Pengiriman &amp; Resi</span>
                 </div>
 
@@ -450,10 +448,11 @@ export function FormulirStatusPesanan({
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`inline-flex h-10 items-center gap-2 rounded-none border border-[#171717] px-5 text-xs font-black uppercase transition disabled:opacity-50 ${status === "CANCELLED"
+              className={`inline-flex h-10 items-center gap-2 rounded-none border border-[#171717] px-5 text-xs font-black uppercase transition disabled:opacity-50 ${
+                status === "CANCELLED"
                   ? "bg-red-600 text-white hover:bg-red-700"
                   : "bg-[#FFD400] text-[#171717] hover:bg-[#E5BE00]"
-                }`}
+              }`}
             >
               {isSubmitting ? (
                 <LoaderCircle className="size-4 animate-spin" />

@@ -1,4 +1,5 @@
 "use client";
+import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 
 import { useMemo } from "react";
 
@@ -124,8 +125,9 @@ export function GrafikPenjualan({ data, totalRevenue }: GrafikPenjualanProps) {
       </div>
 
       {data.length === 0 ? (
-        <div className="flex h-64 items-center justify-center text-sm text-neutral-400">
-          Belum ada data penjualan.
+        <div className="flex h-64 flex-col items-center justify-center gap-3 text-sm text-neutral-400">
+          <IkonZugocam nama="bank" ukuran={96} />
+          <p>Belum ada data penjualan.</p>
         </div>
       ) : (
         <div className="mt-6 w-full overflow-hidden">
