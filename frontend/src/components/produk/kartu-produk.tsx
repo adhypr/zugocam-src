@@ -136,7 +136,7 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
             : `Simpan ${produk.name} ke wishlist`,
         )}
         aria-pressed={disukai}
-        className={`absolute right-2.5 top-2.5 flex size-8 items-center justify-center rounded-none border shadow-2xs transition-all ${
+        className={`absolute right-1 top-1 flex size-10 sm:right-2.5 sm:top-2.5 sm:size-8 items-center justify-center rounded-none border shadow-2xs transition-all ${
           disukai
             ? "border-[#FFD400] bg-[#FFD400] text-[#171717]"
             : "border-[#E5E7EB] bg-white/95 text-[#171717] hover:border-[#FFD400] hover:bg-[#FFF5B8]"
@@ -152,14 +152,14 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
       className={
         isList
           ? "flex shrink-0 flex-col justify-center gap-1.5 border-t border-[#F1F3F5] p-3.5 sm:w-52 sm:border-l sm:border-t-0"
-          : "space-y-1.5 px-3.5 pb-3 pt-1"
+          : "space-y-2 px-2 pb-3 pt-1 sm:px-3.5"
       }
     >
       <button
         type="button"
         disabled={produk.stock < 1}
         onClick={handleBeliSekarang}
-        className={`flex h-9 w-full items-center justify-center gap-1.5 rounded-none text-[11px] font-black uppercase tracking-wide transition-colors ${
+        className={`flex min-h-11 w-full items-center justify-center gap-1.5 rounded-none text-[11px] font-black uppercase tracking-wide transition-colors ${
           produk.stock > 0
             ? "bg-[#FFD400] text-[#171717] hover:bg-[#E9BD00]"
             : "cursor-not-allowed bg-gray-100 text-gray-400"
@@ -175,7 +175,7 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
         type="button"
         disabled={produk.stock < 1}
         onClick={() => tambahKeKeranjang(produkPayload, 1)}
-        className={`flex h-8 w-full items-center justify-center gap-1.5 rounded-none border text-[11px] font-bold uppercase tracking-wide transition-colors ${
+        className={`flex min-h-11 w-full items-center justify-center gap-1.5 rounded-none border text-[11px] font-bold uppercase tracking-wide transition-colors ${
           produk.stock > 0
             ? "border-[#D1D5DB] bg-white text-[#171717] hover:border-[#171717] hover:bg-[#171717] hover:text-white"
             : "cursor-not-allowed border-gray-200 bg-gray-50 text-gray-400"
@@ -183,11 +183,16 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
       >
         <ShoppingCart size={13} />
         <span>
-          <T>{"Tambah ke Keranjang"}</T>
+          <span className="sm:hidden">
+            <T>{"Keranjang"}</T>
+          </span>
+          <span className="hidden sm:inline">
+            <T>{"Tambah ke Keranjang"}</T>
+          </span>
         </span>
       </button>
 
-      <label className="flex cursor-pointer items-center justify-center gap-1.5 border-t border-[#F1F3F5] pt-2 text-[11px] font-semibold text-[#525866] select-none hover:text-[#171717]">
+      <label className="flex min-h-9 cursor-pointer items-center justify-center gap-1.5 border-t border-[#F1F3F5] pt-2 text-[11px] font-semibold text-[#525866] select-none hover:text-[#171717]">
         <input
           type="checkbox"
           checked={dipilihBandingkan}
@@ -266,11 +271,14 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
   }
 
   return (
-    <article className="group flex flex-col justify-between overflow-hidden rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717]">
+    <article className="group flex min-w-0 flex-col justify-between overflow-hidden rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_#171717]">
       <div>
         {areaGambar}
 
-        <Link href={hrefProduk} className="block px-3.5 pb-2 pt-3">
+        <Link
+          href={hrefProduk}
+          className="block min-w-0 px-2 pb-2 pt-3 sm:px-3.5"
+        >
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-[#858B96]">
               {produk.category.name}
@@ -294,7 +302,7 @@ export function KartuProduk({ produk, tampilan = "grid" }: KartuProdukProps) {
             </span>
           </div>
 
-          <p className="mt-2 truncate text-base font-black tracking-tight text-[#171717]">
+          <p className="mt-2 break-words text-sm sm:text-base font-black tracking-tight text-[#171717]">
             {formatRupiah(produk.price)}
           </p>
 

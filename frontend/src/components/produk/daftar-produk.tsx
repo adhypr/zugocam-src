@@ -104,7 +104,10 @@ export function DaftarProduk() {
   const [keyword, setKeyword] = useState(queryUrl);
   const [stokFilter, setStokFilter] = useState<FilterStok>("semua");
   const [tampilan, setTampilan] = useState<"grid" | "list">("grid");
-  const [sidebarTerbuka, setSidebarTerbuka] = useState(true);
+  const [sidebarTerbuka, setSidebarTerbuka] = useState(false);
+  useEffect(() => {
+    setSidebarTerbuka(window.matchMedia("(min-width: 1024px)").matches);
+  }, []);
 
   useEffect(() => {
     setKeyword(queryUrl);
@@ -546,7 +549,7 @@ export function DaftarProduk() {
 
             {/* Konten Produk */}
             {produkQuery.isLoading ? (
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-4">
                 {Array.from({ length: 8 }).map((_, index) => (
                   <div
                     key={index}

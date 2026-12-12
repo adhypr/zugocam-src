@@ -64,9 +64,9 @@ export function FooterInformasi() {
 
   return (
     <footer className="border-t border-[#E5E7EB] bg-[#F7F8FA] text-[#171717]">
-      <div className="container-zugocam grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.95fr_0.95fr_0.95fr_1.15fr_1.1fr]">
+      <div className="container-zugocam grid grid-cols-2 gap-x-4 gap-y-8 py-8 sm:gap-8 sm:py-12 lg:grid-cols-[1.4fr_0.8fr_0.95fr_0.95fr_0.95fr_1.15fr_1.1fr]">
         {/* Brand */}
-        <div>
+        <div className="col-span-2 lg:col-span-1">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <span className="flex size-9 items-center justify-center rounded-none bg-[#171717] text-[#FFD400]">
               <Camera size={20} strokeWidth={2.3} />

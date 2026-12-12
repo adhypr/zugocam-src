@@ -8,6 +8,7 @@
     "test:purnajual": "node tests/purnajual.test.cjs",
     "test:faq": "node tests/faq.test.cjs",
     "test:auth": "node tests/autentikasi.test.cjs",
+    "test:tipografi": "node tests/tipografi.test.cjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

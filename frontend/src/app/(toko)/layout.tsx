@@ -9,6 +9,7 @@ import { FooterInformasi } from "@/components/layout/footer-informasi";
 import { TombolKeAtas } from "@/components/layout/tombol-ke-atas";
 import { ModalPromptMasuk } from "@/components/keranjang/modal-prompt-masuk";
 import { BarPerbandingan } from "@/components/produk/bar-perbandingan";
+import { TipografiToko } from "@/components/layout/tipografi-toko";
 
 interface TokoLayoutProps {
   children: ReactNode;
@@ -17,23 +18,25 @@ interface TokoLayoutProps {
 export default function TokoLayout({ children }: TokoLayoutProps) {
   return (
     <LanguageProvider>
-      <PitaPengumuman />
+      <TipografiToko>
+        <PitaPengumuman />
 
-      <HeaderToko />
+        <HeaderToko />
 
-      <NavigasiToko />
+        <NavigasiToko />
 
-      <main className="min-h-[60vh]">{children}</main>
+        <main className="min-h-[60vh]">{children}</main>
 
-      <BagianNewsletter />
+        <BagianNewsletter />
 
-      <FooterInformasi />
+        <FooterInformasi />
 
-      <TombolKeAtas />
+        <TombolKeAtas />
 
-      <ModalPromptMasuk />
+        <ModalPromptMasuk />
 
-      <BarPerbandingan />
+        <BarPerbandingan />
+      </TipografiToko>
     </LanguageProvider>
   );
 }

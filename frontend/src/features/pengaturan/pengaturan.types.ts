@@ -1,6 +1,9 @@
+import type { SlideHero } from "./banner-beranda";
 import type { PromoPublic } from "@/features/promo/promo.types";
 
 export interface PengaturanToko {
+  fontScale?: number;
+  heroSlides?: SlideHero[] | null;
   storeName: string;
   storeTagline: string;
   announcementText: string;
@@ -16,6 +19,8 @@ export interface PengaturanToko {
 }
 
 export interface PengaturanTokoPublik {
+  fontScale?: number;
+  heroSlides?: SlideHero[] | null;
   storeName: string;
   storeTagline: string;
   announcementText: string;

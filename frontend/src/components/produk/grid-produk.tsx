@@ -25,8 +25,8 @@ export function GridProduk({
 
   const gridColsClass =
     kolom === 5
-      ? "grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
-      : "grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4";
+      ? "grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-5"
+      : "grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-4";
 
   return (
     <div className={gridColsClass}>

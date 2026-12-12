@@ -2,6 +2,7 @@
 import { T } from "@/i18n/text";
 
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 import type { NamaIkonZugocam } from "@/components/ui/ikon-zugocam";
 
@@ -110,7 +111,14 @@ export function JelajahiKategori({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      <div
+        className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-[repeat(var(--jumlah-kartu-kategori),minmax(0,1fr))]"
+        style={
+          {
+            "--jumlah-kartu-kategori": daftarTampil.length + 1,
+          } as CSSProperties
+        }
+      >
         {daftarTampil.map((item, idx) => {
           const ikon = pilihIkonKategori(item.slug, item.nama);
           const isAktif =

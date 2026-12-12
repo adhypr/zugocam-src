@@ -58,6 +58,10 @@ export function PencarianGlobal() {
         batasBawah - container.getBoundingClientRect().bottom - 12,
       );
       container.style.setProperty("--eza-available-height", `${tinggi}px`);
+      container.style.setProperty(
+        "--eza-panel-top",
+        `${Math.max(0, container.getBoundingClientRect().bottom)}px`,
+      );
     }
 
     function handlePointerDown(event: PointerEvent) {
@@ -131,7 +135,10 @@ export function PencarianGlobal() {
   const hasQuery = query.trim().length > 0;
 
   return (
-    <div ref={containerRef} className="relative mx-auto w-full max-w-2xl">
+    <div
+      ref={containerRef}
+      className="relative mx-auto w-full min-w-0 max-w-2xl"
+    >
       <form
         onSubmit={handleSubmit}
         role="search"
@@ -175,7 +182,7 @@ export function PencarianGlobal() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t("Cari produk, brand, atau kategori kamera...")}
-          className="min-w-0 flex-1 bg-transparent px-3 py-1.5 text-xs text-[#171717] placeholder:text-[#858B96] focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent px-2 py-2.5 text-sm text-[#171717] sm:px-3 sm:py-1.5 sm:text-xs placeholder:text-[#858B96] focus:outline-none"
         />
 
         {/* Tombol Clear */}
@@ -202,14 +209,14 @@ export function PencarianGlobal() {
             title={t(
               "Tanya asisten AI Eza untuk rekomendasi & pencarian kamera",
             )}
-            className={`flex shrink-0 items-center gap-1.5 rounded-none border px-2.5 py-1.5 text-[11px] font-extrabold transition-all ${
+            className={`flex shrink-0 items-center min-h-10 gap-1.5 rounded-none border px-2 py-1.5 sm:min-h-0 sm:px-2.5 text-[11px] font-extrabold transition-all ${
               isEzaOpen
                 ? "border-[#FFD400] bg-[#FFF5B8] text-[#171717]"
                 : "border-[#E5E7EB] bg-[#FAFAFB] text-[#171717] hover:border-[#FFD400] hover:bg-[#FFFBDB]"
             }`}
           >
             <IkonZugocam nama="eza" ukuran={22} />
-            <span>
+            <span className="sr-only sm:not-sr-only">
               <T>{"Tanya Eza"}</T>
             </span>
           </button>
@@ -217,7 +224,7 @@ export function PencarianGlobal() {
           <button
             type="submit"
             aria-label={t("Cari produk")}
-            className="flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-none bg-[#FFD400] px-3 text-xs font-bold text-[#171717] transition-colors hover:bg-[#E9BD00]"
+            className="flex h-10 w-10 shrink-0 sm:h-8 sm:w-auto items-center justify-center gap-1.5 rounded-none bg-[#FFD400] px-3 text-xs font-bold text-[#171717] transition-colors hover:bg-[#E9BD00]"
           >
             <Search size={15} strokeWidth={2.5} />
             <span className="hidden xl:inline">

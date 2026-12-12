@@ -29,14 +29,14 @@ export function StepperCheckout({
   return (
     <nav
       aria-label={t("Tahapan checkout")}
-      className="flex flex-wrap items-center gap-2"
+      className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center"
     >
       {DAFTAR_LANGKAH.map((langkah) => {
         const selesai = langkah.nomor < langkahAktif;
         const aktif = langkah.nomor === langkahAktif;
         const bisaDiklik = selesai && Boolean(onKlikLangkah);
 
-        const kelasKontainer = `inline-flex items-center gap-2 rounded-none border px-3 py-1.5 text-[11px] font-black uppercase tracking-wide transition ${
+        const kelasKontainer = `inline-flex min-h-11 items-center gap-2 rounded-none border px-2 sm:px-3 py-1.5 text-[11px] font-black uppercase tracking-wide transition ${
           aktif
             ? "border-[#171717] bg-[#FFD400] text-[#171717]"
             : selesai

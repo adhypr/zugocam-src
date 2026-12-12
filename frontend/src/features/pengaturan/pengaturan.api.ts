@@ -37,7 +37,7 @@ export function ambilPengaturanAdmin(): Promise<PengaturanAdminResponse> {
  * Menyimpan perubahan pengaturan toko ke backend.
  */
 export function simpanPengaturanToko(
-  payload: PengaturanToko,
+  payload: Partial<PengaturanToko>,
 ): Promise<SimpanPengaturanTokoResponse> {
   return apiClient.patch<SimpanPengaturanTokoResponse>(
     "/admin/settings/store",

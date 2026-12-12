@@ -20,11 +20,13 @@ export const pengaturanKeys = {
   admin: () => [...pengaturanKeys.all, "admin"] as const,
 };
 
-export function usePengaturanPublik() {
+export function usePengaturanPublik(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: pengaturanKeys.publik(),
     queryFn: ambilPengaturanPublik,
-    staleTime: 60_000,
+    staleTime: 30_000,
+    refetchInterval: enabled ? 30_000 : false,
     retry: false,
   });
 }
@@ -42,7 +44,8 @@ export function useSimpanPengaturanToko() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: PengaturanToko) => simpanPengaturanToko(payload),
+    mutationFn: (payload: Partial<PengaturanToko>) =>
+      simpanPengaturanToko(payload),
 
     onSuccess: async (respons) => {
       toast.success(respons.message);

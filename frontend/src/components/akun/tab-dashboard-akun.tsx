@@ -147,11 +147,11 @@ export function TabDashboardAkun({
       </div>
 
       {/* Hero Welcome Banner dengan Aksen Diagonal Kuning */}
-      <section className="relative overflow-hidden rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-6 py-6">
+      <section className="relative overflow-hidden rounded-none border border-[#E5E7EB] bg-[#F4F5F7] px-4 py-5 sm:px-6 sm:py-6">
         {/* Aksen kuning sisi kiri */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-10 bottom-0 top-0 w-44 -skew-x-12 bg-[#FFD400]"
+          className="pointer-events-none absolute -left-10 bottom-0 top-0 hidden w-44 sm:block -skew-x-12 bg-[#FFD400]"
         />
         {/* Aksen kuning sisi kanan */}
         <div
@@ -159,17 +159,17 @@ export function TabDashboardAkun({
           className="pointer-events-none absolute -right-10 bottom-0 top-0 hidden w-32 -skew-x-12 bg-[#FFD400] sm:block"
         />
 
-        <div className="relative flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-          <div className="flex size-20 shrink-0 items-center justify-center rounded-none border-2 border-[#171717] bg-[#FFFBEB]">
+        <div className="relative flex items-start gap-3 sm:items-center sm:gap-5">
+          <div className="flex size-12 shrink-0 sm:size-20 items-center justify-center rounded-none border-2 border-[#171717] bg-[#FFFBEB]">
             <IkonZugocam nama="dashboard" ukuran={72} />
           </div>
 
-          <div className="max-w-xl sm:pl-4">
-            <h2 className="flex flex-wrap items-center gap-2 text-xl font-black text-[#171717] sm:text-2xl">
+          <div className="min-w-0 max-w-xl sm:pl-4">
+            <h2 className="flex flex-wrap items-center gap-2 text-base font-black text-[#171717] sm:text-2xl">
               <span>
                 <T>{"Halo,"}</T>
               </span>
-              <span className="bg-[#FFD400] px-2.5 py-0.5 text-[#171717]">
+              <span className="break-all bg-[#FFD400] px-2 py-0.5 text-[#171717]">
                 {namaPengguna}!
               </span>
             </h2>

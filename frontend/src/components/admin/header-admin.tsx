@@ -60,15 +60,15 @@ export function HeaderAdmin({
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#171717] text-white">
-      <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="flex h-16 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
         {/* Kiri: Hamburger Mobile + Logo Brand */}
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           {onToggleMenu ? (
             <button
               type="button"
               onClick={onToggleMenu}
               aria-label={menuTerbuka ? "Tutup navigasi" : "Buka navigasi"}
-              className="flex size-9 items-center justify-center rounded-none border border-white/20 text-white transition hover:border-[#FFD400] hover:text-[#FFD400] lg:hidden"
+              className="flex size-11 shrink-0 items-center justify-center rounded-none border border-white/20 text-white transition hover:border-[#FFD400] hover:text-[#FFD400] lg:hidden"
             >
               {menuTerbuka ? (
                 <X className="size-4" />
@@ -78,7 +78,10 @@ export function HeaderAdmin({
             </button>
           ) : null}
 
-          <Link href="/admin" className="flex items-center gap-2.5">
+          <Link
+            href="/admin"
+            className="flex shrink-0 items-center gap-1.5 sm:gap-2.5"
+          >
             <span className="flex size-9 items-center justify-center rounded-none bg-[#FFD400] text-[#171717]">
               <Camera className="size-5 stroke-[2.25]" />
             </span>
@@ -113,7 +116,7 @@ export function HeaderAdmin({
         </form>
 
         {/* Kanan: Lihat Toko + Notifikasi + Profil Admin */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <span className="hidden text-[11px] font-bold text-neutral-400 xl:inline-block">
             {judul}
           </span>
@@ -130,7 +133,7 @@ export function HeaderAdmin({
             href="/admin/pesanan"
             aria-label="Cek pesanan terbaru"
             title="Cek pesanan terbaru"
-            className="relative flex size-9 items-center justify-center rounded-none border border-white/20 text-neutral-200 transition hover:border-[#FFD400] hover:text-[#FFD400]"
+            className="relative flex size-11 shrink-0 items-center justify-center rounded-none border border-white/20 text-neutral-200 transition hover:border-[#FFD400] hover:text-[#FFD400]"
           >
             <Bell className="size-4" />
             <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-[#FFD400]" />
@@ -138,7 +141,8 @@ export function HeaderAdmin({
 
           <Link
             href="/admin/pengaturan"
-            className="flex items-center gap-2 rounded-none border border-white/20 bg-white/5 px-2.5 py-1.5 transition hover:border-[#FFD400]"
+            aria-label="Pengaturan akun admin"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-none border border-white/20 bg-white/5 px-2.5 py-1.5 transition hover:border-[#FFD400]"
           >
             <span className="flex size-6 items-center justify-center bg-[#FFD400] text-[#171717]">
               <ShieldCheck className="size-3.5" />

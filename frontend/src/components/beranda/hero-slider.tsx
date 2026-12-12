@@ -5,6 +5,12 @@ import { usePanelPencarianEza } from "@/features/ai-chat/panel-pencarian.store";
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import {
+  DEFAULT_HERO_SLIDES,
+  type SlideHero,
+} from "@/features/pengaturan/banner-beranda";
+import { usePengaturanPublik } from "@/features/pengaturan/pengaturan.hooks";
 import { IkonZugocam } from "@/components/ui/ikon-zugocam";
 
 import {
@@ -13,57 +19,6 @@ import {
   ChevronRight,
   ShieldCheck,
 } from "lucide-react";
-
-interface SlideHero {
-  readonly eyebrow: string;
-  readonly judul: string;
-  readonly deskripsi: string;
-  readonly labelCta: string;
-  readonly hrefCta: string;
-  readonly labelBadge: string;
-  readonly judulShowcase: string;
-  readonly subShowcase: string;
-  readonly icon: "camera" | "lens" | "drone";
-}
-
-const daftarSlide: readonly SlideHero[] = [
-  {
-    eyebrow: "ZUGOCAM STORE",
-    judul: "KOLEKSI KAMERA & PRO GEAR TERBAIK",
-    deskripsi:
-      "Temukan berbagai kamera mirrorless, DSLR, lensa prime, dan perlengkapan studio bergaransi resmi hanya di ZUGOCAM.",
-    labelCta: "BELI SEKARANG",
-    hrefCta: "/produk",
-    labelBadge: "100% ORIGINAL",
-    judulShowcase: "MIRRORLESS PRO SERIES",
-    subShowcase: "Garansi Resmi Indonesia",
-    icon: "camera",
-  },
-  {
-    eyebrow: "OPTICAL PRECISION",
-    judul: "LENSA PRIME & ZOOM PILIHAN",
-    deskripsi:
-      "Tajamkan setiap momen portrait, landscape, hingga sinematografi dengan lensa pilihan dari Sony, Canon, Fujifilm, dan Sigma.",
-    labelCta: "JELAJAHI LENSA",
-    hrefCta: "/produk?kategori=lensa",
-    labelBadge: "BEST OPTICS",
-    judulShowcase: "MASTER SERIES LENS",
-    subShowcase: "F/1.4 · F/2.8 Ready Stock",
-    icon: "lens",
-  },
-  {
-    eyebrow: "AERIAL & CREATOR GEAR",
-    judul: "DRONE & ACTION CAM TERBARU",
-    deskripsi:
-      "Abadikan sudut sinematik dari udara maupun petualangan ekstrem dengan pengiriman aman & berasuransi penuh.",
-    labelCta: "LIHAT PROMO",
-    hrefCta: "/promo",
-    labelBadge: "OFFICIAL STORE",
-    judulShowcase: "CREATOR KIT 4K",
-    subShowcase: "Packing Aman & Cepat",
-    icon: "drone",
-  },
-];
 
 function SlideIcon({ type }: { readonly type: SlideHero["icon"] }) {
   if (type === "lens") {
@@ -75,12 +30,23 @@ function SlideIcon({ type }: { readonly type: SlideHero["icon"] }) {
   return <IkonZugocam nama="kamera" ukuran={144} />;
 }
 
-export function HeroSlider() {
+export function HeroSlider({
+  slides: previewSlides,
+}: { readonly slides?: readonly SlideHero[] } = {}) {
+  const settings = usePengaturanPublik(previewSlides === undefined);
+  const daftarSlide = (
+    previewSlides ??
+    settings.data?.heroSlides ??
+    DEFAULT_HERO_SLIDES
+  ).filter((slide) => slide.isActive);
   const { t } = useBahasa();
   const bukaEza = usePanelPencarianEza((state) => state.buka);
 
   const [indeksAktif, setIndeksAktif] = useState(0);
-  const slide = daftarSlide[indeksAktif] ?? daftarSlide[0];
+  const indeksTampil = daftarSlide.length
+    ? indeksAktif % daftarSlide.length
+    : 0;
+  const slide = daftarSlide[indeksTampil];
 
   if (!slide) return null;
 
@@ -96,7 +62,23 @@ export function HeroSlider() {
 
   return (
     <section className="container-zugocam pt-4">
-      <div className="relative overflow-hidden rounded-none border border-[#171717] bg-linear-to-r from-[#111111] via-[#171717] to-[#1F1F1F] px-6 py-8 text-white shadow-[5px_5px_0px_0px_#171717] sm:px-12 sm:py-10">
+      <div className="relative overflow-hidden rounded-none border border-[#171717] bg-linear-to-r from-[#111111] via-[#171717] to-[#1F1F1F] px-4 pb-14 pt-6 text-white shadow-[5px_5px_0px_0px_#171717] sm:px-12 sm:py-10">
+        {slide.backgroundImageUrl && (
+          <>
+            <Image
+              src={slide.backgroundImageUrl}
+              alt=""
+              fill
+              unoptimized
+              sizes="100vw"
+              className="object-cover"
+            />
+            <div
+              className="absolute inset-0 bg-black"
+              style={{ opacity: slide.overlayOpacity }}
+            />
+          </>
+        )}
         {/* Aksen Kuning Halus */}
         <div className="pointer-events-none absolute -right-12 -top-12 size-64 rounded-none bg-[#FFD400]/15 blur-2xl" />
 
@@ -105,7 +87,7 @@ export function HeroSlider() {
           type="button"
           onClick={slideSebelumnya}
           aria-label={t("Slide sebelumnya")}
-          className="absolute left-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-none border border-white/20 bg-[#262626]/90 text-white shadow-sm transition-colors hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
+          className="absolute bottom-3 left-3 z-10 flex size-10 sm:bottom-auto sm:top-1/2 sm:size-9 sm:-translate-y-1/2 items-center justify-center rounded-none border border-white/20 bg-[#262626]/90 text-white shadow-sm transition-colors hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
         >
           <ChevronLeft size={18} />
         </button>
@@ -115,12 +97,12 @@ export function HeroSlider() {
           type="button"
           onClick={slideBerikutnya}
           aria-label={t("Slide berikutnya")}
-          className="absolute right-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-none border border-white/20 bg-[#262626]/90 text-white shadow-sm transition-colors hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
+          className="absolute bottom-3 right-3 z-10 flex size-10 sm:bottom-auto sm:top-1/2 sm:size-9 sm:-translate-y-1/2 items-center justify-center rounded-none border border-white/20 bg-[#262626]/90 text-white shadow-sm transition-colors hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
         >
           <ChevronRight size={18} />
         </button>
 
-        <div className="relative grid items-center gap-6 px-4 md:grid-cols-[1.25fr_0.75fr] md:px-6">
+        <div className="relative grid items-center gap-4 px-0 sm:gap-6 sm:px-4 md:grid-cols-[1.25fr_0.75fr] md:px-6">
           {/* Konten Kiri */}
           <div>
             <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#FFD400]">
@@ -135,10 +117,10 @@ export function HeroSlider() {
               <T>{slide.deskripsi}</T>
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="mt-5 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
               <Link
                 href={slide.hrefCta}
-                className="inline-flex h-10 items-center gap-2 rounded-none bg-[#FFD400] px-5 text-xs font-black uppercase tracking-wider text-[#171717] shadow-2xs transition-colors hover:bg-[#E9BD00]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-none bg-[#FFD400] px-5 text-xs font-black uppercase tracking-wider text-[#171717] shadow-2xs transition-colors hover:bg-[#E9BD00]"
               >
                 <span>
                   <T>{slide.labelCta}</T>
@@ -146,41 +128,57 @@ export function HeroSlider() {
                 <ArrowRight size={15} />
               </Link>
 
-              <button
-                type="button"
-                onClick={bukaEza}
-                className="inline-flex h-10 items-center gap-2 rounded-none border border-white/30 bg-white/5 px-4 text-xs font-extrabold text-white transition-colors hover:border-[#FFD400] hover:text-[#FFD400]"
-              >
-                <T>{"Tanya Asisten Eza"}</T>
-              </button>
+              {slide.labelEza && (
+                <button
+                  type="button"
+                  onClick={bukaEza}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-white/30 bg-white/5 px-4 text-xs font-extrabold text-white transition-colors hover:border-[#FFD400] hover:text-[#FFD400]"
+                >
+                  <T>{slide.labelEza}</T>
+                </button>
+              )}
             </div>
 
             {/* Indikator Dots */}
-            <div className="mt-6 flex items-center gap-1.5">
+            <div className="mt-4 flex items-center justify-center gap-1.5 sm:mt-6 sm:justify-start">
               {daftarSlide.map((item, idx) => (
                 <button
-                  key={item.eyebrow}
+                  key={item.id}
                   type="button"
                   onClick={() => setIndeksAktif(idx)}
                   aria-label={t(`Pilih slide ${idx + 1}`)}
-                  className={`h-2 rounded-none transition-all ${
-                    idx === indeksAktif
-                      ? "w-6 bg-[#FFD400]"
-                      : "w-2 bg-white/30 hover:bg-white/60"
-                  }`}
-                />
+                  aria-pressed={idx === indeksTampil}
+                  className="flex size-8 items-center justify-center"
+                >
+                  <span
+                    className={`h-2 transition-all ${idx === indeksTampil ? "w-6 bg-[#FFD400]" : "w-2 bg-white/30"}`}
+                  />
+                </button>
               ))}
             </div>
           </div>
 
           {/* Visual Showcase Kanan */}
-          <div className="relative flex min-h-[200px] flex-col items-center justify-center rounded-none border border-[#FFD400]/40 bg-[#0D0D0D] p-6 text-white shadow-lg">
-            <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-none bg-[#FFD400] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#171717]">
-              <ShieldCheck size={12} />
-              <T>{slide.labelBadge}</T>
-            </span>
+          <div className="relative hidden min-h-[200px] flex-col sm:flex items-center justify-center rounded-none border border-[#FFD400]/40 bg-[#0D0D0D] p-6 text-white shadow-lg">
+            {slide.labelBadge && (
+              <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-none bg-[#FFD400] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#171717]">
+                <ShieldCheck size={12} />
+                <T>{slide.labelBadge}</T>
+              </span>
+            )}
 
-            <SlideIcon type={slide.icon} />
+            {slide.imageUrl ? (
+              <Image
+                src={slide.imageUrl}
+                alt={slide.judulShowcase || slide.judul}
+                width={320}
+                height={180}
+                unoptimized
+                className="h-36 w-full object-contain"
+              />
+            ) : (
+              <SlideIcon type={slide.icon} />
+            )}
 
             <div className="mt-4 w-full border-t border-white/15 pt-3 text-center">
               <p className="text-xs font-black tracking-wider text-[#FFD400]">

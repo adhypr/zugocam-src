@@ -91,7 +91,7 @@ export function BagianNewsletter() {
             onChange={(event) => setEmail(event.target.value)}
             required
             placeholder={t("Masukkan email Anda...")}
-            className="h-11 flex-1 rounded-none border border-[#171717]/15 bg-white px-4 text-xs text-[#171717] placeholder:text-[#858B96] focus:border-[#171717] focus:outline-none"
+            className="min-h-11 w-full min-w-0 flex-1 rounded-none border border-[#171717]/15 bg-white px-4 text-xs text-[#171717] placeholder:text-[#858B96] focus:border-[#171717] focus:outline-none"
           />
 
           <button

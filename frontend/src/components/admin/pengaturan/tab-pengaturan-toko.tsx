@@ -70,7 +70,13 @@ export function TabPengaturanToko({ initialStore }: TabPengaturanTokoProps) {
 
   function tanganiSimpan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    simpanMutation.mutate(form);
+    // Banner dan tipografi dikelola melalui tab tersendiri.
+    const {
+      heroSlides: _heroSlides,
+      fontScale: _fontScale,
+      ...profilToko
+    } = form;
+    simpanMutation.mutate(profilToko);
   }
 
   return (

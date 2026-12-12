@@ -54,12 +54,14 @@ export function PitaPengumuman() {
         <div className="border-b border-[#171717]/15 bg-[#FFD400] text-[#171717]">
           <div className="container-zugocam flex items-center justify-center gap-2 py-1.5 text-center text-[11px] font-extrabold tracking-wide">
             <Megaphone size={13} className="shrink-0" />
-            <span className="line-clamp-1">{teksPengumuman}</span>
+            <span className="min-w-0 whitespace-normal break-words leading-relaxed">
+              {teksPengumuman}
+            </span>
           </div>
         </div>
       )}
 
-      <div className="container-zugocam flex min-h-10 items-center justify-between gap-4 py-1.5 text-[11px] font-semibold">
+      <div className="container-zugocam flex min-h-8 items-center sm:min-h-10 justify-between gap-4 py-1 text-[10px] sm:py-1.5 sm:text-[11px] font-semibold">
         <div className="flex w-full items-center justify-between gap-4 overflow-x-auto scrollbar-hidden">
           {keunggulanAtas.map((item) => {
             const Icon = item.icon;

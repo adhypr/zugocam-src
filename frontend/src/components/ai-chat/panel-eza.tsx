@@ -150,7 +150,7 @@ export function PanelEza({
       aria-label={t("Asisten AI Eza")}
       className={`z-60 m-0 flex max-w-none flex-col overflow-hidden bg-white p-0 shadow-2xl ${
         placement === "searchbar"
-          ? "absolute left-0 right-auto top-full bottom-auto h-[min(680px,var(--eza-available-height,60dvh))] w-full origin-top rounded-b-2xl border-2 border-t-0 border-[#FFD400] motion-safe:animate-[eza-expand_180ms_ease-out]"
+          ? "fixed left-3 right-3 top-[var(--eza-panel-top)] bottom-auto h-[min(680px,var(--eza-available-height,60dvh))] w-auto sm:absolute sm:left-0 sm:right-auto sm:top-full sm:w-full origin-top rounded-b-2xl border-2 border-t-0 border-[#FFD400] motion-safe:animate-[eza-expand_180ms_ease-out]"
           : "fixed bottom-24 right-4 h-[min(680px,calc(100dvh-8rem))] w-[min(410px,calc(100vw-2rem))] rounded-3xl border border-neutral-200 sm:right-6"
       }`}
     >

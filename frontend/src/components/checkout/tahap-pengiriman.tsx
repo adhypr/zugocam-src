@@ -202,7 +202,7 @@ export function TahapPengiriman({
 
         {/* 2. Alamat Pengiriman */}
         <section className="rounded-none border border-[#E5E7EB] bg-white p-5">
-          <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span className="flex size-6 items-center justify-center bg-[#FFD400] text-xs font-black text-[#171717]">
                 2
@@ -564,19 +564,19 @@ export function TahapPengiriman({
               return (
                 <label
                   key={kurir.id}
-                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-none border p-3.5 transition ${
+                  className={`flex cursor-pointer flex-wrap items-center justify-between gap-3 rounded-none border p-3.5 transition ${
                     aktif
                       ? "border-[#171717] bg-[#FFFDF2] ring-1 ring-[#FFD400]"
                       : "border-[#E5E7EB] bg-white hover:border-[#171717]"
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 basis-full items-center gap-3 sm:basis-auto">
                     <input
                       type="radio"
                       name="kurir-pengiriman"
                       checked={aktif}
                       onChange={() => onPilihKurir(kurir)}
-                      className="size-4 accent-[#171717]"
+                      className="size-4 shrink-0 accent-[#171717]"
                     />
                     <span className="flex h-8 min-w-14 shrink-0 items-center justify-center border border-[#E5E7EB] bg-[#F9FAFB] px-2 text-[11px] font-black text-[#171717]">
                       {kurir.kodeSingkat}
@@ -591,7 +591,7 @@ export function TahapPengiriman({
                     </div>
                   </div>
 
-                  <span className="flex shrink-0 items-center gap-1 text-xs font-black text-emerald-700">
+                  <span className="ml-7 flex shrink-0 items-center gap-1 text-xs font-black text-emerald-700 sm:ml-0">
                     <Truck className="size-3.5" />
                     <span>
                       {kurir.ongkir === 0 ? (
@@ -679,7 +679,7 @@ export function TahapPengiriman({
             </div>
           </div>
 
-          <div className="flex items-center justify-between bg-[#FFD400] px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FFD400] px-3.5 py-2.5">
             <span className="text-xs font-black uppercase tracking-wide text-[#171717]">
               <T>{"Total Pembayaran"}</T>
             </span>

@@ -83,19 +83,19 @@ export function HeaderToko() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white shadow-2xs">
-      <div className="container-zugocam flex min-h-16 flex-wrap items-center justify-between gap-x-5 gap-y-2.5 py-2.5 2xl:flex-nowrap 2xl:py-0">
+      <div className="container-zugocam flex min-h-16 flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:gap-x-5 py-2.5 2xl:flex-nowrap 2xl:py-0">
         {/* Brand Logo */}
         <Link
           href="/"
           aria-label={t("ZUGOCAM Beranda")}
-          className="flex shrink-0 items-center gap-2.5"
+          className="flex shrink-0 items-center gap-1.5 sm:gap-2.5"
         >
-          <span className="flex size-9 items-center justify-center rounded-none bg-[#171717] text-[#FFD400]">
+          <span className="flex size-8 items-center sm:size-9 justify-center rounded-none bg-[#171717] text-[#FFD400]">
             <Camera size={20} strokeWidth={2.3} />
           </span>
 
           <span className="flex flex-col leading-none">
-            <span className="text-lg font-black italic tracking-tight text-[#171717]">
+            <span className="text-base font-black italic sm:text-lg tracking-tight text-[#171717]">
               ZUGO<span className="text-[#D6AC00]">CAM</span>
             </span>
             <span className="text-[9px] font-bold uppercase tracking-widest text-[#737987]">
@@ -287,13 +287,20 @@ export function HeaderToko() {
         </nav>
 
         {/* Search Bar */}
-        <div className="order-3 w-full min-w-0 2xl:order-none 2xl:flex-1">
-          <PencarianGlobal />
+        <div className="order-3 flex w-full min-w-0 items-center gap-2 2xl:order-none 2xl:flex-1">
+          <div className="shrink-0 sm:hidden">
+            <PilihanBahasa />
+          </div>
+          <div className="min-w-0 flex-1">
+            <PencarianGlobal />
+          </div>
         </div>
 
         {/* Wishlist, Akun, Keranjang */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <PilihanBahasa />
+          <div className="hidden sm:block">
+            <PilihanBahasa />
+          </div>
           <AksiAkunToko />
         </div>
       </div>

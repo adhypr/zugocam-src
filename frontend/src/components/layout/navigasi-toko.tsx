@@ -23,9 +23,9 @@ export function NavigasiToko() {
   return (
     <nav
       aria-label={t("Navigasi seluler")}
-      className="border-b border-[#E5E7EB] bg-[#FAFAFB] lg:hidden"
+      className="border-b border-[#E5E7EB] bg-[#FAFAFB] xl:hidden"
     >
-      <div className="container-zugocam flex items-center gap-2 overflow-x-auto py-2 scrollbar-hidden">
+      <div className="container-zugocam flex items-center gap-1.5 overflow-x-auto py-2 scrollbar-hidden">
         {menuMobile.map((item) => {
           const active =
             item.href === "/"
@@ -36,7 +36,8 @@ export function NavigasiToko() {
             <Link
               key={item.href}
               href={item.href}
-              className={`shrink-0 rounded-none px-3.5 py-1.5 text-xs font-bold transition-colors ${
+              aria-current={active ? "page" : undefined}
+              className={`flex min-h-10 shrink-0 items-center rounded-none px-3 py-2 text-xs font-bold transition-colors ${
                 active
                   ? "bg-[#FFD400] text-[#171717]"
                   : "border border-[#E5E7EB] bg-white text-[#525866]"

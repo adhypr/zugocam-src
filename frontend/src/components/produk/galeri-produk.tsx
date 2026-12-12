@@ -90,7 +90,7 @@ export function GaleriProduk({
             <ChevronLeft className="size-4" />
           </button>
 
-          <div className="scrollbar-hidden flex flex-1 gap-2 overflow-x-auto">
+          <div className="scrollbar-hidden flex min-w-0 flex-1 gap-2 overflow-x-auto">
             {gambar.map((item, index) => (
               <button
                 key={`${item}-${index}`}

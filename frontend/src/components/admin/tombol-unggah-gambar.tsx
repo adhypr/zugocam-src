@@ -28,6 +28,7 @@ interface TombolUnggahGambarProps {
   readonly formatLabel?: string;
   readonly className?: string;
   readonly onUploaded: (urls: string[]) => void;
+  readonly onUploadingChange?: (uploading: boolean) => void;
 }
 
 /**
@@ -43,6 +44,7 @@ export function TombolUnggahGambar({
   formatLabel = "JPG, JPEG, PNG, WebP, atau AVIF",
   className = "",
   onUploaded,
+  onUploadingChange,
 }: TombolUnggahGambarProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [sedangMengunggah, setSedangMengunggah] = useState(false);
@@ -86,6 +88,7 @@ export function TombolUnggahGambar({
     }
 
     setSedangMengunggah(true);
+    onUploadingChange?.(true);
 
     try {
       const hasil = await unggahGambarAdmin(fileTerpilih);
@@ -107,6 +110,7 @@ export function TombolUnggahGambar({
       toast.error(pesan);
     } finally {
       setSedangMengunggah(false);
+      onUploadingChange?.(false);
     }
   }
 

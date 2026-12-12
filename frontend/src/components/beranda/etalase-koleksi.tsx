@@ -157,7 +157,7 @@ export function EtalaseKoleksi() {
                   type="button"
                   aria-selected={aktif}
                   onClick={() => setTabAktif(tab.key)}
-                  className={`rounded-none px-3 py-1.5 text-xs font-extrabold transition-colors ${
+                  className={`min-h-10 rounded-none px-3 py-1.5 text-xs font-extrabold transition-colors ${
                     aktif
                       ? "bg-[#FFD400] text-[#171717]"
                       : "border border-[#E5E7EB] bg-white text-[#525866] hover:border-[#FFD400] hover:text-[#171717]"
@@ -184,8 +184,8 @@ export function EtalaseKoleksi() {
       {/* Bar Filter & Urutan Langsung (Kategori, Brand, Harga) */}
       <div className="mt-4 space-y-2.5 rounded-none border border-[#E5E7EB] bg-white px-3.5 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-none bg-[#171717] px-3 text-[11px] font-black uppercase tracking-wide text-white">
+          <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto sm:flex-wrap">
+            <span className="col-span-2 inline-flex min-h-10 items-center gap-1.5 sm:min-h-8 rounded-none bg-[#171717] px-3 text-[11px] font-black uppercase tracking-wide text-white">
               <SlidersHorizontal size={13} className="text-[#FFD400]" />
               <span>
                 <T>{"Filter Produk"}</T>
@@ -204,7 +204,7 @@ export function EtalaseKoleksi() {
                 onChange={(event) =>
                   setSortManual(event.target.value as UrutanProduk)
                 }
-                className="h-8 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
+                className="h-11 w-full min-w-0 cursor-pointer appearance-none sm:h-8 sm:w-auto rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
               >
                 <option value="newest">
                   <T>{"Urutkan: Terbaru"}</T>
@@ -234,7 +234,7 @@ export function EtalaseKoleksi() {
                 id="filter-kategori-beranda"
                 value={kategoriSlug}
                 onChange={(event) => setKategoriSlug(event.target.value)}
-                className="h-8 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
+                className="h-11 w-full min-w-0 cursor-pointer appearance-none sm:h-8 sm:w-auto rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
               >
                 <option value="">
                   <T>{"Kategori: Semua"}</T>
@@ -260,7 +260,7 @@ export function EtalaseKoleksi() {
                 id="filter-brand-beranda"
                 value={brandAktif}
                 onChange={(event) => setBrandAktif(event.target.value)}
-                className="h-8 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
+                className="h-11 w-full min-w-0 cursor-pointer appearance-none sm:h-8 sm:w-auto rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
               >
                 <option value="">
                   <T>{"Brand: Semua"}</T>
@@ -288,7 +288,7 @@ export function EtalaseKoleksi() {
                 onChange={(event) =>
                   setRentangHargaKey(event.target.value as RentangHargaKey)
                 }
-                className="h-8 cursor-pointer appearance-none rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
+                className="h-11 w-full min-w-0 cursor-pointer appearance-none sm:h-8 sm:w-auto rounded-none border border-[#E5E7EB] bg-[#FAFAFB] pl-2.5 pr-7 text-[11px] font-bold text-[#171717] focus:border-[#FFD400] focus:outline-none"
               >
                 {pilihanRentangHarga.map((item) => (
                   <option key={item.key} value={item.key}>
@@ -365,7 +365,7 @@ export function EtalaseKoleksi() {
       {/* Grid Produk 5 Kolom */}
       <div className="mt-4">
         {produkQuery.isLoading ? (
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-5">
             {Array.from({ length: 5 }).map((_, idx) => (
               <div
                 key={idx}
@@ -411,7 +411,7 @@ export function EtalaseKoleksi() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 xl:grid-cols-5">
             {produkTersaring.map((produk) => (
               <KartuProduk key={produk.id} produk={produk} />
             ))}

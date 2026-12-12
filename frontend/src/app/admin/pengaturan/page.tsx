@@ -12,7 +12,10 @@ import { TabSistemModul } from "@/components/admin/pengaturan/tab-sistem-modul";
 import { usePengaturanAdmin } from "@/features/pengaturan/pengaturan.hooks";
 import { ApiError } from "@/lib/api-client";
 
-type TabAktif = "toko" | "akun" | "sistem" | "faq";
+import { TabBannerBeranda } from "@/components/admin/pengaturan/tab-banner-beranda";
+import { TabTipografi } from "@/components/admin/pengaturan/tab-tipografi";
+
+type TabAktif = "toko" | "akun" | "sistem" | "faq" | "banner" | "tipografi";
 
 export default function AdminPengaturanPage() {
   const [tabAktif, setTabAktif] = useState<TabAktif>("toko");
@@ -83,11 +86,28 @@ export default function AdminPengaturanPage() {
         >
           <IkonZugocam nama="artikel" ukuran={28} /> FAQ Pembeli
         </button>
+        <button
+          type="button"
+          onClick={() => setTabAktif("banner")}
+          className={`min-h-11 border border-black px-4 text-xs font-black uppercase ${tabAktif === "banner" ? "bg-[#FFD400]" : "bg-white"}`}
+        >
+          Banner Beranda
+        </button>
+        <button
+          type="button"
+          onClick={() => setTabAktif("tipografi")}
+          className={`min-h-11 border border-black px-4 text-xs font-black uppercase ${tabAktif === "tipografi" ? "bg-[#FFD400]" : "bg-white"}`}
+        >
+          Ukuran Font
+        </button>
       </div>
 
       {/* Error State */}
       {pengaturanQuery.isError &&
-        (tabAktif === "toko" || tabAktif === "sistem") && (
+        (tabAktif === "toko" ||
+          tabAktif === "sistem" ||
+          tabAktif === "banner" ||
+          tabAktif === "tipografi") && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             <div className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
@@ -122,7 +142,11 @@ export default function AdminPengaturanPage() {
           <span>Memuat konfigurasi toko &amp; sistem...</span>
         </div>
       ) : data ? (
-        tabAktif === "toko" ? (
+        tabAktif === "tipografi" ? (
+          <TabTipografi initialScale={data.store.fontScale} />
+        ) : tabAktif === "banner" ? (
+          <TabBannerBeranda initialSlides={data.store.heroSlides} />
+        ) : tabAktif === "toko" ? (
           <TabPengaturanToko initialStore={data.store} />
         ) : (
           <TabSistemModul system={data.system} summary={data.summary} />

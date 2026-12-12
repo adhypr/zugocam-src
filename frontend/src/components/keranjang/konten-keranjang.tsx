@@ -529,8 +529,8 @@ export function KontenKeranjang() {
                         </div>
 
                         {/* Stepper Kuantitas + Subtotal + Hapus */}
-                        <div className="flex items-center justify-between gap-4 pl-7 sm:justify-end sm:pl-0">
-                          <div className="inline-flex h-9 items-center rounded-none border border-[#D4D4D4] bg-white">
+                        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:flex-wrap sm:justify-end sm:gap-3">
+                          <div className="inline-flex h-11 items-center rounded-none border border-[#D4D4D4] bg-white">
                             <button
                               type="button"
                               aria-label={t(`Kurangi jumlah ${item.name}`)}
@@ -538,7 +538,7 @@ export function KontenKeranjang() {
                               onClick={() =>
                                 ubahKuantitas(item.productId, item.quantity - 1)
                               }
-                              className="flex h-full w-8 items-center justify-center border-r border-[#D4D4D4] text-[#525252] transition hover:bg-[#F9FAFB] disabled:opacity-40"
+                              className="flex h-full w-11 items-center justify-center border-r border-[#D4D4D4] text-[#525252] transition hover:bg-[#F9FAFB] disabled:opacity-40"
                             >
                               <Minus className="size-3.5" />
                             </button>
@@ -552,7 +552,7 @@ export function KontenKeranjang() {
                               onClick={() =>
                                 ubahKuantitas(item.productId, item.quantity + 1)
                               }
-                              className="flex h-full w-8 items-center justify-center border-l border-[#D4D4D4] text-[#525252] transition hover:bg-[#F9FAFB] disabled:opacity-40"
+                              className="flex h-full w-11 items-center justify-center border-l border-[#D4D4D4] text-[#525252] transition hover:bg-[#F9FAFB] disabled:opacity-40"
                             >
                               <Plus className="size-3.5" />
                             </button>

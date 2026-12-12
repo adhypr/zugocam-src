@@ -70,7 +70,7 @@ export function TahapKonfirmasi({
       <div className="space-y-4">
         {/* Detail Pelanggan */}
         <div className="rounded-none border border-[#E5E7EB] bg-white p-4">
-          <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2.5">
             <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#171717]">
               <User className="size-4" />
               <span>
@@ -111,7 +111,7 @@ export function TahapKonfirmasi({
 
         {/* Alamat Pengiriman */}
         <div className="rounded-none border border-[#E5E7EB] bg-white p-4">
-          <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2.5">
             <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#171717]">
               <MapPin className="size-4" />
               <span>
@@ -151,7 +151,7 @@ export function TahapKonfirmasi({
 
         {/* Metode Pengiriman */}
         <div className="rounded-none border border-[#E5E7EB] bg-white p-4">
-          <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2.5">
             <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#171717]">
               <Truck className="size-4" />
               <span>
@@ -183,7 +183,7 @@ export function TahapKonfirmasi({
 
         {/* Metode Pembayaran */}
         <div className="rounded-none border border-[#E5E7EB] bg-white p-4">
-          <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2.5">
             <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-[#171717]">
               <Building2 className="size-4" />
               <span>
@@ -340,7 +340,7 @@ export function TahapKonfirmasi({
             </div>
           </div>
 
-          <div className="flex items-center justify-between bg-[#FFD400] px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FFD400] px-3.5 py-2.5">
             <span className="text-xs font-black uppercase tracking-wide text-[#171717]">
               <T>{"Total Pembayaran"}</T>
             </span>

@@ -1,0 +1,379 @@
+diff --git a/backend/prisma/schema.prisma b/backend/prisma/schema.prisma
+--- a/backend/prisma/schema.prisma
++++ b/backend/prisma/schema.prisma
+@@ -1395,6 +1395,7 @@
+   freeShippingMinOrder Int      @default(2500000)
+   promoPopupEnabled    Boolean  @default(true)
+   promoPopupPromoId    String?  @db.VarChar(40)
++  heroSlides           Json?
+   updatedAt            DateTime @updatedAt
+ 
+   @@map("store_settings")
+diff --git a/backend/prisma/migrations/20261212090000_banner_beranda/migration.sql b/backend/prisma/migrations/20261212090000_banner_beranda/migration.sql
+new file mode 100644
+--- /dev/null
++++ b/backend/prisma/migrations/20261212090000_banner_beranda/migration.sql
+@@ -0,0 +1 @@
++ALTER TABLE `store_settings` ADD COLUMN `heroSlides` JSON NULL;
+diff --git a/backend/src/modules/pengaturan/banner.schema.ts b/backend/src/modules/pengaturan/banner.schema.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/modules/pengaturan/banner.schema.ts
+@@ -0,0 +1,59 @@
++import { z } from "zod";
++
++const imageUrl = z
++  .string()
++  .trim()
++  .max(1000)
++  .refine((value) => {
++    if (
++      value.startsWith("/") &&
++      !value.startsWith("//") &&
++      !value.includes("\\")
++    )
++      return true;
++    try {
++      const url = new URL(value);
++      return (
++        ["http:", "https:"].includes(url.protocol) &&
++        !url.username &&
++        !url.password
++      );
++    } catch {
++      return false;
++    }
++  }, "Gambar harus berupa URL HTTP(S) atau path lokal.")
++  .nullable();
++
++export const slideHeroSchema = z.object({
++  id: z.string().trim().min(1).max(80),
++  eyebrow: z.string().trim().max(100),
++  judul: z.string().trim().min(1).max(180),
++  deskripsi: z.string().trim().max(600),
++  labelCta: z.string().trim().min(1).max(60),
++  hrefCta: z
++    .string()
++    .trim()
++    .max(500)
++    .refine(
++      (value) => /^\/(?!\/)/.test(value) && !/[\\\s\p{Cc}]/u.test(value),
++      "Tautan harus menuju halaman internal toko, misalnya /produk.",
++    ),
++  labelBadge: z.string().trim().max(60),
++  judulShowcase: z.string().trim().max(120),
++  subShowcase: z.string().trim().max(200),
++  labelEza: z.string().trim().max(60),
++  icon: z.enum(["camera", "lens", "drone"]),
++  isActive: z.boolean(),
++  backgroundImageUrl: imageUrl,
++  imageUrl,
++  overlayOpacity: z.number().min(0.3).max(0.9),
++});
++
++export const daftarSlideHeroSchema = z
++  .array(slideHeroSchema)
++  .max(10, "Maksimal 10 slide.")
++  .refine(
++    (slides) => new Set(slides.map((s) => s.id)).size === slides.length,
++    "ID slide harus unik.",
++  );
++export type SlideHero = z.infer<typeof slideHeroSchema>;
+diff --git a/backend/src/modules/pengaturan/pengaturan.schema.ts b/backend/src/modules/pengaturan/pengaturan.schema.ts
+--- a/backend/src/modules/pengaturan/pengaturan.schema.ts
++++ b/backend/src/modules/pengaturan/pengaturan.schema.ts
+@@ -1,4 +1,5 @@
+ import { z } from "zod";
++import { daftarSlideHeroSchema } from "./banner.schema.js";
+ 
+ export const ubahPengaturanTokoSchema = z
+   .object({
+@@ -61,6 +62,7 @@
+       .min(0, "Minimal gratis ongkir tidak boleh negatif.")
+       .max(500_000_000, "Minimal gratis ongkir terlalu besar.")
+       .optional(),
++    heroSlides: daftarSlideHeroSchema.nullable().optional(),
+     promoPopupEnabled: z.boolean().optional(),
+     promoPopupPromoId: z
+       .string()
+diff --git a/backend/src/modules/pengaturan/pengaturan.service.ts b/backend/src/modules/pengaturan/pengaturan.service.ts
+--- a/backend/src/modules/pengaturan/pengaturan.service.ts
++++ b/backend/src/modules/pengaturan/pengaturan.service.ts
+@@ -1,4 +1,6 @@
+ import argon2 from "argon2";
++import { Prisma } from "../../generated/prisma/client.js";
++import { daftarSlideHeroSchema, type SlideHero } from "./banner.schema.js";
+ 
+ import type {
+   PrismaClient,
+@@ -25,6 +27,7 @@
+ } as const;
+ 
+ export interface PengaturanToko {
++  heroSlides: SlideHero[] | null;
+   storeName: string;
+   storeTagline: string;
+   announcementText: string;
+@@ -40,6 +43,7 @@
+ }
+ 
+ const DEFAULT_PENGATURAN_TOKO: PengaturanToko = {
++  heroSlides: null,
+   storeName: "ZUGOCAM",
+   storeTagline: "Solusi Kamera, Lensa, dan Perlengkapan Kreator",
+   announcementText:
+@@ -63,6 +67,8 @@
+   }
+ 
+   return {
++    heroSlides:
++      daftarSlideHeroSchema.safeParse(setting.heroSlides).data ?? null,
+     storeName: setting.storeName,
+     storeTagline: setting.storeTagline,
+     announcementText: setting.announcementText,
+@@ -162,8 +168,8 @@
+     });
+ 
+     const store = serialisasiPengaturanToko(storeSetting);
+-    let promoPopup: Awaited<ReturnType<PromoService["daftarPublik"]>>[number] | null =
+-      null;
++    let promoPopup:
++      Awaited<ReturnType<PromoService["daftarPublik"]>>[number] | null = null;
+ 
+     if (store.promoPopupEnabled) {
+       const promoService = new PromoService(new PromoRepository(this.prisma));
+@@ -188,6 +194,7 @@
+       promoPopupEnabled: store.promoPopupEnabled,
+       promoPopupPromoId: store.promoPopupPromoId,
+       promoPopup,
++      heroSlides: store.heroSlides?.filter((slide) => slide.isActive) ?? null,
+       midtransEnabled: Boolean(
+         env.MIDTRANS_SERVER_KEY && env.MIDTRANS_CLIENT_KEY,
+       ),
+@@ -217,6 +224,8 @@
+ 
+     const base = serialisasiPengaturanToko(existing);
+     const merged: PengaturanToko = {
++      heroSlides:
++        input.heroSlides !== undefined ? input.heroSlides : base.heroSlides,
+       storeName: input.storeName ?? base.storeName,
+       storeTagline: input.storeTagline ?? base.storeTagline,
+       announcementText: input.announcementText ?? base.announcementText,
+@@ -236,13 +245,18 @@
+           : base.promoPopupPromoId,
+     };
+ 
++    const data = {
++      ...merged,
++      heroSlides:
++        merged.heroSlides === null ? Prisma.DbNull : merged.heroSlides,
++    };
+     const saved = await this.prisma.storeSetting.upsert({
+       where: { id: DEFAULT_STORE_SETTING_ID },
+       create: {
+         id: DEFAULT_STORE_SETTING_ID,
+-        ...merged,
++        ...data,
+       },
+-      update: merged,
++      update: data,
+     });
+ 
+     return serialisasiPengaturanToko(saved);
+diff --git a/backend/src/tests/modules/pengaturan/banner.test.ts b/backend/src/tests/modules/pengaturan/banner.test.ts
+new file mode 100644
+--- /dev/null
++++ b/backend/src/tests/modules/pengaturan/banner.test.ts
+@@ -0,0 +1,192 @@
++import Fastify from "fastify";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import type { PrismaClient } from "../../../generated/prisma/client.js";
++import { Prisma } from "../../../generated/prisma/client.js";
++import {
++  daftarSlideHeroSchema,
++  type SlideHero,
++} from "../../../modules/pengaturan/banner.schema.js";
++import { PengaturanAdminService } from "../../../modules/pengaturan/pengaturan.service.js";
++import { pengaturanAdminRoutesPlugin } from "../../../modules/pengaturan/pengaturan.routes.js";
++import { AppError } from "../../../shared/errors/app-error.js";
++
++vi.mock("../../../config/environment.js", () => ({ env: {} }));
++vi.mock("../../../shared/hooks/authenticate.js", () => ({
++  authenticate: async (request: {
++    user: unknown;
++    headers: Record<string, string>;
++  }) => {
++    if (!request.headers["x-role"])
++      throw new AppError("Login diperlukan", 401, "AUTHENTICATION_REQUIRED");
++    request.user = { sub: "session-user", role: request.headers["x-role"] };
++  },
++}));
++
++const slide: SlideHero = {
++  id: "hero-1",
++  isActive: true,
++  eyebrow: "ZUGOCAM",
++  judul: "Kamera pilihan",
++  deskripsi: "Koleksi kamera",
++  labelCta: "Belanja",
++  hrefCta: "/produk?brand=sony",
++  labelEza: "Tanya Eza",
++  labelBadge: "Original",
++  judulShowcase: "Kamera",
++  subShowcase: "Garansi resmi",
++  icon: "camera",
++  backgroundImageUrl: null,
++  imageUrl: "https://cdn.example.com/camera.webp",
++  overlayOpacity: 0.6,
++};
++
++function setup(heroSlides: unknown = null) {
++  let stored = {
++    id: "default",
++    storeName: "Toko semula",
++    storeTagline: "Tagline",
++    announcementText: "Promo",
++    contactEmail: "toko@example.com",
++    contactPhone: "08123456789",
++    whatsappNumber: "628123456789",
++    storeAddress: "Alamat toko",
++    operatingHours: "09.00–17.00",
++    defaultShippingCost: 25000,
++    freeShippingMinOrder: 2500000,
++    promoPopupEnabled: false,
++    promoPopupPromoId: null,
++    heroSlides,
++  };
++  const db = {
++    storeSetting: {
++      findUnique: vi.fn().mockImplementation(async () => stored),
++      upsert: vi
++        .fn()
++        .mockImplementation(async ({ update }: { update: typeof stored }) => {
++          stored = {
++            ...stored,
++            ...update,
++            heroSlides:
++              update.heroSlides === Prisma.DbNull ? null : update.heroSlides,
++          };
++          return stored;
++        }),
++    },
++  };
++  return {
++    db,
++    service: new PengaturanAdminService(db as unknown as PrismaClient),
++  };
++}
++
++describe("validasi banner", () => {
++  it("menerima gambar lokal/HTTP(S), tautan internal, dan daftar kosong", () => {
++    expect(
++      daftarSlideHeroSchema.parse([
++        slide,
++        { ...slide, id: "hero-2", imageUrl: "/uploads/camera.png" },
++      ]),
++    ).toHaveLength(2);
++    expect(daftarSlideHeroSchema.parse([])).toEqual([]);
++  });
++  it.each([
++    "https://example.com",
++    "//example.com",
++    "/\\example.com",
++    "javascript:alert(1)",
++    "/produk\nnext",
++  ])("menolak tautan tidak aman %s", (hrefCta) => {
++    expect(
++      daftarSlideHeroSchema.safeParse([{ ...slide, hrefCta }]).success,
++    ).toBe(false);
++  });
++  it.each([
++    "javascript:alert(1)",
++    "//example.com/a.png",
++    "data:image/svg+xml,test",
++    "https://user:pass@example.com/a.png",
++  ])("menolak URL gambar tidak aman %s", (imageUrl) => {
++    expect(
++      daftarSlideHeroSchema.safeParse([{ ...slide, imageUrl }]).success,
++    ).toBe(false);
++  });
++  it("menolak judul kosong, ID duplikat, lebih dari 10 slide, dan overlay di luar batas", () => {
++    expect(
++      daftarSlideHeroSchema.safeParse([{ ...slide, judul: " " }]).success,
++    ).toBe(false);
++    expect(daftarSlideHeroSchema.safeParse([slide, slide]).success).toBe(false);
++    expect(
++      daftarSlideHeroSchema.safeParse(
++        Array.from({ length: 11 }, (_, i) => ({ ...slide, id: String(i) })),
++      ).success,
++    ).toBe(false);
++    expect(
++      daftarSlideHeroSchema.safeParse([{ ...slide, overlayOpacity: 0.1 }])
++        .success,
++    ).toBe(false);
++  });
++});
++
++describe("penyimpanan dan publikasi banner", () => {
++  it("menyimpan banner tanpa mengubah profil toko dan mempertahankan urutan slide aktif", async () => {
++    const { db, service } = setup();
++    const slides = [
++      { ...slide, id: "urutan-2" },
++      { ...slide, id: "draft", isActive: false },
++      slide,
++    ];
++    const saved = await service.perbaruiToko({ heroSlides: slides });
++    expect(saved.heroSlides).toEqual(slides);
++    expect(saved.storeName).toBe("Toko semula");
++    expect(db.storeSetting.upsert).toHaveBeenCalledOnce();
++    expect(
++      (await service.ambilPengaturanPublik()).heroSlides?.map((s) => s.id),
++    ).toEqual(["urutan-2", "hero-1"]);
++  });
++  it("tidak menghapus banner ketika hanya profil toko yang diubah", async () => {
++    const { service } = setup([slide]);
++    const saved = await service.perbaruiToko({ storeName: "Toko baru" });
++    expect(saved.heroSlides).toEqual([slide]);
++    expect(saved.storeName).toBe("Toko baru");
++  });
++  it("membedakan belum dikonfigurasi (null), sengaja dikosongkan, dan semua slide nonaktif", async () => {
++    const { service } = setup();
++    expect((await service.ambilPengaturanPublik()).heroSlides).toBeNull();
++    await service.perbaruiToko({ heroSlides: [] });
++    expect((await service.ambilPengaturanPublik()).heroSlides).toEqual([]);
++    await service.perbaruiToko({ heroSlides: [{ ...slide, isActive: false }] });
++    expect((await service.ambilPengaturanPublik()).heroSlides).toEqual([]);
++    await service.perbaruiToko({ heroSlides: null });
++    expect((await service.ambilPengaturanPublik()).heroSlides).toBeNull();
++  });
++});
++
++const apps: ReturnType<typeof Fastify>[] = [];
++afterEach(async () => {
++  await Promise.all(apps.map((app) => app.close()));
++  apps.length = 0;
++});
++
++describe("izin pengaturan banner", () => {
++  it.each([
++    [undefined, 401],
++    ["CUSTOMER", 403],
++    ["ADMIN", 200],
++  ] as const)("role %s memperoleh status %s", async (role, status) => {
++    const { db } = setup();
++    const app = Fastify();
++    apps.push(app);
++    app.decorate("prisma", db as unknown as PrismaClient);
++    app.register(pengaturanAdminRoutesPlugin, { prefix: "/admin/settings" });
++    const response = await app.inject({
++      method: "PATCH",
++      url: "/admin/settings/store",
++      headers: role ? { "x-role": role } : {},
++      payload: { heroSlides: [slide] },
++    });
++    expect(response.statusCode).toBe(status);
++    expect(db.storeSetting.upsert).toHaveBeenCalledTimes(
++      role === "ADMIN" ? 1 : 0,
++    );
++  });
++});

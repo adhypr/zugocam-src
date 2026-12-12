@@ -28,21 +28,21 @@ const daftarJaminan = [
 export function HighlightLayanan() {
   return (
     <section className="container-zugocam mt-4">
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
         {daftarJaminan.map((item) => {
           return (
             <div
               key={item.judul}
-              className="flex items-center gap-3 rounded-none border border-[#171717] bg-white px-3.5 py-3 shadow-[3px_3px_0px_0px_#171717] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#171717]"
+              className="flex flex-col items-start gap-2 rounded-none sm:flex-row sm:items-center sm:gap-3 border border-[#171717] bg-white px-3 py-3 sm:px-3.5 shadow-[3px_3px_0px_0px_#171717] transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#171717]"
             >
-              <span className="flex size-16 shrink-0 items-center justify-center">
+              <span className="flex size-10 shrink-0 sm:size-16 items-center justify-center">
                 <IkonZugocam nama={item.icon} ukuran={64} />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-extrabold text-[#171717]">
                   <T>{item.judul}</T>
                 </p>
-                <p className="truncate text-[11px] text-[#525866]">
+                <p className="text-[11px] leading-relaxed text-[#525866]">
                   <T>{item.subjudul}</T>
                 </p>
               </div>

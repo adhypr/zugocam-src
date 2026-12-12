@@ -1,0 +1,42 @@
+/* Font saja yang diskalakan: root rem, spacing, ukuran ikon, dan breakpoint tetap. */
+.tipografi-toko {
+  --text-xs: calc(0.75rem * var(--zugocam-font-scale, 1));
+  --text-sm: calc(0.875rem * var(--zugocam-font-scale, 1));
+  --text-base: calc(1rem * var(--zugocam-font-scale, 1));
+  --text-lg: calc(1.125rem * var(--zugocam-font-scale, 1));
+  --text-xl: calc(1.25rem * var(--zugocam-font-scale, 1));
+  --text-2xl: calc(1.5rem * var(--zugocam-font-scale, 1));
+  --text-3xl: calc(1.875rem * var(--zugocam-font-scale, 1));
+  --text-4xl: calc(2.25rem * var(--zugocam-font-scale, 1));
+  --text-5xl: calc(3rem * var(--zugocam-font-scale, 1));
+  --text-6xl: calc(3.75rem * var(--zugocam-font-scale, 1));
+  --text-7xl: calc(4.5rem * var(--zugocam-font-scale, 1));
+  --text-8xl: calc(6rem * var(--zugocam-font-scale, 1));
+  --text-9xl: calc(8rem * var(--zugocam-font-scale, 1));
+  font-size: calc(0.9375rem * var(--zugocam-font-scale, 1));
+}
+
+/* Tailwind menggabungkan deklarasi ini dengan utility bawaan, termasuk sm:/md:.
+   [length] tidak mencocokkan warna text-[#...], sehingga warna tetap utuh. */
+@utility text-* {
+  font-size: calc(--value([length]) * var(--zugocam-font-scale, 1));
+}
+
+/* Leading unitless sudah mengikuti font. Leading dengan panjang tetap ikut skala. */
+@utility leading-* {
+  --tw-leading: calc(
+    var(--spacing) * --value(integer) * var(--zugocam-font-scale, 1)
+  );
+  --tw-leading: calc(--value([length]) * var(--zugocam-font-scale, 1));
+  line-height: var(--tw-leading);
+}
+
+@media (max-width: 639px) {
+  /* Minimal 16px pada field mobile menjaga fokus input tanpa zoom otomatis iOS. */
+  .tipografi-toko
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .tipografi-toko select,
+  .tipografi-toko textarea {
+    font-size: max(1rem, var(--text-sm));
+  }
+}
