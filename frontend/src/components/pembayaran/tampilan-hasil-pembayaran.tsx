@@ -163,48 +163,75 @@ export function TampilanHasilPembayaran({
         {/* 2-Kolom Ringkasan & Status */}
         <div className="mt-6 grid gap-4 text-left md:grid-cols-2">
           <div className="rounded-none border border-[#E5E7EB] bg-[#F9FAFB] p-4">
-            <h2 className="text-xs font-black uppercase tracking-wide text-[#171717]">
-              <T>{"Ringkasan Pesanan"}</T>
-            </h2>
-            <div className="mt-3 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                {order.items.slice(0, 3).map((item) => (
-                  <div
-                    key={item.id}
-                    className="relative flex size-14 items-center justify-center overflow-hidden border border-[#E5E7EB] bg-white p-1"
-                  >
-                    {item.productImageUrl ? (
-                      <Image
-                        src={item.productImageUrl}
-                        alt={item.productName}
-                        fill
-                        sizes="56px"
-                        unoptimized
-                        className="object-contain p-1"
-                      />
-                    ) : (
-                      <Camera size={20} className="text-[#C6CAD2]" />
-                    )}
-                  </div>
-                ))}
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xs font-black uppercase tracking-wide text-[#171717]">
+                <T>{"Ringkasan Pesanan"}</T>
+              </h2>
+              <span className="text-[11px] font-bold text-[#525252]">
+                {order.items.length}
+                <T>{" Produk ("}</T>
+                {totalQty} Item)
+              </span>
+            </div>
 
-              <div className="text-right">
-                <p className="text-xs font-black text-[#171717]">
-                  {order.items.length}
-                  <T>{" Produk ("}</T>
-                  {totalQty} Item)
-                </p>
-                <Link
-                  href={hrefDetailPesanan}
-                  className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#171717] hover:underline"
+            <div className="mt-3 space-y-2.5">
+              {order.items.slice(0, 3).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-3 border border-[#E5E7EB] bg-white p-2.5"
                 >
-                  <span>
-                    <T>{"Lihat Detail"}</T>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden border border-[#E5E7EB] bg-[#F9FAFB] p-1">
+                      {item.productImageUrl ? (
+                        <Image
+                          src={item.productImageUrl}
+                          alt={item.productName}
+                          fill
+                          sizes="48px"
+                          unoptimized
+                          className="object-contain p-0.5"
+                        />
+                      ) : (
+                        <Camera size={18} className="text-[#C6CAD2]" />
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <p className="line-clamp-2 text-xs font-bold leading-snug text-[#171717]">
+                        {item.productName}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[#737373]">
+                        {item.quantity} × {formatRupiah(item.unitPrice)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="shrink-0 text-xs font-black text-[#171717]">
+                    {formatRupiah(item.lineTotal)}
                   </span>
-                  <ArrowRight className="size-3" />
-                </Link>
-              </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-2.5 flex items-center justify-between gap-2">
+              {order.items.length > 3 ? (
+                <span className="text-[11px] font-medium text-[#737373]">
+                  +{order.items.length - 3}{" "}
+                  <T>{"produk lainnya"}</T>
+                </span>
+              ) : (
+                <span />
+              )}
+
+              <Link
+                href={hrefDetailPesanan}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#171717] hover:underline"
+              >
+                <span>
+                  <T>{"Lihat Detail"}</T>
+                </span>
+                <ArrowRight className="size-3" />
+              </Link>
             </div>
           </div>
 
