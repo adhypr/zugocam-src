@@ -1,0 +1,1 @@
+ALTER TABLE `store_settings` ADD COLUMN `fontScale` INTEGER NOT NULL DEFAULT 100;

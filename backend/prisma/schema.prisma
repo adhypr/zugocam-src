@@ -1395,6 +1395,8 @@ model StoreSetting {
   freeShippingMinOrder Int      @default(2500000)
   promoPopupEnabled    Boolean  @default(true)
   promoPopupPromoId    String?  @db.VarChar(40)
+  heroSlides           Json?
+  fontScale            Int      @default(100)
   updatedAt            DateTime @updatedAt
 
   @@map("store_settings")

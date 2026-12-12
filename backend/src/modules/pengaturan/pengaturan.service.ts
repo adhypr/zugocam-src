@@ -1,4 +1,7 @@
 import argon2 from "argon2";
+import { Prisma } from "../../generated/prisma/client.js";
+import { daftarSlideHeroSchema, type SlideHero } from "./banner.schema.js";
+import { fontScaleSchema } from "./tipografi.schema.js";
 
 import type {
   PrismaClient,
@@ -25,6 +28,8 @@ const OPSI_ARGON2ID = {
 } as const;
 
 export interface PengaturanToko {
+  fontScale: number;
+  heroSlides: SlideHero[] | null;
   storeName: string;
   storeTagline: string;
   announcementText: string;
@@ -40,6 +45,8 @@ export interface PengaturanToko {
 }
 
 const DEFAULT_PENGATURAN_TOKO: PengaturanToko = {
+  fontScale: 100,
+  heroSlides: null,
   storeName: "ZUGOCAM",
   storeTagline: "Solusi Kamera, Lensa, dan Perlengkapan Kreator",
   announcementText:
@@ -63,6 +70,9 @@ function serialisasiPengaturanToko(
   }
 
   return {
+    fontScale: fontScaleSchema.safeParse(setting.fontScale).data ?? 100,
+    heroSlides:
+      daftarSlideHeroSchema.safeParse(setting.heroSlides).data ?? null,
     storeName: setting.storeName,
     storeTagline: setting.storeTagline,
     announcementText: setting.announcementText,
@@ -162,8 +172,8 @@ export class PengaturanAdminService {
     });
 
     const store = serialisasiPengaturanToko(storeSetting);
-    let promoPopup: Awaited<ReturnType<PromoService["daftarPublik"]>>[number] | null =
-      null;
+    let promoPopup:
+      Awaited<ReturnType<PromoService["daftarPublik"]>>[number] | null = null;
 
     if (store.promoPopupEnabled) {
       const promoService = new PromoService(new PromoRepository(this.prisma));
@@ -182,12 +192,14 @@ export class PengaturanAdminService {
     }
 
     return {
+      fontScale: store.fontScale,
       storeName: store.storeName,
       storeTagline: store.storeTagline,
       announcementText: store.announcementText,
       promoPopupEnabled: store.promoPopupEnabled,
       promoPopupPromoId: store.promoPopupPromoId,
       promoPopup,
+      heroSlides: store.heroSlides?.filter((slide) => slide.isActive) ?? null,
       midtransEnabled: Boolean(
         env.MIDTRANS_SERVER_KEY && env.MIDTRANS_CLIENT_KEY,
       ),
@@ -217,6 +229,9 @@ export class PengaturanAdminService {
 
     const base = serialisasiPengaturanToko(existing);
     const merged: PengaturanToko = {
+      fontScale: input.fontScale ?? base.fontScale,
+      heroSlides:
+        input.heroSlides !== undefined ? input.heroSlides : base.heroSlides,
       storeName: input.storeName ?? base.storeName,
       storeTagline: input.storeTagline ?? base.storeTagline,
       announcementText: input.announcementText ?? base.announcementText,
@@ -236,13 +251,18 @@ export class PengaturanAdminService {
           : base.promoPopupPromoId,
     };
 
+    const data = {
+      ...merged,
+      heroSlides:
+        merged.heroSlides === null ? Prisma.DbNull : merged.heroSlides,
+    };
     const saved = await this.prisma.storeSetting.upsert({
       where: { id: DEFAULT_STORE_SETTING_ID },
       create: {
         id: DEFAULT_STORE_SETTING_ID,
-        ...merged,
+        ...data,
       },
-      update: merged,
+      update: data,
     });
 
     return serialisasiPengaturanToko(saved);

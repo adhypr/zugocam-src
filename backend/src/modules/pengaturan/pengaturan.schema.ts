@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { daftarSlideHeroSchema } from "./banner.schema.js";
+import { fontScaleSchema } from "./tipografi.schema.js";
 
 export const ubahPengaturanTokoSchema = z
   .object({
@@ -61,6 +63,8 @@ export const ubahPengaturanTokoSchema = z
       .min(0, "Minimal gratis ongkir tidak boleh negatif.")
       .max(500_000_000, "Minimal gratis ongkir terlalu besar.")
       .optional(),
+    heroSlides: daftarSlideHeroSchema.nullable().optional(),
+    fontScale: fontScaleSchema.optional(),
     promoPopupEnabled: z.boolean().optional(),
     promoPopupPromoId: z
       .string()
