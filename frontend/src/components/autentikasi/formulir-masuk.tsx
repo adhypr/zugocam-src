@@ -86,9 +86,9 @@ export function FormulirMasuk() {
   }
 
   return (
-    <div className="w-full max-w-[600px]">
+    <div className="w-full max-w-[600px] font-sans">
       <div className="mb-6">
-        <h1 className="text-2xl font-black uppercase leading-tight tracking-tight xl:text-[2rem]">
+        <h1 className="text-2xl font-bold uppercase leading-tight tracking-tight xl:text-[2rem]">
           <T>MASUK KE AKUN ANDA</T>
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[#626262] lg:text-base">
@@ -104,7 +104,7 @@ export function FormulirMasuk() {
         <div>
           <label
             htmlFor="email"
-            className="mb-2 block text-sm font-bold text-[#171717]"
+            className="mb-2 block text-sm font-semibold text-[#171717]"
           >
             <T>{"Alamat Email"}</T>
           </label>
@@ -140,7 +140,7 @@ export function FormulirMasuk() {
           <div className="mb-2 flex items-center justify-between">
             <label
               htmlFor="password"
-              className="text-sm font-bold text-[#171717]"
+              className="text-sm font-semibold text-[#171717]"
             >
               Password
             </label>
@@ -190,7 +190,7 @@ export function FormulirMasuk() {
           type="submit"
           size="lg"
           disabled={login.isPending}
-          className="w-full rounded-none font-black uppercase"
+          className="w-full rounded-none font-bold uppercase"
         >
           {login.isPending ? (
             "Sedang masuk..."
@@ -213,7 +213,7 @@ export function FormulirMasuk() {
               ? `/daftar?next=${encodeURIComponent(safeNextUrl)}`
               : "/daftar"
           }
-          className="ml-2 inline-block bg-[#FFD400] px-3 py-2 text-xs font-black uppercase text-[#171717] hover:bg-[#E9BD00]"
+          className="ml-2 inline-block bg-[#FFD400] px-3 py-2 text-xs font-bold uppercase text-[#171717] hover:bg-[#E9BD00]"
         >
           <T>{"Daftar Sekarang"}</T>
         </Link>

@@ -45,20 +45,20 @@ export function KartuAutentikasi({
   children: ReactNode;
 }) {
   return (
-    <section className="bg-[#F4F5F7] px-4 py-10 text-[#171717] sm:px-6 md:py-16">
+    <section className="bg-[#F4F5F7] px-4 py-10 font-sans text-[#171717] antialiased sm:px-6 md:py-16">
       <div className="mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-[#E5E7EB] bg-white shadow-sm">
         <div className="grid lg:grid-cols-[53%_47%]">
           <aside className="relative isolate overflow-hidden bg-[#FFD400] px-6 py-7 sm:px-10 lg:min-h-[740px] lg:px-8 lg:py-9 xl:px-10">
             <div className="relative z-10 flex items-center gap-5 xl:gap-7">
               <LogoAutentikasi />
-              <p className="hidden border-l-2 border-[#171717] pl-5 text-xs font-black uppercase leading-snug sm:block lg:hidden xl:block xl:text-[10px]">
+              <p className="hidden border-l-2 border-[#171717] pl-5 text-xs font-semibold uppercase leading-snug sm:block lg:hidden xl:block xl:text-[10px]">
                 <T>Kamera &amp; perlengkapan</T>
                 <br />
                 <T>fotografi profesional</T>
               </p>
             </div>
             <div className="relative z-10 mt-8 max-w-[680px] lg:mt-9">
-              <h2 className="text-3xl font-black uppercase leading-[1.06] tracking-tight sm:text-4xl lg:text-[2.25rem] xl:text-[2.6rem]">
+              <h2 className="text-3xl font-bold uppercase leading-[1.06] tracking-tight sm:text-4xl lg:text-[2.25rem] xl:text-[2.6rem]">
                 <T>
                   {daftar
                     ? "Mulai perjalanan fotografi Anda."
@@ -80,7 +80,7 @@ export function KartuAutentikasi({
                     <Ikon size={27} strokeWidth={1.8} />
                   </span>
                   <div>
-                    <p className="text-sm font-black leading-snug">
+                    <p className="text-sm font-semibold leading-snug">
                       <T>{judul}</T>
                     </p>
                     {daftar && (

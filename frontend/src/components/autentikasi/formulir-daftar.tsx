@@ -133,9 +133,9 @@ export function FormulirDaftar() {
   }
 
   return (
-    <div className="w-full max-w-[600px]">
+    <div className="w-full max-w-[600px] font-sans">
       <div className="mb-4">
-        <h1 className="text-2xl font-black uppercase leading-tight tracking-tight xl:text-[2rem]">
+        <h1 className="text-2xl font-bold uppercase leading-tight tracking-tight xl:text-[2rem]">
           <T>BUAT AKUN ZUGOCAM</T>
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[#626262] lg:text-base">
@@ -154,7 +154,7 @@ export function FormulirDaftar() {
         <div>
           <label
             htmlFor="name"
-            className="mb-1 block text-sm font-bold text-[#171717]"
+            className="mb-1 block text-sm font-semibold text-[#171717]"
           >
             <T>{"Nama Lengkap"}</T>
           </label>
@@ -189,7 +189,7 @@ export function FormulirDaftar() {
         <div>
           <label
             htmlFor="email"
-            className="mb-1 block text-sm font-bold text-[#171717]"
+            className="mb-1 block text-sm font-semibold text-[#171717]"
           >
             <T>{"Alamat Email"}</T>
           </label>
@@ -224,7 +224,7 @@ export function FormulirDaftar() {
         <div>
           <label
             htmlFor="phone"
-            className="mb-1 block text-sm font-bold text-[#171717]"
+            className="mb-1 block text-sm font-semibold text-[#171717]"
           >
             <T>{"Nomor Telepon"}</T>
             <T> </T>
@@ -263,7 +263,7 @@ export function FormulirDaftar() {
         <div>
           <label
             htmlFor="password"
-            className="mb-1 block text-sm font-bold text-[#171717]"
+            className="mb-1 block text-sm font-semibold text-[#171717]"
           >
             Password
           </label>
@@ -313,7 +313,7 @@ export function FormulirDaftar() {
         <div>
           <label
             htmlFor="konfirmasiPassword"
-            className="mb-1 block text-sm font-bold text-[#171717]"
+            className="mb-1 block text-sm font-semibold text-[#171717]"
           >
             <T>{"Konfirmasi Password"}</T>
           </label>
@@ -394,7 +394,7 @@ export function FormulirDaftar() {
           type="submit"
           size="lg"
           disabled={registrasi.isPending}
-          className="mt-3 w-full rounded-none font-black uppercase"
+          className="mt-3 w-full rounded-none font-bold uppercase"
         >
           {registrasi.isPending ? (
             "Sedang membuat akun..."
@@ -417,7 +417,7 @@ export function FormulirDaftar() {
               ? `/masuk?next=${encodeURIComponent(safeNextUrl)}`
               : "/masuk"
           }
-          className="ml-2 inline-block bg-[#FFD400] px-3 py-2 text-xs font-black uppercase text-[#171717] hover:bg-[#E9BD00]"
+          className="ml-2 inline-block bg-[#FFD400] px-3 py-2 text-xs font-bold uppercase text-[#171717] hover:bg-[#E9BD00]"
         >
           <T>{"Masuk Sekarang"}</T>
         </Link>

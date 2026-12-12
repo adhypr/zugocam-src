@@ -7,7 +7,7 @@ export function PerlindunganAkun() {
     <div className="my-6 flex flex-wrap items-center gap-5 bg-[#F4F4F4] p-5">
       <div className="flex items-center gap-3">
         <ShieldCheck size={38} strokeWidth={1.6} />
-        <p className="border-l border-[#171717] pl-4 text-sm font-black uppercase">
+        <p className="border-l border-[#171717] pl-4 text-sm font-semibold uppercase">
           <T>Akun Anda</T>
           <br />
           <T>terlindungi</T>
@@ -35,7 +35,7 @@ export function BantuanAutentikasi({ daftar = false }: { daftar?: boolean }) {
       <T>{daftar ? "Kesulitan membuat akun?" : "Kesulitan masuk ke akun?"}</T>
       <Link
         href="/pusat-bantuan"
-        className="font-black underline underline-offset-4"
+        className="font-semibold underline underline-offset-4"
       >
         <T>HUBUNGI CUSTOMER SUPPORT</T>
       </Link>
