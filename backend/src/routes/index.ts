@@ -1,3 +1,4 @@
+import purnajualRoutes from "../modules/purnajual/purnajual.routes.js";
 import type { FastifyPluginCallback, FastifySchema } from "fastify";
 
 import autentikasiRoutes from "../modules/autentikasi/autentikasi.routes.js";
@@ -315,6 +316,7 @@ const schemaReadinessCheck: SchemaDokumentasi = {
 
 // Registrasi seluruh endpoint utama ZUGOCAM.
 const routes: FastifyPluginCallback = (fastify, _options, done) => {
+  fastify.register(purnajualRoutes);
   // 1. Informasi REST API.
   fastify.get(
     "/",

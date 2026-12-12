@@ -797,6 +797,10 @@ model WarrantyClaim {
   adminNote       String? @db.Text
   rejectionReason String? @db.Text
 
+  // Resi pengiriman hasil servis/penggantian kepada pelanggan.
+  shippingCourier String? @db.VarChar(100)
+  shippingTrackingNumber String? @db.VarChar(191)
+
   // Hasil penyelesaian klaim.
   resolution WarrantyClaimResolution?
 

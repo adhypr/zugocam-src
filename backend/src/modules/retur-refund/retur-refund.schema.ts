@@ -1,4 +1,3 @@
-
 import type {
   ReturnItemCondition,
   ReturnReason,
@@ -168,15 +167,10 @@ export const buatReturSchema = z
     items: z
       .array(itemPengajuanReturSchema)
       .min(1, "Minimal satu item harus diajukan.")
-      .max(
-        BATAS_JUMLAH_ITEM,
-        "Jumlah item retur terlalu banyak.",
-      ),
+      .max(BATAS_JUMLAH_ITEM, "Jumlah item retur terlalu banyak."),
   })
   .superRefine((input, context) => {
-    const daftarId = input.items.map(
-      (item) => item.orderItemId,
-    );
+    const daftarId = input.items.map((item) => item.orderItemId);
 
     const idUnik = new Set(daftarId);
 
@@ -185,8 +179,7 @@ export const buatReturSchema = z
       context.addIssue({
         code: "custom",
         path: ["items"],
-        message:
-          "Item pesanan yang sama tidak boleh dimasukkan dua kali.",
+        message: "Item pesanan yang sama tidak boleh dimasukkan dua kali.",
       });
     }
   });
@@ -198,36 +191,23 @@ export const buatReturSchema = z
 export const tinjauReturSchema = z
   .strictObject({
     // Administrator dapat mulai meninjau, menyetujui, atau menolak.
-    status: z.enum([
-      "UNDER_REVIEW",
-      "APPROVED",
-      "REJECTED",
-    ]),
+    status: z.enum(["UNDER_REVIEW", "APPROVED", "REJECTED"]),
 
     adminNote: z
       .string()
       .trim()
-      .max(
-        BATAS_CATATAN,
-        "Catatan administrator terlalu panjang.",
-      )
+      .max(BATAS_CATATAN, "Catatan administrator terlalu panjang.")
       .optional(),
 
     rejectionReason: z
       .string()
       .trim()
-      .max(
-        BATAS_CATATAN,
-        "Alasan penolakan terlalu panjang.",
-      )
+      .max(BATAS_CATATAN, "Alasan penolakan terlalu panjang.")
       .optional(),
   })
   .superRefine((input, context) => {
     // Alasan penolakan wajib tersedia ketika retur ditolak.
-    if (
-      input.status === "REJECTED" &&
-      !input.rejectionReason?.trim()
-    ) {
+    if (input.status === "REJECTED" && !input.rejectionReason?.trim()) {
       context.addIssue({
         code: "custom",
         path: ["rejectionReason"],
@@ -261,37 +241,17 @@ export const kirimBarangReturSchema = z.strictObject({
 
 const itemPemeriksaanReturSchema = z
   .strictObject({
-    returnRequestItemId: z
-      .string()
-      .trim()
-      .min(1)
-      .max(BATAS_ID),
+    returnRequestItemId: z.string().trim().min(1).max(BATAS_ID),
 
-    receivedQuantity: z
-      .number()
-      .int()
-      .min(0)
-      .max(BATAS_KUANTITAS),
+    receivedQuantity: z.number().int().min(0).max(BATAS_KUANTITAS),
 
-    restockQuantity: z
-      .number()
-      .int()
-      .min(0)
-      .max(BATAS_KUANTITAS),
+    restockQuantity: z.number().int().min(0).max(BATAS_KUANTITAS),
 
-    damagedQuantity: z
-      .number()
-      .int()
-      .min(0)
-      .max(BATAS_KUANTITAS),
+    damagedQuantity: z.number().int().min(0).max(BATAS_KUANTITAS),
 
     condition: z.enum(DAFTAR_KONDISI_ITEM_RETUR),
 
-    inspectionNote: z
-      .string()
-      .trim()
-      .max(BATAS_CATATAN)
-      .optional(),
+    inspectionNote: z.string().trim().max(BATAS_CATATAN).optional(),
   })
   .superRefine((input, context) => {
     // Jumlah barang layak stok dan rusak tidak boleh melebihi jumlah diterima.
@@ -328,23 +288,17 @@ const itemPemeriksaanReturSchema = z
 
 export const periksaReturSchema = z
   .strictObject({
-    items: z
-      .array(itemPemeriksaanReturSchema)
-      .min(1)
-      .max(BATAS_JUMLAH_ITEM),
+    items: z.array(itemPemeriksaanReturSchema).min(1).max(BATAS_JUMLAH_ITEM),
   })
   .superRefine((input, context) => {
-    const daftarId = input.items.map(
-      (item) => item.returnRequestItemId,
-    );
+    const daftarId = input.items.map((item) => item.returnRequestItemId);
 
     // Mencegah item yang sama diperiksa dua kali.
     if (new Set(daftarId).size !== daftarId.length) {
       context.addIssue({
         code: "custom",
         path: ["items"],
-        message:
-          "Item retur yang sama tidak boleh diperiksa dua kali.",
+        message: "Item retur yang sama tidak boleh diperiksa dua kali.",
       });
     }
   });
@@ -357,25 +311,21 @@ export const prosesRefundSchema = z
   .strictObject({
     status: z.enum(["SUCCEEDED", "FAILED"]),
 
-    providerReference: z
-      .string()
-      .trim()
-      .min(1)
-      .max(191)
-      .optional(),
+    providerReference: z.string().trim().min(1).max(191).optional(),
 
-    failureReason: z
-      .string()
-      .trim()
-      .max(BATAS_CATATAN)
-      .optional(),
+    failureReason: z.string().trim().max(BATAS_CATATAN).optional(),
   })
   .superRefine((input, context) => {
+    if (input.status === "SUCCEEDED" && !input.providerReference?.trim()) {
+      context.addIssue({
+        code: "custom",
+        path: ["providerReference"],
+        message: "Referensi transaksi refund wajib diisi.",
+      });
+    }
+
     // Alasan kegagalan wajib tersedia ketika refund gagal.
-    if (
-      input.status === "FAILED" &&
-      !input.failureReason?.trim()
-    ) {
+    if (input.status === "FAILED" && !input.failureReason?.trim()) {
       context.addIssue({
         code: "custom",
         path: ["failureReason"],
@@ -388,31 +338,17 @@ export const prosesRefundSchema = z
 // TIPE INPUT
 // ==========================================================
 
-export type DaftarReturQuery = z.infer<
-  typeof daftarReturQuerySchema
->;
+export type DaftarReturQuery = z.infer<typeof daftarReturQuerySchema>;
 
-export type NomorReturParams = z.infer<
-  typeof nomorReturParamsSchema
->;
+export type NomorReturParams = z.infer<typeof nomorReturParamsSchema>;
 
-export type BuatReturInput = z.infer<
-  typeof buatReturSchema
->;
+export type BuatReturInput = z.infer<typeof buatReturSchema>;
 
-export type TinjauReturInput = z.infer<
-  typeof tinjauReturSchema
->;
+export type TinjauReturInput = z.infer<typeof tinjauReturSchema>;
 
 // Tipe input pengiriman barang retur.
-export type KirimBarangReturInput = z.infer<
-  typeof kirimBarangReturSchema
->;
+export type KirimBarangReturInput = z.infer<typeof kirimBarangReturSchema>;
 
-export type PeriksaReturInput = z.infer<
-  typeof periksaReturSchema
->;
+export type PeriksaReturInput = z.infer<typeof periksaReturSchema>;
 
-export type ProsesRefundInput = z.infer<
-  typeof prosesRefundSchema
->;
+export type ProsesRefundInput = z.infer<typeof prosesRefundSchema>;

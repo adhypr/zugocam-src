@@ -92,6 +92,8 @@ const KLAIM_GARANSI_DETAIL_SELECT = {
   adminNote: true,
   rejectionReason: true,
   resolution: true,
+  shippingCourier: true,
+  shippingTrackingNumber: true,
 
   reviewedById: true,
 
