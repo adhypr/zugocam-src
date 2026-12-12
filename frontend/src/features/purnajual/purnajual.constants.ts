@@ -30,3 +30,17 @@ export const transisi: Record<string, string[]> = {
   PRODUCT_RECEIVED: ["IN_REPAIR", "COMPLETED"],
   IN_REPAIR: ["COMPLETED"],
 };
+
+export const statusPesananLabel: Record<string, string> = {
+  PENDING: "Menunggu pembayaran",
+  PENDING_PAYMENT: "Menunggu pembayaran",
+  PAID: "Sudah dibayar",
+  PROCESSING: "Diproses",
+  READY_TO_SHIP: "Siap dikirim",
+  SHIPPED: "Dikirim",
+  DELIVERED: "Diterima",
+  COMPLETED: "Selesai",
+  CANCELLED: "Dibatalkan",
+  EXPIRED: "Kedaluwarsa",
+  REFUNDED: "Dana dikembalikan",
+};

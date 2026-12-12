@@ -15,6 +15,7 @@ fs.writeFileSync(
   JSON.stringify({
     compilerOptions: {
       target: "ES2022",
+      jsx: "react-jsx",
       module: "Node16",
       moduleResolution: "Node16",
       strict: true,
@@ -26,9 +27,10 @@ fs.writeFileSync(
       outDir: build,
       paths: { "@/*": [path.join(root, "src/*")] },
     },
-    files: ["purnajual.api.ts"].map((file) =>
-      path.join(root, "src/features/purnajual", file),
-    ),
+    files: [
+      path.join(root, "src/features/purnajual/purnajual.api.ts"),
+      path.join(root, "src/components/purnajual/produk-pembelian-garansi.tsx"),
+    ],
   }),
 );
 const compilation = spawnSync(
@@ -227,4 +229,51 @@ test("registrasi garansi memuat semua halaman dan menyimpan data unit ke admin",
   );
   assert.equal(calls[2].options.method, "POST");
   assert.deepEqual(JSON.parse(calls[2].options.body), unit);
+});
+
+test("endpoint unit yang belum di-deploy tidak dilaporkan sebagai klaim hilang", async () => {
+  globalThis.fetch = async () =>
+    Response.json(
+      { message: "Klaim garansi tidak ditemukan." },
+      { status: 404 },
+    );
+  await assert.rejects(
+    api.pilihanBarang("garansi"),
+    /Pilihan unit garansi belum tersedia/,
+  );
+});
+
+test("produk pesanan tetap terlihat tanpa bergantung pada pilihan unit garansi", () => {
+  const { createElement } = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const { QueryClient, QueryClientProvider } = require("@tanstack/react-query");
+  const { ProdukPembelianGaransi } = require(
+    path.join(build, "components/purnajual/produk-pembelian-garansi.js"),
+  );
+  const client = new QueryClient();
+  client.setQueryData(["purnajual", "pembelian", 1], {
+    data: [
+      {
+        orderNumber: "ORDER/1",
+        status: "COMPLETED",
+        items: [{ id: "item-1", productName: "Kamera Saya", quantity: 1 }],
+      },
+    ],
+    meta: { totalPages: 2 },
+  });
+  try {
+    const html = renderToStaticMarkup(
+      createElement(
+        QueryClientProvider,
+        { client },
+        createElement(ProdukPembelianGaransi),
+      ),
+    );
+    assert.match(html, /Kamera Saya/);
+    assert.match(html, /ORDER%2F1/);
+    assert.match(html, /Halaman produk pembelian/);
+    assert.match(html, /memeriksa nomor seri/);
+  } finally {
+    client.clear();
+  }
 });

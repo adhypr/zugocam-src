@@ -68,3 +68,12 @@ Kode frontend purnajual dipisah berdasarkan tanggung jawab:
 - `src/features/purnajual/use-*.ts` menangani state, query, dan mutation.
 - `purnajual.api.ts` menangani request; tipe, label/transisi status, dan utilitas
   foto/tautan berada di file terpisah dalam `src/features/purnajual`.
+
+Halaman klaim garansi menampilkan produk dari API pesanan milik pembeli,
+terpisah dari daftar unit garansi aktif. Riwayat ini tidak otomatis membuat
+barang memenuhi syarat klaim. Admin perlu mendaftarkan unit, serial, dan periode
+sesuai garansi. Endpoint `/warranty-claims/eligible-units` harus tersedia pada
+backend; pesan "Klaim garansi tidak ditemukan" untuk URL tersebut menandakan
+request masuk ke route detail pada versi backend yang belum diperbarui.
+Backend produksi berasal dari branch `backend` repo yang sama. Perubahan API
+dan migrasi harus dikirim ke branch itu juga, bukan hanya ke branch `frontend`.

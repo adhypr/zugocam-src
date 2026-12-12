@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api-client";
+import { apiClient, ApiError } from "@/lib/api-client";
 import type {
   JenisLayanan,
   Pengajuan,
@@ -41,12 +41,25 @@ export async function pilihanBarang(jenis: JenisLayanan) {
   let page = 1,
     total = 1;
   do {
-    const result = await apiClient.get<{
-      data: PilihanBarang[];
-      meta: { totalPages: number };
-    }>(
-      `${jalurLayanan(jenis)}/${jenis === "garansi" ? "eligible-units" : "eligible-items"}?page=${page}`,
-    );
+    const result = await apiClient
+      .get<{
+        data: PilihanBarang[];
+        meta: { totalPages: number };
+      }>(
+        `${jalurLayanan(jenis)}/${jenis === "garansi" ? "eligible-units" : "eligible-items"}?page=${page}`,
+      )
+      .catch((error: unknown) => {
+        if (
+          jenis === "garansi" &&
+          error instanceof ApiError &&
+          error.status === 404
+        ) {
+          throw new Error(
+            "Pilihan unit garansi belum tersedia. Hubungi admin toko untuk mengaktifkan layanan garansi.",
+          );
+        }
+        throw error;
+      });
     all.push(...result.data);
     total = result.meta.totalPages;
     page++;

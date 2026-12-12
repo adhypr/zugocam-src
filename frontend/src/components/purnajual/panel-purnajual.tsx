@@ -10,6 +10,7 @@ import { FormPengajuanPurnajual } from "./form-pengajuan-purnajual";
 import { DaftarPengajuanPurnajual } from "./daftar-pengajuan-purnajual";
 import { DetailPurnajual } from "./detail-purnajual";
 import { RegistrasiGaransi } from "./registrasi-garansi";
+import { ProdukPembelianGaransi } from "./produk-pembelian-garansi";
 import { buttonClass } from "./purnajual.styles";
 
 export function PanelPurnajual({
@@ -64,6 +65,7 @@ export function PanelPurnajual({
         )}
       </header>
       {admin && jenis === "garansi" && <RegistrasiGaransi />}
+      {!admin && jenis === "garansi" && <ProdukPembelianGaransi />}
       <FormPengajuanPurnajual jenis={jenis} model={model} />
       <DaftarPengajuanPurnajual
         jenis={jenis}
