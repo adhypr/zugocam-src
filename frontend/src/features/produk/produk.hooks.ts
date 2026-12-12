@@ -41,10 +41,11 @@ export const kunciProduk = {
     [...kunciProduk.admin(), "detail", id] as const,
 };
 
-export function useDaftarProduk(query: ProdukQuery = {}) {
+export function useDaftarProduk(query: ProdukQuery = {}, enabled = true) {
   return useQuery({
     queryKey: kunciProduk.daftar(query),
     queryFn: () => ambilDaftarProduk(query),
+    enabled,
     staleTime: 30_000,
     retry: 1,
     refetchOnWindowFocus: false,

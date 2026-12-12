@@ -5,13 +5,17 @@ import { T } from "@/i18n/text";
 import { useBahasa } from "@/i18n/language.store";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { ChevronDown, Search, X } from "lucide-react";
+import { ArrowRight, Camera, ChevronDown, Loader2, Search, X } from "lucide-react";
 
 import { PanelEza } from "@/components/ai-chat/panel-eza";
 import { usePanelPencarianEza } from "@/features/ai-chat/panel-pencarian.store";
 import { useDaftarKategori } from "@/features/kategori/kategori.hooks";
+import { useDaftarProduk } from "@/features/produk/produk.hooks";
+import { formatRupiah } from "@/lib/format-rupiah";
 
 export function PencarianGlobal() {
   const { t } = useBahasa();
@@ -37,10 +41,58 @@ export function PencarianGlobal() {
   ];
 
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [saranTerbuka, setSaranTerbuka] = useState(false);
   const [kategori, setKategori] = useState("semua");
   const isEzaOpen = usePanelPencarianEza((state) => state.isOpen);
   const toggleEza = usePanelPencarianEza((state) => state.toggle);
   const tutupEza = usePanelPencarianEza((state) => state.tutup);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedQuery(query.trim());
+    }, 220);
+
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  const tampilkanSaran =
+    !isEzaOpen && saranTerbuka && query.trim().length >= 2;
+  const saranProdukQuery = useDaftarProduk(
+    {
+      q: debouncedQuery,
+      ...(kategori !== "semua" ? { kategori } : {}),
+      limit: 6,
+    },
+    tampilkanSaran && debouncedQuery.length >= 2,
+  );
+  const daftarSaran = saranProdukQuery.data?.data ?? [];
+
+  useEffect(() => {
+    if (!saranTerbuka) return;
+
+    function handleClickOutside(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !containerRef.current?.contains(event.target)
+      ) {
+        setSaranTerbuka(false);
+      }
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setSaranTerbuka(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [saranTerbuka]);
 
   useEffect(() => {
     if (!isEzaOpen) return;
@@ -123,12 +175,15 @@ export function PencarianGlobal() {
     }
 
     const qs = params.toString();
+    setSaranTerbuka(false);
     tutupEza();
     router.push(qs ? `/pencarian?${qs}` : "/pencarian");
   }
 
   function handleClearQuery() {
     setQuery("");
+    setDebouncedQuery("");
+    setSaranTerbuka(false);
     inputRef.current?.focus();
   }
 
@@ -179,8 +234,18 @@ export function PencarianGlobal() {
           id="pencarian-input"
           ref={inputRef}
           type="text"
+          autoComplete="off"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onFocus={() => {
+            if (!isEzaOpen && query.trim().length >= 2) {
+              setSaranTerbuka(true);
+            }
+          }}
+          onChange={(event) => {
+            const next = event.target.value;
+            setQuery(next);
+            setSaranTerbuka(!isEzaOpen && next.trim().length >= 2);
+          }}
           placeholder={t("Cari produk, brand, atau kategori kamera...")}
           className="min-w-0 flex-1 bg-transparent px-2 py-2.5 text-sm text-[#171717] sm:px-3 sm:py-1.5 sm:text-xs placeholder:text-[#858B96] focus:outline-none"
         />
@@ -202,7 +267,10 @@ export function PencarianGlobal() {
           <button
             ref={ezaTriggerRef}
             type="button"
-            onClick={toggleEza}
+            onClick={() => {
+              setSaranTerbuka(false);
+              toggleEza();
+            }}
             aria-expanded={isEzaOpen}
             aria-controls={isEzaOpen ? panelId : undefined}
             aria-haspopup="dialog"
@@ -233,6 +301,88 @@ export function PencarianGlobal() {
           </button>
         </div>
       </form>
+
+      {tampilkanSaran && (
+        <div
+          role="region"
+          aria-label={t("Saran produk")}
+          className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[70vh] overflow-y-auto rounded-none border border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717]"
+        >
+          {saranProdukQuery.isFetching && daftarSaran.length === 0 ? (
+            <div className="flex items-center gap-2 px-4 py-4 text-xs font-semibold text-[#525252]">
+              <Loader2 className="size-4 animate-spin text-[#171717]" />
+              <span>
+                <T>{"Mencari produk..."}</T>
+              </span>
+            </div>
+          ) : daftarSaran.length === 0 ? (
+            <div className="px-4 py-4 text-xs text-[#737373]">
+              <T>{"Tidak ada produk yang cocok."}</T>
+            </div>
+          ) : (
+            <>
+              <div className="divide-y divide-[#E5E7EB]">
+                {daftarSaran.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={`/produk/${encodeURIComponent(item.slug)}`}
+                    onClick={() => setSaranTerbuka(false)}
+                    className="flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-[#FFFDF2]"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden border border-[#E5E7EB] bg-[#F9FAFB]">
+                        {item.imageUrl ? (
+                          <Image
+                            src={item.imageUrl}
+                            alt={item.name}
+                            fill
+                            sizes="44px"
+                            unoptimized
+                            className="object-contain p-1"
+                          />
+                        ) : (
+                          <Camera size={16} className="text-[#C6CAD2]" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-[#171717]">
+                          {item.name}
+                        </p>
+                        <p className="mt-0.5 truncate text-[10px] font-medium text-[#737373]">
+                          {item.category.name}
+                          {item.brand ? ` · ${item.brand}` : ""}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className="shrink-0 text-xs font-black text-[#171717]">
+                      {formatRupiah(item.price)}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const params = new URLSearchParams();
+                  const keyword = query.trim();
+                  if (keyword) params.set("q", keyword);
+                  if (kategori !== "semua") params.set("kategori", kategori);
+                  setSaranTerbuka(false);
+                  router.push(`/pencarian?${params.toString()}`);
+                }}
+                className="flex w-full items-center justify-between border-t border-[#171717] bg-[#F9FAFB] px-4 py-2.5 text-xs font-black text-[#171717] transition-colors hover:bg-[#FFD400]"
+              >
+                <span>
+                  <T>{"Lihat semua hasil"}</T>
+                </span>
+                <ArrowRight className="size-3.5" />
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       {isEzaOpen && (
         <PanelEza
