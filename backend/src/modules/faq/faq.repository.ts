@@ -210,6 +210,18 @@ export class FaqRepository {
     });
   }
 
+  // Mengisi banyak FAQ sekaligus secara idempoten (digunakan untuk auto-seed awal).
+  createMany(
+    data: Prisma.FaqCreateManyInput[],
+  ): Promise<number> {
+    return this.prisma.faq
+      .createMany({
+        data,
+        skipDuplicates: true,
+      })
+      .then((hasil) => hasil.count);
+  }
+
   // ========================================================
   // 8. MEMPERBARUI FAQ
   // ========================================================

@@ -5,6 +5,13 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import { AppError } from "../../shared/errors/app-error.js";
 
 import { FaqRepository } from "./faq.repository.js";
+import { buatDataSeedFaqBawaan } from "./faq.seed.js";
+
+let janjiAutoSeedFaq: Promise<void> | null = null;
+
+export function resetStatusAutoSeedFaq(): void {
+  janjiAutoSeedFaq = null;
+}
 
 import type {
   DaftarFaqAdminQuery,
@@ -415,12 +422,36 @@ export class FaqService {
   }
 
   // ========================================================
-  // 12. DAFTAR FAQ PUBLIK
+  // 12. AUTO-SEED FAQ BAWAAN JIKA DATABASE MASIH KOSONG
+  // ========================================================
+
+  private async pastikanFaqBawaanTersedia(): Promise<void> {
+    if (!janjiAutoSeedFaq) {
+      janjiAutoSeedFaq = (async () => {
+        const total = await this.repository.hitung({});
+        if (total > 0) {
+          return;
+        }
+
+        await this.repository.createMany(buatDataSeedFaqBawaan(new Date()));
+      })().catch((error) => {
+        janjiAutoSeedFaq = null;
+        throw error;
+      });
+    }
+
+    await janjiAutoSeedFaq;
+  }
+
+  // ========================================================
+  // 13. DAFTAR FAQ PUBLIK
   // ========================================================
 
   async daftarPublik(
     input: DaftarFaqPublikQuery,
   ) {
+    await this.pastikanFaqBawaanTersedia();
+
     const sekarang = new Date();
 
     const where = this.buatFilterPublik(
@@ -463,6 +494,8 @@ export class FaqService {
   // ========================================================
 
   async daftarKategori(): Promise<string[]> {
+    await this.pastikanFaqBawaanTersedia();
+
     const kategori =
       await this.repository.daftarKategoriPublik(
         new Date(),
@@ -507,6 +540,8 @@ export class FaqService {
   async daftarAdmin(
     input: DaftarFaqAdminQuery,
   ) {
+    await this.pastikanFaqBawaanTersedia();
+
     const where = this.buatFilterAdmin(input);
 
     const skip = (input.page - 1) * input.limit;
