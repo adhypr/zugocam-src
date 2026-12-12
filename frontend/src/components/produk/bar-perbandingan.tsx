@@ -72,22 +72,22 @@ export function BarPerbandingan() {
       {/* Modal Perbandingan Lengkap */}
       {modalTerbuka && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-2 backdrop-blur-[1px] sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label={t("Perbandingan Produk")}
           onClick={() => setModalTerbuka(false)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-5xl overflow-auto rounded-none border-2 border-[#171717] bg-white shadow-[6px_6px_0px_0px_#171717]"
+            className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-none border-2 border-[#171717] bg-white shadow-[4px_4px_0px_0px_#171717] sm:shadow-[6px_6px_0px_0px_#171717]"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#171717] bg-[#171717] px-6 py-4 text-white">
-              <div>
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#171717] bg-[#171717] px-4 py-3 text-white sm:px-6 sm:py-4">
+              <div className="min-w-0">
                 <p className="text-[10px] font-black uppercase tracking-widest text-[#FFD400]">
                   ZUGOCAM COMPARE
                 </p>
-                <h2 className="text-lg font-black">
+                <h2 className="text-base font-black leading-snug sm:text-lg">
                   <T>{"Perbandingan Produk & Spesifikasi ("}</T>
                   {items.length})
                 </h2>
@@ -97,13 +97,13 @@ export function BarPerbandingan() {
                 type="button"
                 onClick={() => setModalTerbuka(false)}
                 aria-label={t("Tutup modal perbandingan")}
-                className="flex size-8 items-center justify-center rounded-none border border-white/20 text-white transition hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
+                className="flex size-8 shrink-0 items-center justify-center rounded-none border border-white/20 text-white transition hover:border-[#FFD400] hover:bg-[#FFD400] hover:text-[#171717]"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="p-6">
+            <div className="flex-1 overflow-y-auto p-3 sm:p-6">
               <TabelPerbandinganProduk
                 items={items}
                 onHapusItem={hapusProduk}

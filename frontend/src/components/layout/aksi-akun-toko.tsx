@@ -24,22 +24,27 @@ export function AksiAkunToko() {
     : 0;
   const namaDepan = user?.name?.trim().split(/\s+/)[0] || "Akun Saya";
 
+  const linkActionClass =
+    "group flex min-h-11 min-w-11 w-auto shrink-0 flex-col items-center justify-center gap-1 px-1 sm:flex-row sm:gap-2 sm:px-0";
+  const labelWrapClass =
+    "hidden min-[380px]:flex min-w-0 flex-col whitespace-nowrap text-center text-[10px] leading-tight sm:flex sm:text-left sm:text-[11px]";
+
   return (
-    <div className="flex items-center justify-end gap-1 sm:gap-5">
+    <div className="flex items-center justify-end gap-1.5 sm:gap-5">
       <Link
         href={isAuthenticated ? "/akun" : "/masuk"}
-        className="group flex min-h-11 w-11 shrink-0 flex-col sm:w-auto items-center justify-center gap-1 sm:flex-row sm:gap-2"
+        className={linkActionClass}
         aria-label={t(isAuthenticated ? "Halaman akun" : "Masuk ke akun")}
       >
         <span className="flex size-9 items-center justify-center rounded-none border border-[#E5E7EB] bg-[#F7F8FA] text-[#171717] transition-colors group-hover:border-[#FFD400] group-hover:bg-[#FFF5B8]">
           <IkonZugocam nama="profil" ukuran={32} />
         </span>
 
-        <span className="flex min-w-0 flex-col text-center text-[10px] leading-tight sm:text-left sm:text-[11px]">
+        <span className={labelWrapClass}>
           <span className="hidden text-[#737987] sm:block">
             <T>{"Akun"}</T>
           </span>
-          <span className="max-w-11 truncate font-bold sm:max-w-22 text-[#171717]">
+          <span className="max-w-16 truncate font-bold text-[#171717] sm:max-w-22">
             {isAuthenticated ? namaDepan : <T>{"Masuk"}</T>}
           </span>
         </span>
@@ -47,7 +52,7 @@ export function AksiAkunToko() {
 
       <Link
         href="/wishlist"
-        className="group flex min-h-11 w-11 shrink-0 flex-col sm:w-auto items-center justify-center gap-1 sm:flex-row sm:gap-2"
+        className={linkActionClass}
         aria-label="Wishlist"
       >
         <span className="relative flex size-9 items-center justify-center rounded-none border border-[#E5E7EB] bg-[#F7F8FA] text-[#171717] transition-colors group-hover:border-[#FFD400] group-hover:bg-[#FFF5B8]">
@@ -59,7 +64,7 @@ export function AksiAkunToko() {
           )}
         </span>
 
-        <span className="flex min-w-0 flex-col text-center text-[10px] leading-tight sm:text-left sm:text-[11px]">
+        <span className={labelWrapClass}>
           <span className="hidden text-[#737987] sm:block">
             <T>{"Favorit"}</T>
           </span>
@@ -69,7 +74,7 @@ export function AksiAkunToko() {
 
       <Link
         href="/keranjang"
-        className="group flex min-h-11 w-11 shrink-0 flex-col sm:w-auto items-center justify-center gap-1 sm:flex-row sm:gap-2"
+        className={linkActionClass}
         aria-label={t("Keranjang belanja")}
       >
         <span className="relative flex size-9 items-center justify-center rounded-none border border-[#E5E7EB] bg-[#F7F8FA] text-[#171717] transition-colors group-hover:border-[#FFD400] group-hover:bg-[#FFF5B8]">
@@ -81,7 +86,7 @@ export function AksiAkunToko() {
           )}
         </span>
 
-        <span className="flex min-w-0 flex-col text-center text-[10px] leading-tight sm:text-left sm:text-[11px]">
+        <span className={labelWrapClass}>
           <span className="hidden text-[#737987] sm:block">
             <T>{"Belanja"}</T>
           </span>
